@@ -1,0 +1,65 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'app.dart';
+import 'core/config/env.dart';
+import 'core/di/injection.dart';
+import 'core/l10n/strings_ar.dart';
+import 'core/program/areas_repository.dart';
+import 'core/storage/local_store.dart';
+import 'core/sync/sync_queue.dart';
+import 'features/auth/domain/auth_repository.dart';
+import 'features/notifications/domain/notification_scheduler.dart';
+import 'features/profile/domain/profile_repository.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  if (!Env.isConfigured) {
+    runApp(const _MissingEnvApp());
+    return;
+  }
+
+  // Order matters: cache first (instant UI), then Supabase restores the
+  // session from secure storage without any network call.
+  final store = LocalStore();
+  await store.init();
+  await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseKey);
+  configureDependencies(store: store, client: Supabase.instance.client);
+
+  runApp(const YawmiApp());
+
+  // Everything below is background work: never block the first frame on it.
+  unawaited(_warmUp());
+}
+
+Future<void> _warmUp() async {
+  final sync = sl<SyncQueue>()..startPeriodic();
+  final notifications = sl<NotificationScheduler>();
+  await notifications.init();
+  if (!sl<AuthRepository>().isSignedIn) return;
+  await Future.wait([
+    sync.flush(),
+    sl<ProfileRepository>().refresh(),
+    sl<AreasRepository>().refresh(),
+  ]);
+  await notifications.rescheduleAll();
+}
+
+class _MissingEnvApp extends StatelessWidget {
+  const _MissingEnvApp();
+
+  @override
+  Widget build(BuildContext context) => const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(S.missingEnv, textDirection: TextDirection.rtl),
+            ),
+          ),
+        ),
+      );
+}

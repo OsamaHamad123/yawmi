@@ -1,0 +1,46 @@
+import 'package:get_it/get_it.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../features/auth/data/supabase_auth_repository.dart';
+import '../../features/auth/domain/auth_repository.dart';
+import '../../features/export/export_injection.dart';
+import '../../features/money/money_injection.dart';
+import '../../features/notifications/notifications_injection.dart';
+import '../../features/profile/data/supabase_profile_repository.dart';
+import '../../features/profile/domain/profile_repository.dart';
+import '../../features/roadmap/roadmap_injection.dart';
+import '../../features/settings/settings_injection.dart';
+import '../../features/stats/stats_injection.dart';
+import '../../features/today/today_injection.dart';
+import '../../features/week/week_injection.dart';
+import '../prayer/prayer_times_service.dart';
+import '../program/areas_repository.dart';
+import '../storage/local_store.dart';
+import '../sync/sync_queue.dart';
+
+/// Service locator. Widgets read cubits via `sl<T>()` inside BlocProvider.
+final sl = GetIt.instance;
+
+/// Registers shared services, then lets every feature register its own.
+/// [store] is passed in already initialised (its boxes are opened in main).
+void configureDependencies({required LocalStore store, required SupabaseClient client}) {
+  sl
+    ..registerSingleton<LocalStore>(store)
+    ..registerSingleton<SupabaseClient>(client)
+    ..registerLazySingleton<SyncQueue>(() => SyncQueue(sl(), sl()))
+    ..registerLazySingleton<PrayerTimesService>(PrayerTimesService.new)
+    ..registerLazySingleton<AuthRepository>(() => SupabaseAuthRepository(sl()))
+    ..registerLazySingleton<ProfileRepository>(
+      () => SupabaseProfileRepository(sl(), sl(), sl()),
+    )
+    ..registerLazySingleton<AreasRepository>(() => SupabaseAreasRepository(sl(), sl()));
+
+  registerTodayFeature(sl);
+  registerWeekFeature(sl);
+  registerRoadmapFeature(sl);
+  registerMoneyFeature(sl);
+  registerStatsFeature(sl);
+  registerSettingsFeature(sl);
+  registerNotificationsFeature(sl);
+  registerExportFeature(sl);
+}

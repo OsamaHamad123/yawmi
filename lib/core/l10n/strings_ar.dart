@@ -1,0 +1,61 @@
+/// All user-facing Arabic strings live under `lib/core/l10n/`.
+///
+/// Shared strings are here; each feature owns its own file
+/// (`today_strings.dart`, `week_strings.dart`, …) so parallel work never
+/// collides on one giant file. Import this barrel to get everything.
+library;
+
+export 'money_strings.dart';
+export 'notifications_strings.dart';
+export 'roadmap_strings.dart';
+export 'settings_strings.dart';
+export 'stats_strings.dart';
+export 'today_strings.dart';
+export 'week_strings.dart';
+
+abstract final class S {
+  static const appName = 'يومي';
+
+  // Navigation
+  static const navToday = 'اليوم';
+  static const navWeek = 'هالأسبوع';
+  static const navRoadmap = 'الخطة';
+  static const navMoney = 'الفلوس';
+  static const navStats = 'الإحصائيات';
+  static const settings = 'الإعدادات';
+
+  // Common
+  static const save = 'حفظ';
+  static const cancel = 'إلغاء';
+  static const delete = 'حذف';
+  static const undo = 'تراجع';
+  static const retry = 'جرّب كمان مرة';
+  static const loading = 'لحظة…';
+  static const genericError = 'صار في مشكلة، جرّب كمان مرة';
+  static const offlineSaved = 'انحفظ على الجهاز، رح يتزامن لما يرجع النت';
+  static const empty = 'ما في شي لهلأ';
+  static const egp = 'ج.م';
+  static const usd = r'$';
+
+  // Auth
+  static const signInTitle = 'أهلاً فيك بيومي';
+  static const signInSubtitle = 'سجّل دخول مرة وحدة وخلص';
+  static const email = 'الإيميل';
+  static const password = 'كلمة السر';
+  static const signIn = 'دخول';
+  static const signUp = 'حساب جديد';
+  static const haveNoAccount = 'ما عندك حساب؟ اعمل واحد';
+  static const haveAccount = 'عندك حساب؟ ادخل';
+  static const checkEmail = 'بعتنالك إيميل تأكيد، أكّده وبعدين ادخل';
+  static const invalidEmail = 'اكتب إيميل صحيح';
+  static const shortPassword = 'كلمة السر لازم ٦ أحرف على الأقل';
+  static const missingEnv =
+      'إعدادات Supabase ناقصة. شغّل التطبيق مع --dart-define-from-file=env/dev.json';
+  static const signOut = 'تسجيل خروج';
+
+  // Areas phase
+  static String phase(int n) => 'المرحلة $n';
+  static String week(int n) => 'الأسبوع $n';
+  static String startsInPhase(int n) => 'بتبدأ بالمرحلة $n';
+  static const beforeStart = 'البرنامج لسا ما بلّش';
+}

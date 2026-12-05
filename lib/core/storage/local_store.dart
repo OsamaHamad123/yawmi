@@ -1,0 +1,98 @@
+import 'dart:convert';
+
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+
+/// Tiny offline cache on top of Hive: every box stores JSON strings.
+///
+/// Why JSON strings instead of Hive TypeAdapters? Our models already have
+/// `toJson/fromJson` (for Supabase), so reusing them means zero adapters,
+/// zero extra codegen, and the cache format equals the server format.
+class LocalStore {
+  /// Every box is opened once at startup so reads are synchronous
+  /// (that is what makes Today open in < 1s from cache).
+  static const boxes = <String>[
+    'profile',
+    'areas',
+    'roadmap',
+    'progress',
+    'tasks',
+    'reviews',
+    'days',
+    'expenses',
+    'income',
+    'settings',
+    'sync_queue',
+    'meta',
+  ];
+
+  final Map<String, Box<String>> _open = {};
+
+  Future<void> init() async {
+    await Hive.initFlutter('yawmi');
+    for (final name in boxes) {
+      _open[name] = await Hive.openBox<String>(name);
+    }
+  }
+
+  /// For tests: use an in-memory directory.
+  Future<void> initForTest(String path) async {
+    Hive.init(path);
+    for (final name in boxes) {
+      _open[name] = await Hive.openBox<String>(name);
+    }
+  }
+
+  Box<String> _box(String name) {
+    final box = _open[name];
+    if (box == null) {
+      throw StateError('Box "$name" is not opened. Add it to LocalStore.boxes.');
+    }
+    return box;
+  }
+
+  Map<String, dynamic>? get(String box, String key) {
+    final raw = _box(box).get(key);
+    if (raw == null) return null;
+    return jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  List<Map<String, dynamic>> values(String box) => _box(box)
+      .values
+      .map((raw) => jsonDecode(raw) as Map<String, dynamic>)
+      .toList();
+
+  Map<String, Map<String, dynamic>> entries(String box) {
+    final b = _box(box);
+    return {
+      for (final k in b.keys)
+        k.toString(): jsonDecode(b.get(k)!) as Map<String, dynamic>,
+    };
+  }
+
+  Future<void> put(String box, String key, Map<String, dynamic> value) =>
+      _box(box).put(key, jsonEncode(value));
+
+  Future<void> putAll(String box, Map<String, Map<String, dynamic>> items) =>
+      _box(box).putAll(items.map((k, v) => MapEntry(k, jsonEncode(v))));
+
+  Future<void> delete(String box, String key) => _box(box).delete(key);
+
+  Future<void> clear(String box) => _box(box).clear();
+
+  /// Wipes everything (used on sign-out).
+  Future<void> clearAll() async {
+    for (final b in _open.values) {
+      await b.clear();
+    }
+  }
+
+  // Small typed helpers for scalar settings stored in the `settings` box.
+  String? getString(String key) => get('settings', key)?['v'] as String?;
+  Future<void> setString(String key, String value) =>
+      put('settings', key, {'v': value});
+  bool? getBool(String key) => get('settings', key)?['v'] as bool?;
+  Future<void> setBool(String key, {required bool value}) =>
+      put('settings', key, {'v': value});
+  int? getInt(String key) => get('settings', key)?['v'] as int?;
+  Future<void> setInt(String key, int value) => put('settings', key, {'v': value});
+}
