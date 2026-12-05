@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
 import '../../../core/models/money_enums.dart';
+import '../domain/allocation.dart';
 import '../domain/month_money.dart';
 
 enum MoneyStatus { loading, ready }
@@ -15,6 +16,7 @@ class MoneyState extends Equatable {
     this.income = const [],
     this.limits = const {},
     this.suggestedLimits = const {},
+    this.allocation = AllocationSettings.defaults,
   });
 
   final MoneyStatus status;
@@ -34,6 +36,17 @@ class MoneyState extends Equatable {
   /// "اقترح لي": last month's spend − 10%, per category.
   final Map<ExpenseCategory, double> suggestedLimits;
 
+  /// J4: how each income is split (device setting).
+  final AllocationSettings allocation;
+
   @override
-  List<Object?> get props => [status, month, expenses, income, limits, suggestedLimits];
+  List<Object?> get props => [
+    status,
+    month,
+    expenses,
+    income,
+    limits,
+    suggestedLimits,
+    allocation,
+  ];
 }

@@ -6,7 +6,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:yawmi/core/models/expense.dart';
 import 'package:yawmi/core/models/income.dart';
 import 'package:yawmi/core/models/money_enums.dart';
+import 'package:yawmi/features/money/data/allocation_settings_store.dart';
 import 'package:yawmi/features/money/data/budget_limits_store.dart';
+import 'package:yawmi/features/money/domain/allocation.dart';
 import 'package:yawmi/features/money/domain/money_calculator.dart';
 import 'package:yawmi/features/money/domain/money_repository.dart';
 import 'package:yawmi/features/money/domain/month_money.dart';
@@ -21,15 +23,18 @@ class _MockLimits extends Mock implements BudgetLimitsStore {}
 
 class _MockProfiles extends Mock implements ProfileRepository {}
 
-Expense _exp(DateTime d, double amount, Currency c, ExpenseCategory cat) => Expense(
-  id: '${d.month}-${d.day}-$amount-${cat.name}',
-  userId: 'u',
-  date: d,
-  createdAt: d,
-  amount: amount,
-  currency: c,
-  category: cat,
-);
+class _MockAllocation extends Mock implements AllocationSettingsStore {}
+
+Expense _exp(DateTime d, double amount, Currency c, ExpenseCategory cat) =>
+    Expense(
+      id: '${d.month}-${d.day}-$amount-${cat.name}',
+      userId: 'u',
+      date: d,
+      createdAt: d,
+      amount: amount,
+      currency: c,
+      category: cat,
+    );
 
 void main() {
   final today = DateTime(2026, 12, 10); // 21 days left in December
@@ -59,6 +64,7 @@ void main() {
     registerFallbackValue(food);
     registerFallbackValue(Profile(userId: 'u', programStart: DateTime(2026, 12, 6)));
     registerFallbackValue(<ExpenseCategory, double>{});
+    registerFallbackValue(AllocationSettings.defaults);
   });
 
   setUp(() {
@@ -76,6 +82,9 @@ void main() {
     when(() => repo.deleteIncome(any())).thenAnswer((_) async {});
     when(() => repo.deleteExpense(any())).thenAnswer((_) async {});
     when(() => repo.restoreExpense(any())).thenAnswer((_) async {});
+    when(() => repo.saveExpense(any(), wasWork: any(named: 'wasWork')))
+        .thenAnswer((_) async {});
+    when(() => repo.setAllocation(any(), any())).thenAnswer((_) async {});
     when(limits.read).thenReturn(const {});
     when(() => limits.write(any())).thenAnswer((_) async {});
   });
@@ -223,6 +232,70 @@ void main() {
     expect(changes.hasListener, isFalse);
     await Future<void>.delayed(const Duration(milliseconds: 40)); // no emit after close
   });
+
+  blocTest<MoneyCubit, MoneyState>(
+    'setWork (J6): the expense leaves personal spend and is saved with wasWork',
+    build: build,
+    act: (c) async {
+      await c.load();
+      await c.setWork(food, isWork: true);
+    },
+    verify: (c) {
+      final m = c.state.month!;
+      expect(m.spend.egp, 400);
+      expect(m.workSpend.egp, 100);
+      expect(
+        c.state.expenses.firstWhere((e) => e.id == food.id).isWork,
+        isTrue,
+      );
+      verify(
+        () => repo.saveExpense(food.copyWith(isWork: true)),
+      ).called(1);
+    },
+  );
+
+  blocTest<MoneyCubit, MoneyState>(
+    'setAllocation (J4): stores the split JSON and shows envelope totals',
+    build: build,
+    act: (c) async {
+      await c.load();
+      await c.setAllocation(
+        salary,
+        AllocationMath.split(100, AllocationSettings.defaults),
+      );
+    },
+    verify: (c) {
+      final json = verify(() => repo.setAllocation(salary, captureAny()))
+          .captured
+          .single;
+      expect(json, {'savings': 15.0, 'debt': 10.0, 'work': 3.0, 'vault': 72.0});
+      expect(
+        c.state.month!.envelopes[Envelope.savings],
+        const CurrencyAmounts(usd: 15),
+      );
+      expect(c.state.income.single.allocation, json);
+    },
+  );
+
+  test(
+    'allocation settings come from the store; invalid ones are ignored',
+    () async {
+      final store = _MockAllocation();
+      const custom = AllocationSettings({Envelope.savings: 25});
+      when(store.read).thenReturn(custom);
+      when(() => store.write(any())).thenAnswer((_) async {});
+      final cubit = MoneyCubit(repo, allocation: store, today: () => today);
+      expect(cubit.allocationSettings, custom);
+      await cubit.setAllocationSettings(
+        const AllocationSettings({Envelope.savings: 120}),
+      );
+      verifyNever(() => store.write(any()));
+      await cubit.setAllocationSettings(AllocationSettings.defaults);
+      verify(() => store.write(AllocationSettings.defaults)).called(1);
+      expect(cubit.state.allocation, AllocationSettings.defaults);
+      await cubit.close();
+    },
+  );
 
   test('setRate updates the profile', () async {
     final profiles = _MockProfiles();

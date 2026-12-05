@@ -12,6 +12,9 @@ import 'package:yawmi/features/money/data/budget_limits_store.dart';
 import 'package:yawmi/features/money/domain/money_repository.dart';
 import 'package:yawmi/features/money/presentation/money_cubit.dart';
 import 'package:yawmi/features/money/presentation/money_page.dart';
+import 'package:yawmi/features/money/presentation/money_plan_cubit.dart';
+
+import 'money_test_fakes.dart';
 
 class _MockRepo extends Mock implements MoneyRepository {}
 
@@ -99,6 +102,10 @@ void main() {
     when(() => repo.addIncome(any())).thenAnswer((_) async {});
     when(() => repo.deleteExpense(any())).thenAnswer((_) async {});
     when(() => repo.restoreExpense(any())).thenAnswer((_) async {});
+    when(() => repo.saveExpense(any(), wasWork: any(named: 'wasWork')))
+        .thenAnswer((_) async {});
+    when(() => repo.setAllocation(any(), any())).thenAnswer((_) async {});
+    when(() => repo.deleteIncome(any())).thenAnswer((_) async {});
     when(limits.read).thenReturn({ExpenseCategory.food: 300});
   });
 
@@ -108,23 +115,45 @@ void main() {
     return c;
   }
 
-  testWidgets('small phone, 130% text, RTL: every section renders without overflow', (
-    tester,
-  ) async {
-    final c = await cubit();
-    await pumpPage(tester, BlocProvider.value(value: c, child: const MoneyView()));
+  Future<MoneyPlanCubit> planCubit() async {
+    final p = MoneyPlanCubit(
+      FakeMoneyPlanRepository(),
+      repo,
+      today: () => today,
+    );
+    await p.load();
+    return p;
+  }
 
-    expect(find.text(MoneyStrings.spentThisMonth), findsOneWidget);
-    // No rate + USD spend → the inline action, not instructions.
-    expect(find.text(MoneyStrings.setRate), findsOneWidget);
-    await scrollThrough(tester);
-    expect(find.text(MoneyStrings.income), findsOneWidget);
-    await tester.runAsync(c.close); // cancel() completes in the real zone
-  });
+  Widget view(MoneyCubit c, MoneyPlanCubit p) => MultiBlocProvider(
+    providers: [
+      BlocProvider.value(value: c),
+      BlocProvider.value(value: p),
+    ],
+    child: const MoneyView(),
+  );
+
+  testWidgets(
+    'small phone, 130% text, RTL: every section renders without overflow',
+    (tester) async {
+      final c = await cubit();
+      final p = await planCubit();
+      await pumpPage(tester, view(c, p));
+
+      expect(find.text(MoneyStrings.spentThisMonth), findsOneWidget);
+      // No rate + USD spend → the inline action, not instructions.
+      expect(find.text(MoneyStrings.setRate), findsOneWidget);
+      await scrollThrough(tester);
+      expect(find.text(MoneyStrings.income), findsOneWidget);
+      await tester.runAsync(c.close); // cancel() completes in the real zone
+      await tester.runAsync(p.close);
+    },
+  );
 
   testWidgets('swiping an expense deletes it with undo', (tester) async {
     final c = await cubit();
-    await pumpPage(tester, BlocProvider.value(value: c, child: const MoneyView()), textScale: 1);
+    final p = await planCubit();
+    await pumpPage(tester, view(c, p), textScale: 1);
     final row = find.byKey(const ValueKey('del-expense-e9'));
     await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
     // Delete = drag toward the start (to the right in Arabic).
@@ -136,11 +165,13 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => repo.restoreExpense(any())).called(1);
     await tester.runAsync(c.close); // cancel() completes in the real zone
+    await tester.runAsync(p.close);
   });
 
   testWidgets('add income: keypad amount, then picking a source saves it', (tester) async {
     final c = await cubit();
-    await pumpPage(tester, BlocProvider.value(value: c, child: const MoneyView()), textScale: 1);
+    final p = await planCubit();
+    await pumpPage(tester, view(c, p), textScale: 1);
     final add = find.text(MoneyStrings.addIncome);
     await tester.scrollUntilVisible(add, 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(add);
@@ -164,6 +195,20 @@ void main() {
     expect(saved.currency, Currency.usd);
     expect(saved.source, IncomeSource.hourly);
     expect(c.state.income.length, 2);
+
+    // J4: the split sheet follows, with the default 15/10/3 %.
+    expect(find.text(MoneyStrings.allocationSheetTitle), findsOneWidget);
+    expect(find.text(MoneyStrings.envSavings), findsOneWidget);
+    await tester.ensureVisible(find.text(MoneyStrings.allocationConfirm));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(MoneyStrings.allocationConfirm));
+    await tester.pumpAndSettle();
+    final split =
+        verify(() => repo.setAllocation(any(), captureAny())).captured.single
+            as Map<String, double>;
+    expect(split, {'savings': 37.5, 'debt': 25.0, 'work': 7.5, 'vault': 180.0});
+    expect(find.textContaining('مع التقسيم'), findsOneWidget);
     await tester.runAsync(c.close); // cancel() completes in the real zone
+    await tester.runAsync(p.close);
   });
 }

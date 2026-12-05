@@ -20,4 +20,13 @@ abstract final class NotificationIds {
 
   /// Weekly repeating Friday review.
   static const weeklyReview = 5000;
+
+  /// Money receivable reminders (J5), owned by the money feature
+  /// (`LocalReceivableReminders`): 6000..6099, one slot per open
+  /// receivable. The money feature cancels and re-arms only this range.
+  static const receivableFirst = 6000;
+  static const receivableSlots = 100;
+  static int receivable(int slot) => receivableFirst + slot;
+  static bool isReceivable(int id) =>
+      id >= receivableFirst && id < receivableFirst + receivableSlots;
 }

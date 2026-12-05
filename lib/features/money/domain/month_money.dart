@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
 import '../../../core/models/money_enums.dart';
+import 'allocation.dart';
 import 'money_calculator.dart';
 
 /// How close a category is to its monthly limit.
@@ -124,11 +125,27 @@ class MonthMoney extends Equatable {
     required this.categories,
     required this.rate,
     this.runway,
+    this.workSpend = const CurrencyAmounts(),
+    this.eatingOutDays = 0,
+    this.envelopes = const {},
   });
 
   /// First day of the month.
   final DateTime month;
+
+  /// Personal spend: work expenses (J6) are left out of it, of the
+  /// categories, the limits and the runway.
   final CurrencyAmounts spend;
+
+  /// Work expenses this month, shown as their own line.
+  final CurrencyAmounts workSpend;
+
+  /// G4: days this month with a (personal) food expense, i.e. eating out.
+  final int eatingOutDays;
+
+  /// J4: this month's confirmed income splits, per envelope.
+  final Map<Envelope, CurrencyAmounts> envelopes;
+
   final CurrencyAmounts income;
 
   /// Spent categories (biggest first), then limited-but-unspent ones.
@@ -152,7 +169,17 @@ class MonthMoney extends Equatable {
       rate == null && (spend.usd != 0 || income.usd != 0);
 
   @override
-  List<Object?> get props => [month, spend, income, categories, rate, runway];
+  List<Object?> get props => [
+    month,
+    spend,
+    income,
+    categories,
+    rate,
+    runway,
+    workSpend,
+    eatingOutDays,
+    envelopes,
+  ];
 }
 
 /// Pure month math: no Flutter, no IO, no clock.
@@ -187,15 +214,31 @@ abstract final class MonthMoneyCalculator {
   }) {
     final start = monthStart(today);
     var spend = const CurrencyAmounts();
+    var work = const CurrencyAmounts();
     var earned = const CurrencyAmounts();
     final cats = <ExpenseCategory, CurrencyAmounts>{};
+    final foodDays = <DateTime>{};
     for (final e in expenses) {
       if (!_inMonth(e.date, start, today)) continue;
+      if (e.isWork) {
+        work = work.add(e.amount, e.currency);
+        continue;
+      }
       spend = spend.add(e.amount, e.currency);
-      cats[e.category] = (cats[e.category] ?? const CurrencyAmounts()).add(e.amount, e.currency);
+      cats[e.category] = (cats[e.category] ?? const CurrencyAmounts()).add(
+        e.amount,
+        e.currency,
+      );
+      if (e.category == ExpenseCategory.food) {
+        foodDays.add(DateTime(e.date.year, e.date.month, e.date.day));
+      }
     }
-    for (final i in income) {
-      if (_inMonth(i.date, start, today)) earned = earned.add(i.amount, i.currency);
+    final monthIncome = [
+      for (final i in income)
+        if (_inMonth(i.date, start, today)) i,
+    ];
+    for (final i in monthIncome) {
+      earned = earned.add(i.amount, i.currency);
     }
 
     final categories = categoryBudgets(cats, limits, rate);
@@ -212,6 +255,9 @@ abstract final class MonthMoneyCalculator {
         rate: rate,
         today: today,
       ),
+      workSpend: work,
+      eatingOutDays: foodDays.length,
+      envelopes: AllocationMath.totals(monthIncome),
     );
   }
 
@@ -289,7 +335,7 @@ abstract final class MonthMoneyCalculator {
     final to = monthStart(today).subtract(const Duration(days: 1));
     final totals = <ExpenseCategory, double>{};
     for (final e in expenses) {
-      if (e.date.isBefore(from) || e.date.isAfter(to)) continue;
+      if (e.isWork || e.date.isBefore(from) || e.date.isAfter(to)) continue;
       final egp = switch (e.currency) {
         Currency.egp => e.amount,
         Currency.usd => rate == null ? 0.0 : e.amount * rate,

@@ -10,12 +10,18 @@ import 'money_format.dart';
 const _collapsed = 5;
 
 /// This month's expenses, newest first. Swipe (or TalkBack action) deletes;
-/// the page shows the undo toast.
+/// the page shows the undo toast. Tap opens the details (work toggle).
 class ExpenseList extends StatefulWidget {
-  const ExpenseList({super.key, required this.items, required this.onDelete});
+  const ExpenseList({
+    super.key,
+    required this.items,
+    required this.onDelete,
+    this.onTap,
+  });
 
   final List<Expense> items;
   final ValueChanged<Expense> onDelete;
+  final ValueChanged<Expense>? onTap;
 
   @override
   State<ExpenseList> createState() => _ExpenseListState();
@@ -41,8 +47,13 @@ class _ExpenseListState extends State<ExpenseList> {
             deleteKey: ValueKey('del-expense-${e.id}'),
             leadingIcon: MoneyFormat.categoryIcon(e.category),
             title: MoneyFormat.category(e.category),
-            subtitle: [MoneyFormat.shortDate(e.date), ?e.note].join(' · '),
+            subtitle: [
+              MoneyFormat.shortDate(e.date),
+              if (e.isWork) MoneyStrings.workTag,
+              ?e.note,
+            ].join(' · '),
             trailingText: '− ${MoneyFormat.amount(e.amount, e.currency)}',
+            onTap: widget.onTap == null ? null : () => widget.onTap!(e),
             onDelete: () => widget.onDelete(e),
           ),
       ],
@@ -57,11 +68,15 @@ class IncomeList extends StatefulWidget {
     required this.items,
     required this.onAdd,
     required this.onDelete,
+    this.onTap,
   });
 
   final List<Income> items;
   final VoidCallback onAdd;
   final ValueChanged<Income> onDelete;
+
+  /// Tap: split (or re-split) this income (J4).
+  final ValueChanged<Income>? onTap;
 
   @override
   State<IncomeList> createState() => _IncomeListState();
@@ -96,8 +111,13 @@ class _IncomeListState extends State<IncomeList> {
             leadingIcon: MoneyFormat.sourceIcon(i.source),
             leadingColor: success,
             title: MoneyFormat.source(i.source),
-            subtitle: [MoneyFormat.shortDate(i.date), ?i.note].join(' · '),
+            subtitle: [
+              MoneyFormat.shortDate(i.date),
+              if (i.allocation != null) MoneyStrings.envelopesTitle,
+              ?i.note,
+            ].join(' · '),
             trailingText: '+ ${MoneyFormat.amount(i.amount, i.currency)}',
+            onTap: widget.onTap == null ? null : () => widget.onTap!(i),
             onDelete: () => widget.onDelete(i),
           ),
       ],
