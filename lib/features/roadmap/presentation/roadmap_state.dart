@@ -1,0 +1,95 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../core/program/area.dart';
+import '../../../core/program/program_calendar.dart';
+import '../domain/item_status.dart';
+import '../domain/roadmap_item.dart';
+
+/// One row of the roadmap list.
+class AreaSummary extends Equatable {
+  const AreaSummary({
+    required this.area,
+    required this.total,
+    required this.done,
+    required this.active,
+  });
+
+  final Area area;
+  final int total;
+  final int done;
+  final bool active;
+
+  double get ratio => total == 0 ? 0 : done / total;
+
+  @override
+  List<Object?> get props => [area, total, done, active];
+}
+
+class RoadmapState extends Equatable {
+  const RoadmapState({
+    this.loading = true,
+    this.week = 1,
+    this.phase = 1,
+    this.areas = const [],
+    this.items = const [],
+    this.progress = const {},
+  });
+
+  final bool loading;
+
+  /// Current program week (to highlight it in the area timeline).
+  final int week;
+  final int phase;
+  final List<Area> areas;
+  final List<RoadmapItem> items;
+  final Map<String, ItemStatus> progress;
+
+  ItemStatus statusOf(String itemId) => progress[itemId] ?? ItemStatus.todo;
+
+  Area? area(String id) {
+    for (final a in areas) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  bool isActive(Area area) =>
+      ProgramCalendar.isAreaActive(phase: phase, areaPhaseStart: area.phaseStart);
+
+  List<AreaSummary> get summaries => [
+    for (final a in areas)
+      () {
+        final own = items.where((i) => i.areaId == a.id);
+        return AreaSummary(
+          area: a,
+          total: own.length,
+          done: own.where((i) => statusOf(i.id) == ItemStatus.done).length,
+          active: isActive(a),
+        );
+      }(),
+  ];
+
+  List<RoadmapItem> itemsOf(String areaId, RoadmapKind kind) =>
+      items.where((i) => i.areaId == areaId && i.kind == kind).toList();
+
+  /// Items of [kind] grouped by period, in period order.
+  Map<int, List<RoadmapItem>> byPeriod(String areaId, RoadmapKind kind) {
+    final map = <int, List<RoadmapItem>>{};
+    for (final i in itemsOf(areaId, kind)) {
+      map.putIfAbsent(i.period ?? 0, () => []).add(i);
+    }
+    return Map.fromEntries(map.entries.toList()..sort((a, b) => a.key.compareTo(b.key)));
+  }
+
+  RoadmapState copyWith({Map<String, ItemStatus>? progress}) => RoadmapState(
+    loading: loading,
+    week: week,
+    phase: phase,
+    areas: areas,
+    items: items,
+    progress: progress ?? this.progress,
+  );
+
+  @override
+  List<Object?> get props => [loading, week, phase, areas, items, progress];
+}
