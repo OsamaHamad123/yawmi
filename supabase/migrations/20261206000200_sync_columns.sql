@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Review, then apply.
+-- APPLIED 2026-12-05 via Supabase MCP (checked: touch_updated_at() exists; days/item_progress already had updated_at).
 --
 -- Why: groundwork for delta sync ("give me rows changed since my last pull",
 -- 05-tech-plan.md §5.2). Every user-owned table gets `updated_at`, kept

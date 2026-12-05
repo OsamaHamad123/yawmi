@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Review, then apply.
+-- APPLIED 2026-12-05 via Supabase MCP (checked in a rolled-back block: 2026-12-09 snaps to 2026-12-06).
 --
 -- Why: program weeks run Sunday -> Saturday, and Claude writes tasks and
 -- weekly_reviews on week_start = Sunday. A non-Sunday program_start made
