@@ -49,6 +49,9 @@ class LocalStore {
     'area_counters',
     'wins',
     'body_checkins',
+    // Custom yes/no habits (B12): see custom_habits_repository.
+    'habits',
+    'habit_checks',
     'settings',
     'sync_queue',
     'sync_dead_letters',

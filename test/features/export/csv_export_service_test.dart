@@ -54,6 +54,18 @@ void main() {
     await expectLater(s.collect(), throwsA(isA<ExportOfflineException>()));
   });
 
+  test('custom habit tables not on the server yet: exported as empty', () async {
+    final s = service((table, _, _, _) async {
+      if (table.startsWith('habit')) {
+        throw const PostgrestException(message: 'not found', code: 'PGRST205');
+      }
+      return const [];
+    });
+    final data = await s.collect();
+    expect(data.habits, isEmpty);
+    expect(data.habitChecks, isEmpty);
+  });
+
   test('online: pages until a short page and returns every row', () async {
     final calls = <String>[];
     final s = service((table, uid, from, to) async {
@@ -66,6 +78,13 @@ void main() {
     final data = await s.collect();
     expect(data.expenses, hasLength(CsvExportService.pageSize + 3));
     expect(data.days, isEmpty);
-    expect(calls, ['days:0-999', 'expenses:0-999', 'expenses:1000-1999', 'income:0-999']);
+    expect(calls, [
+      'days:0-999',
+      'expenses:0-999',
+      'expenses:1000-1999',
+      'income:0-999',
+      'habits:0-999',
+      'habit_checks:0-999',
+    ]);
   });
 }

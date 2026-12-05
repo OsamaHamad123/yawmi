@@ -93,6 +93,15 @@ class SupabaseBackupService implements BackupService {
   }
 
   Future<List<Map<String, dynamic>>> _all(BackupTable t, String uid) async {
+    try {
+      return await _pages(t, uid);
+    } catch (e) {
+      if (t.optional && isMissingColumnError(e)) return const [];
+      rethrow;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _pages(BackupTable t, String uid) async {
     final rows = <Map<String, dynamic>>[];
     for (var from = 0; ; from += pageSize) {
       final List<Map<String, dynamic>> page;
@@ -128,7 +137,13 @@ class SupabaseBackupService implements BackupService {
         final rows = BackupFormat.forUser(backup.tables[t.name] ?? const [], uid);
         for (var i = 0; i < rows.length; i += chunkSize) {
           final chunk = rows.sublist(i, (i + chunkSize).clamp(0, rows.length));
-          await _upsert(t.name, chunk, t.onConflict);
+          try {
+            await _upsert(t.name, chunk, t.onConflict);
+          } catch (e) {
+            // Table not on this server yet: restore the rest, skip it.
+            if (t.optional && isMissingColumnError(e)) break;
+            rethrow;
+          }
           count += chunk.length;
         }
       }

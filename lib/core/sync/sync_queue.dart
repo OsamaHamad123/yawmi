@@ -363,7 +363,15 @@ class SyncQueue {
   /// of the same row (and vice versa).
   static String _parkKey(Map<String, dynamic> op) {
     final row = (op['row'] as Map?) ?? (op['match'] as Map?) ?? const {};
-    final keys = ((op['on_conflict'] as String?) ?? 'id')
+    // A delete has no on_conflict: its match columns are its key (so a
+    // composite-key delete, e.g. habit_checks {habit_id, date}, doesn't
+    // collapse every parked delete of the table into one). Match columns
+    // must be given in the same order as the upsert's on_conflict.
+    final match = op['match'] as Map?;
+    final keyColumns =
+        (op['on_conflict'] as String?) ??
+        (match != null && match.length > 1 ? match.keys.join(',') : 'id');
+    final keys = keyColumns
         .split(',')
         .map((k) => k.trim())
         .where((k) => k != 'user_id') // may be '' before the session is ready

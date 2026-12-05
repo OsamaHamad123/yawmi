@@ -10,8 +10,10 @@ import '../../../core/l10n/strings_ar.dart';
 import '../../../core/models/day_log.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
+import '../../../core/sync/sync_error.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
+import '../../habits/domain/custom_habit.dart';
 import '../domain/csv_builder.dart';
 import '../domain/export_service.dart';
 
@@ -25,16 +27,27 @@ typedef ExportPageFetcher = Future<List<Map<String, dynamic>>> Function(
 );
 
 /// Everything one export contains.
-typedef ExportData = ({List<DayLog> days, List<Expense> expenses, List<Income> income});
+typedef ExportData = ({
+  List<DayLog> days,
+  List<Expense> expenses,
+  List<Income> income,
+  List<CustomHabit> habits,
+  List<HabitCheck> habitChecks,
+});
 
-/// Builds 3 CSV files (days, expenses, income) and opens the share sheet,
+/// Builds 3 CSV files (days, expenses, income; plus habits when he has any) and opens the share sheet,
 /// so Osama can save them to Drive or open them in Excel.
 class CsvExportService implements ExportService {
   CsvExportService(SupabaseClient client, this._auth, {ExportPageFetcher? fetchPage})
     : _fetchPage =
           fetchPage ??
-          ((table, uid, from, to) =>
-              client.from(table).select().eq('user_id', uid).order('date').range(from, to));
+          ((table, uid, from, to) => client
+              .from(table)
+              .select()
+              .eq('user_id', uid)
+              // `habits` has no date column.
+              .order(table == 'habits' ? 'created_at' : 'date')
+              .range(from, to));
 
   final AuthRepository _auth;
   final ExportPageFetcher _fetchPage;
@@ -52,6 +65,12 @@ class CsvExportService implements ExportService {
       await _write(dir, 'yawmi_days_$stamp.csv', CsvBuilder.days(data.days)),
       await _write(dir, 'yawmi_expenses_$stamp.csv', CsvBuilder.expenses(data.expenses)),
       await _write(dir, 'yawmi_income_$stamp.csv', CsvBuilder.income(data.income)),
+      if (data.habits.isNotEmpty)
+        await _write(
+          dir,
+          'yawmi_habits_$stamp.csv',
+          CsvBuilder.habits(data.habits, data.habitChecks),
+        ),
     ];
 
     await SharePlus.instance.share(
@@ -65,7 +84,20 @@ class CsvExportService implements ExportService {
     days: await _all('days', DayLog.fromJson),
     expenses: await _all('expenses', Expense.fromJson),
     income: await _all('income', Income.fromJson),
+    habits: await _optional('habits', CustomHabit.fromJson),
+    habitChecks: await _optional('habit_checks', HabitCheck.fromJson),
   );
+
+  /// Like [_all], for a table whose migration may not be applied yet
+  /// (custom habits): "table not found" = no rows, not "offline".
+  Future<List<T>> _optional<T>(String table, T Function(Map<String, dynamic>) fromJson) async {
+    try {
+      return await _all(table, fromJson);
+    } on ExportOfflineException catch (e) {
+      if (e.cause case final cause? when isMissingColumnError(cause)) return const [];
+      rethrow;
+    }
+  }
 
   /// Every row of [table] from Supabase.
   ///

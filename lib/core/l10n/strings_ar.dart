@@ -9,6 +9,7 @@ import 'digits.dart';
 
 export 'digits.dart';
 export 'focus_strings.dart';
+export 'habits_strings.dart';
 export 'home_widget_strings.dart';
 export 'money_strings.dart';
 export 'notifications_strings.dart';

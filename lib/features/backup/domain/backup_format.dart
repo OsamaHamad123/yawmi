@@ -7,6 +7,7 @@ class BackupTable {
     this.name, {
     required this.onConflict,
     required this.orderBy,
+    this.optional = false,
   });
 
   final String name;
@@ -18,6 +19,10 @@ class BackupTable {
   /// A stable order, so paging (PostgREST caps at 1000 rows) can't skip or
   /// repeat rows.
   final String orderBy;
+
+  /// The table's migration may not be applied yet: a "table not found"
+  /// answer means "no rows" (export) / "skip it" (restore), not a failure.
+  final bool optional;
 }
 
 /// A parsed, validated backup file.
@@ -90,6 +95,15 @@ abstract final class BackupFormat {
       'body_checkins',
       onConflict: 'user_id,month',
       orderBy: 'month',
+    ),
+    // Custom habits (migration 20261208000300): habits before their checks
+    // (foreign key).
+    BackupTable('habits', onConflict: 'id', orderBy: 'id', optional: true),
+    BackupTable(
+      'habit_checks',
+      onConflict: 'user_id,habit_id,date',
+      orderBy: 'date',
+      optional: true,
     ),
   ];
 
