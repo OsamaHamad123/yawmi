@@ -1,0 +1,126 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/prayer/prayer_times_service.dart';
+import '../../../core/storage/local_store.dart';
+import '../../auth/domain/auth_repository.dart';
+import '../../export/domain/export_service.dart';
+import '../../notifications/domain/notification_prefs.dart';
+import '../../notifications/domain/notification_scheduler.dart';
+import '../../profile/domain/profile.dart';
+import '../../profile/domain/profile_repository.dart';
+import 'settings_state.dart';
+
+class SettingsCubit extends Cubit<SettingsState> {
+  /// Initial state comes straight from cache (sync), so the page paints
+  /// instantly; [load] then refreshes the profile from Supabase.
+  SettingsCubit(
+    this._profiles,
+    this._scheduler,
+    this._store,
+    this._auth, {
+    // Private named parameter: callers still write `exporter:`.
+    this._exporter,
+  }) : super(
+          SettingsState(
+            profile: _profiles.current(),
+            prefs: NotificationPrefs.fromStore(_store),
+          ),
+        );
+
+  final ProfileRepository _profiles;
+  final NotificationScheduler _scheduler;
+  final LocalStore _store;
+  final AuthRepository _auth;
+  final ExportService? _exporter;
+
+  Future<void> load() async {
+    final fresh = await _profiles.refresh();
+    if (!isClosed) emit(state.copyWith(profile: fresh));
+  }
+
+  // --- Profile ---------------------------------------------------------------
+
+  Future<void> setProgramStart(DateTime date) =>
+      _saveProfile(state.profile.copyWith(programStart: date));
+
+  /// City changes prayer times, so notifications are rebuilt too.
+  Future<void> setCity(PrayerCity city) async {
+    if (city.id == state.profile.city) return;
+    await _saveProfile(state.profile.copyWith(city: city.id));
+    await _scheduler.rescheduleAll();
+  }
+
+  Future<void> setUsdRate(double rate) =>
+      _saveProfile(state.profile.copyWith(usdEgpRate: rate));
+
+  Future<void> _saveProfile(Profile profile) async {
+    // Optimistic: show the new value now; the repo caches + queues the sync.
+    emit(state.copyWith(profile: profile));
+    await _profiles.update(profile);
+  }
+
+  // --- Notifications ---------------------------------------------------------
+
+  Future<void> setPrayer(Prayer p, {required bool on}) =>
+      _savePrefs(state.prefs.withPrayer(p, on: on));
+  Future<void> setMorning({required bool on}) =>
+      _savePrefs(state.prefs.copyWith(morning: on));
+  Future<void> setLogReminder({required bool on}) =>
+      _savePrefs(state.prefs.copyWith(logReminder: on));
+  Future<void> setWindDown({required bool on}) =>
+      _savePrefs(state.prefs.copyWith(windDown: on));
+  Future<void> setWindDownTime(int hour, int minute) => _savePrefs(
+        state.prefs.copyWith(windDownHour: hour, windDownMinute: minute),
+      );
+  Future<void> setWeeklyReview({required bool on}) =>
+      _savePrefs(state.prefs.copyWith(weeklyReview: on));
+
+  Future<void> _savePrefs(NotificationPrefs prefs) async {
+    emit(state.copyWith(prefs: prefs));
+    await prefs.saveTo(_store);
+    await _scheduler.rescheduleAll();
+  }
+
+  Future<void> requestPermission() async {
+    final granted = await _scheduler.requestPermission();
+    if (granted) await _scheduler.rescheduleAll();
+    emit(state.copyWith(
+      message: granted ? SettingsMessage.permissionGranted : SettingsMessage.permissionDenied,
+    ));
+  }
+
+  // --- Data ------------------------------------------------------------------
+
+  Future<void> export() async {
+    final exporter = _exporter;
+    if (exporter == null) {
+      emit(state.copyWith(message: SettingsMessage.exportUnavailable));
+      return;
+    }
+    emit(state.copyWith(exporting: true));
+    try {
+      await exporter.exportAll();
+      emit(state.copyWith(exporting: false));
+    } catch (_) {
+      emit(state.copyWith(exporting: false, message: SettingsMessage.exportFailed));
+    }
+  }
+
+  /// Sign out first, then wipe the cache: if sign-out throws we keep the data.
+  /// The router listens to auth and redirects to sign-in on its own.
+  Future<void> signOut() async {
+    emit(state.copyWith(signingOut: true));
+    try {
+      await _auth.signOut();
+      // Reminders like "log your day" make no sense for a signed-out user.
+      await _scheduler.cancelAll();
+      await _store.clearAll();
+    } catch (_) {
+      if (!isClosed) {
+        emit(state.copyWith(signingOut: false, message: SettingsMessage.signOutFailed));
+      }
+    }
+  }
+
+  void clearMessage() => emit(state.copyWith(clearMessage: true));
+}

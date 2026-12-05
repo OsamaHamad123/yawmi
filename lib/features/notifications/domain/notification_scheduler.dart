@@ -14,6 +14,9 @@ abstract interface class NotificationScheduler {
 
   /// The user logged something for [date]: drop today's "log your day" nag.
   Future<void> onDayLogged(DateTime date);
+
+  /// Remove every scheduled notification (used on sign-out).
+  Future<void> cancelAll();
 }
 
 /// Placeholder used until the real implementation is registered.
@@ -26,4 +29,6 @@ class NoopNotificationScheduler implements NotificationScheduler {
   Future<void> rescheduleAll() async {}
   @override
   Future<void> onDayLogged(DateTime date) async {}
+  @override
+  Future<void> cancelAll() async {}
 }
