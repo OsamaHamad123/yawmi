@@ -59,11 +59,6 @@ class _MoneyView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text(MoneyStrings.title)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _add(context),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(MoneyStrings.addIncome),
-      ),
       body: BlocBuilder<MoneyCubit, MoneyState>(
         builder: (context, state) {
           final overview = state.overview;

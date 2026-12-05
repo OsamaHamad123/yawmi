@@ -2,6 +2,9 @@
     <!-- Notifications: runtime permission on Android 13+, and re-arming the
          scheduled reminders after a reboot. No exact-alarm permission on
          purpose: reminders use inexact scheduling. -->
+    <!-- Flutter only adds INTERNET to the debug/profile manifests, so release
+         builds need it declared here or every Supabase call fails. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application

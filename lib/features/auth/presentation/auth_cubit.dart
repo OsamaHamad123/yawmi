@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthException, AuthRetryableFetchException;
 
 import '../../../core/l10n/strings_ar.dart';
 import '../domain/auth_repository.dart';
@@ -67,9 +68,29 @@ class AuthCubit extends Cubit<AuthFormState> {
         ));
       }
     } on AuthException catch (err) {
-      emit(state.copyWith(submitting: false, error: err.message));
+      emit(state.copyWith(submitting: false, error: _messageFor(err)));
     } catch (_) {
-      emit(state.copyWith(submitting: false, error: S.genericError));
+      // Network failures arrive as ClientException/SocketException: never
+      // show raw exception text to the user.
+      emit(state.copyWith(submitting: false, error: S.noConnection));
     }
+  }
+
+  /// Maps Supabase auth errors to short Arabic messages.
+  static String _messageFor(AuthException err) {
+    if (err is AuthRetryableFetchException) return S.noConnection;
+    final code = err.code ?? '';
+    final msg = err.message.toLowerCase();
+    if (code == 'invalid_credentials' || msg.contains('invalid login')) {
+      return S.wrongCredentials;
+    }
+    if (code == 'user_already_exists' || msg.contains('already registered')) {
+      return S.alreadyRegistered;
+    }
+    if (code == 'email_not_confirmed') return S.checkEmail;
+    if (code == 'over_email_send_rate_limit' || err.statusCode == '429') {
+      return S.tooManyTries;
+    }
+    return S.genericError;
   }
 }

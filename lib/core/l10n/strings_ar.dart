@@ -52,6 +52,10 @@ abstract final class S {
   static const missingEnv =
       'إعدادات Supabase ناقصة. شغّل التطبيق مع --dart-define-from-file=env/dev.json';
   static const signOut = 'تسجيل خروج';
+  static const noConnection = 'ما في نت، تأكد من الاتصال وجرّب كمان مرة';
+  static const wrongCredentials = 'الإيميل أو كلمة السر غلط';
+  static const alreadyRegistered = 'هالإيميل عنده حساب، ادخل بدل ما تعمل جديد';
+  static const tooManyTries = 'محاولات كتير، استنى شوي وجرّب';
 
   // Areas phase
   static String phase(int n) => 'المرحلة $n';
