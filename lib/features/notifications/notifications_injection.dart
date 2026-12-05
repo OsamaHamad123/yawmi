@@ -1,9 +1,11 @@
 import 'package:get_it/get_it.dart';
 
+import 'data/anti_nag_store.dart';
 import 'data/local_notification_scheduler.dart';
 import 'data/notification_action_handler.dart';
 import 'domain/notification_scheduler.dart';
 import 'notifications_lifecycle.dart';
+import 'presentation/anti_nag_cubit.dart';
 
 /// Registers the notifications feature's services.
 void registerNotificationsFeature(GetIt sl) {
@@ -18,5 +20,17 @@ void registerNotificationsFeature(GetIt sl) {
     )
     ..registerLazySingleton<NotificationsLifecycle>(
       () => NotificationsLifecycle(scheduler: sl(), actions: sl(), auth: sl(), profile: sl()),
+    )
+    // L5 "نخففه؟". DayRepository / ShutdownLog come from the today feature
+    // (resolved lazily, on first use).
+    ..registerLazySingleton<AntiNagCubit>(
+      () => AntiNagCubit(
+        store: sl(),
+        nags: AntiNagStore(sl()),
+        scheduler: sl(),
+        days: sl(),
+        shutdown: sl(),
+      ),
+      dispose: (c) => c.close(),
     );
 }
