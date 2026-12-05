@@ -374,6 +374,33 @@ void main() {
       },
     );
 
+    test('parked composite-key deletes keep one entry per row', () async {
+      final q = queue();
+      remote.nextErrors.add(pg('PGRST205'));
+      // Two checks of a habit (pk user_id, habit_id, date) unchecked while
+      // the table is missing: both deletes must survive until replay.
+      await q.delete('habit_checks', {
+        'habit_id': 'h1',
+        'date': '2026-12-08',
+      }, requiresColumn: 'habit_id');
+      await q.delete('habit_checks', {
+        'habit_id': 'h1',
+        'date': '2026-12-09',
+      }, requiresColumn: 'habit_id');
+      await settle(q);
+      expect(q.parkedCount, 2);
+      // A newer upsert of one of those rows replaces its parked delete.
+      await q.upsert(
+        'habit_checks',
+        {'habit_id': 'h1', 'date': '2026-12-09'},
+        onConflict: 'user_id,habit_id,date',
+        requiresColumn: 'habit_id',
+      );
+      await settle(q);
+      expect(q.parkedCount, 2);
+      q.dispose();
+    });
+
     test('a delete drops parked upserts of the same row', () async {
       final q = queue();
       remote.nextErrors.add(pg('PGRST204'));
