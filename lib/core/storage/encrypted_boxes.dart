@@ -92,8 +92,9 @@ abstract final class EncryptedBoxes {
       // Nothing to migrate. A tmp without its plain source is a leftover
       // from a run that never got to rename it: its source is gone, so it
       // can't be trusted to be complete.
-      if (await Hive.boxExists(tmp, path: dir))
+      if (await Hive.boxExists(tmp, path: dir)) {
         await Hive.deleteBoxFromDisk(tmp, path: dir);
+      }
       return;
     }
     if (await Hive.boxExists(enc, path: dir)) {
@@ -101,8 +102,9 @@ abstract final class EncryptedBoxes {
       await Hive.deleteBoxFromDisk(name, path: dir);
       return;
     }
-    if (await Hive.boxExists(tmp, path: dir))
+    if (await Hive.boxExists(tmp, path: dir)) {
       await Hive.deleteBoxFromDisk(tmp, path: dir);
+    }
 
     final plain = await Hive.openBox<String>(name, path: dir);
     final entries = Map<dynamic, String>.of(plain.toMap());
