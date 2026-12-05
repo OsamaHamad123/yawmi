@@ -37,6 +37,13 @@ jobs:
             git --no-pager diff --stat -- '*.g.dart' '*.freezed.dart'
             exit 1
           fi
+      # Hand-written code only: generated files are checked above against
+      # build_runner's own output. Page width comes from analysis_options.
+      - name: Formatting
+        run: >-
+          git ls-files 'lib/*.dart' 'test/*.dart' 'tool/*.dart'
+          | grep -v -E '\.(g|freezed)\.dart$'
+          | xargs -n 150 dart format --output=none --set-exit-if-changed
       - run: flutter analyze
       # Screens use only lib/core/design_system/ (no phosphor_flutter, no raw
       # colors). Plain `dart` (not `dart run`): no package build hooks needed.

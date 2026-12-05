@@ -28,11 +28,7 @@ class SupabaseExpenseRepository implements ExpenseRepository {
   @override
   List<Expense> cachedForDate(DateTime date) {
     final key = Dates.key(date);
-    return _store
-        .values(_box)
-        .where((json) => json['date'] == key)
-        .map(Expense.fromJson)
-        .toList()
+    return _store.values(_box).where((json) => json['date'] == key).map(Expense.fromJson).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
@@ -75,9 +71,7 @@ class SupabaseExpenseRepository implements ExpenseRepository {
   @override
   Future<void> add(Expense expense) async {
     _writes.touched(Dates.key(expense.date));
-    final e = expense.copyWith(
-      userId: expense.userId.isEmpty ? _uid : expense.userId,
-    );
+    final e = expense.copyWith(userId: expense.userId.isEmpty ? _uid : expense.userId);
     await _store.put(_box, e.id, e.toJson());
     // Never sends `is_work` in the main op (see enqueueExpenseUpsert).
     await enqueueExpenseUpsert(_sync, e);

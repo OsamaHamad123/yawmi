@@ -62,9 +62,7 @@ abstract final class EncryptedBoxes {
   static Future<List<int>> _key(String dir, CipherKeyStore keys) async {
     final saved = await keys.read();
     if (saved != null) return saved;
-    final orphans = _files(dir)
-        .where((f) => _base(f).endsWith(encSuffix))
-        .toList();
+    final orphans = _files(dir).where((f) => _base(f).endsWith(encSuffix)).toList();
     for (final f in orphans) {
       debugPrint('EncryptedBoxes: key lost, deleting unreadable ${_base(f)}');
       await Hive.deleteBoxFromDisk(_base(f), path: dir);
@@ -80,11 +78,7 @@ abstract final class EncryptedBoxes {
     return key;
   }
 
-  static Future<void> _migrate(
-    String dir,
-    String name,
-    HiveCipher cipher,
-  ) async {
+  static Future<void> _migrate(String dir, String name, HiveCipher cipher) async {
     final enc = '$name$encSuffix';
     final tmp = '$name$tmpSuffix';
     final hasPlain = await Hive.boxExists(name, path: dir);
@@ -110,11 +104,7 @@ abstract final class EncryptedBoxes {
     final entries = Map<dynamic, String>.of(plain.toMap());
     await plain.close();
 
-    final copy = await Hive.openBox<String>(
-      tmp,
-      encryptionCipher: cipher,
-      path: dir,
-    );
+    final copy = await Hive.openBox<String>(tmp, encryptionCipher: cipher, path: dir);
     await copy.putAll(entries);
     await copy.flush();
     await copy.close();
@@ -125,15 +115,12 @@ abstract final class EncryptedBoxes {
     await Hive.deleteBoxFromDisk(name, path: dir);
   }
 
-  static String _path(String dir, String box) =>
-      '$dir${Platform.pathSeparator}$box.hive';
+  static String _path(String dir, String box) => '$dir${Platform.pathSeparator}$box.hive';
 
   static Iterable<File> _files(String dir) {
     final d = Directory(dir);
     if (!d.existsSync()) return const [];
-    return d.listSync().whereType<File>().where(
-      (f) => f.path.endsWith('.hive'),
-    );
+    return d.listSync().whereType<File>().where((f) => f.path.endsWith('.hive'));
   }
 
   static String _base(File f) {

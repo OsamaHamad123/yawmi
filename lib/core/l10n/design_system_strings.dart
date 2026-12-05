@@ -11,8 +11,7 @@ abstract final class DsStrings {
   static const loadError = 'ما قدرنا نجيب البيانات.';
   static const empty = 'لسا ما في شي هون.';
   static const offline = 'محفوظ على جهازك. بيترفع لما يرجع النت.';
-  static String offlinePending(int n) =>
-      '${arNum(n)} تسجيلات بانتظار النت. محفوظة على جهازك.';
+  static String offlinePending(int n) => '${arNum(n)} تسجيلات بانتظار النت. محفوظة على جهازك.';
   static const seeAll = 'كلها';
   static const appMark = 'دأب';
 

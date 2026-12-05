@@ -31,17 +31,10 @@ Future<T?> showDsSheet<T>({
     showDragHandle: false,
     backgroundColor: ds.colors.surface,
     shape: RoundedRectangleBorder(borderRadius: ds.radii.sheetBorder),
-    sheetAnimationStyle: AnimationStyle(
-      duration: duration,
-      reverseDuration: duration,
-    ),
+    sheetAnimationStyle: AnimationStyle(duration: duration, reverseDuration: duration),
     builder: (ctx) => Directionality(
       textDirection: dir,
-      child: DsSheetFrame(
-        title: title,
-        titleTrailing: titleTrailing,
-        child: builder(ctx),
-      ),
+      child: DsSheetFrame(title: title, titleTrailing: titleTrailing, child: builder(ctx)),
     ),
   );
 }
@@ -50,12 +43,7 @@ Future<T?> showDsSheet<T>({
 /// bottom padding for the keyboard and the system nav bar. Exposed so the
 /// gallery and goldens can render a sheet without a route.
 class DsSheetFrame extends StatelessWidget {
-  const DsSheetFrame({
-    super.key,
-    required this.child,
-    this.title,
-    this.titleTrailing,
-  });
+  const DsSheetFrame({super.key, required this.child, this.title, this.titleTrailing});
 
   final Widget child;
   final String? title;
@@ -90,9 +78,7 @@ class DsSheetFrame extends StatelessWidget {
             ),
             if (title != null)
               Padding(
-                padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: ds.space.x5,
-                ),
+                padding: EdgeInsetsDirectional.symmetric(horizontal: ds.space.x5),
                 child: DsSectionTitle(title!, trailing: titleTrailing),
               ),
             Flexible(

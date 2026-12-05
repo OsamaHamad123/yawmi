@@ -45,10 +45,8 @@ Widget dsApp(
     debugShowCheckedModeBanner: false,
     theme: dark ? AppTheme.dark() : AppTheme.light(),
     builder: (context, nav) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(textScale),
-        disableAnimations: disableAnimations,
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: disableAnimations),
       child: Directionality(textDirection: direction, child: nav!),
     ),
     home: Scaffold(
@@ -65,15 +63,14 @@ Widget dsApp(
 /// Records every haptic sent to the platform channel.
 List<String> recordHaptics(WidgetTester tester) {
   final calls = <String>[];
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-    SystemChannels.platform,
-    (call) async {
-      if (call.method == 'HapticFeedback.vibrate') {
-        calls.add('${call.arguments}');
-      }
-      return null;
-    },
-  );
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+    call,
+  ) async {
+    if (call.method == 'HapticFeedback.vibrate') {
+      calls.add('${call.arguments}');
+    }
+    return null;
+  });
   addTearDown(
     () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,

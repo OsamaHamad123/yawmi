@@ -349,30 +349,27 @@ void main() {
       q.dispose();
     });
 
-    test(
-      'a missing table (PGRST205) parks a tagged upsert and delete',
-      () async {
-        final q = queue();
-        remote.nextErrors.add(pg('PGRST205'));
-        await q.upsert(
-          'receivables',
-          {'id': 'r1', 'amount': 5},
-          onConflict: 'id',
-          requiresColumn: 'id',
-        );
-        await settle(q);
-        expect(q.parkedCount, 1);
-        expect(q.deadLetterCount, 0);
-        // The delete of the same row replaces the parked upsert (newest wins)
-        // and is itself parked without a request (table known missing).
-        await q.delete('receivables', {'id': 'r1'}, requiresColumn: 'id');
-        await settle(q);
-        expect(q.parkedCount, 1);
-        expect(q.deadLetterCount, 0);
-        expect(remote.calls, ['upsert:receivables:r1']);
-        q.dispose();
-      },
-    );
+    test('a missing table (PGRST205) parks a tagged upsert and delete', () async {
+      final q = queue();
+      remote.nextErrors.add(pg('PGRST205'));
+      await q.upsert(
+        'receivables',
+        {'id': 'r1', 'amount': 5},
+        onConflict: 'id',
+        requiresColumn: 'id',
+      );
+      await settle(q);
+      expect(q.parkedCount, 1);
+      expect(q.deadLetterCount, 0);
+      // The delete of the same row replaces the parked upsert (newest wins)
+      // and is itself parked without a request (table known missing).
+      await q.delete('receivables', {'id': 'r1'}, requiresColumn: 'id');
+      await settle(q);
+      expect(q.parkedCount, 1);
+      expect(q.deadLetterCount, 0);
+      expect(remote.calls, ['upsert:receivables:r1']);
+      q.dispose();
+    });
 
     test('parked composite-key deletes keep one entry per row', () async {
       final q = queue();

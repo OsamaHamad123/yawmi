@@ -44,8 +44,7 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  DeleteAccountCubit build() =>
-      DeleteAccountCubit(account, auth, store, scheduler);
+  DeleteAccountCubit build() => DeleteAccountCubit(account, auth, store, scheduler);
 
   blocTest<DeleteAccountCubit, DeleteAccountStatus>(
     'server first, then wipes EVERYTHING (sync queue too) and signs out',
@@ -62,8 +61,7 @@ void main() {
 
   blocTest<DeleteAccountCubit, DeleteAccountStatus>(
     'offline: nothing is wiped, nobody is signed out',
-    setUp: () =>
-        when(account.deleteAccount).thenThrow(const SocketException('offline')),
+    setUp: () => when(account.deleteAccount).thenThrow(const SocketException('offline')),
     build: build,
     act: (c) => c.delete(),
     expect: () => [DeleteAccountStatus.deleting, DeleteAccountStatus.offline],
@@ -76,9 +74,9 @@ void main() {
 
   blocTest<DeleteAccountCubit, DeleteAccountStatus>(
     'server refusal (e.g. function missing) is "failed", data kept',
-    setUp: () => when(account.deleteAccount).thenThrow(
-      const PostgrestException(message: 'not found', code: 'PGRST202'),
-    ),
+    setUp: () =>
+        when(account.deleteAccount)
+            .thenThrow(const PostgrestException(message: 'not found', code: 'PGRST202')),
     build: build,
     act: (c) => c.delete(),
     expect: () => [DeleteAccountStatus.deleting, DeleteAccountStatus.failed],

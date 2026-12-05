@@ -25,15 +25,16 @@ List<PlannedNotification> _plan({
   DayLog? Function(DateTime)? dayLog,
   bool Function(DateTime)? shutdownDone,
   int? openTasks,
-}) =>
-    NotificationPlanner.plan(NotificationPlanInput(
-      now: now,
-      prefs: prefs,
-      prayerTimes: _times,
-      dayLog: dayLog ?? (_) => null,
-      shutdownDone: shutdownDone ?? (_) => false,
-      openTasksToday: openTasks,
-    ));
+}) => NotificationPlanner.plan(
+  NotificationPlanInput(
+    now: now,
+    prefs: prefs,
+    prayerTimes: _times,
+    dayLog: dayLog ?? (_) => null,
+    shutdownDone: shutdownDone ?? (_) => false,
+    openTasksToday: openTasks,
+  ),
+);
 
 PlannedNotification _byId(List<PlannedNotification> plan, int id) =>
     plan.firstWhere((n) => n.id == id);

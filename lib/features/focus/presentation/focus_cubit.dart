@@ -11,10 +11,7 @@ import '../domain/focus_store.dart';
 import 'focus_state.dart';
 
 /// Creates the 1 s UI ticker; injectable so tests drive time by hand.
-typedef FocusTickerFactory = Timer Function(
-  Duration period,
-  void Function(Timer) onTick,
-);
+typedef FocusTickerFactory = Timer Function(Duration period, void Function(Timer) onTick);
 
 /// The focus timer (E1) + distraction notepad (E3).
 ///
@@ -136,11 +133,7 @@ class FocusCubit extends Cubit<FocusState> {
 
   Future<void> start() async {
     if (state.phase != FocusPhase.setup || _completing) return;
-    final session = FocusSession.start(
-      now: _now,
-      minutes: state.minutes,
-      goal: state.goal,
-    );
+    final session = FocusSession.start(now: _now, minutes: state.minutes, goal: state.goal);
     await _store.save(session);
     emit(
       state.copyWith(
@@ -227,13 +220,7 @@ class FocusCubit extends Cubit<FocusState> {
         await _notifier.clear();
       }
       if (fresh && !isClosed) {
-        emit(
-          state.copyWith(
-            phase: FocusPhase.done,
-            session: () => done,
-            remaining: Duration.zero,
-          ),
-        );
+        emit(state.copyWith(phase: FocusPhase.done, session: () => done, remaining: Duration.zero));
       }
       final count = await _logSession(done.logDate);
       await _store.clear();
@@ -274,10 +261,7 @@ class FocusCubit extends Cubit<FocusState> {
 
   void _startTicker() {
     _ticker?.cancel();
-    _ticker = _tickerFactory(
-      const Duration(seconds: 1),
-      (_) => unawaited(tick()),
-    );
+    _ticker = _tickerFactory(const Duration(seconds: 1), (_) => unawaited(tick()));
   }
 
   void _stopTicker() {

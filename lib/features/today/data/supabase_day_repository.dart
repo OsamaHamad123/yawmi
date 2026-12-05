@@ -116,21 +116,13 @@ class SupabaseDayRepository implements DayRepository {
 
   static bool _isDefault(Object? v) => v == null || v == false || (v is List && v.isEmpty);
 
-  Future<void> _upsertGated(Map<String, dynamic> keys, String column, Object? value) =>
-      _sync.upsert(
-        _table,
-        {...keys, column: value},
-        onConflict: 'user_id,date',
-        requiresColumn: column,
-      );
+  Future<void> _upsertGated(Map<String, dynamic> keys, String column, Object? value) => _sync
+      .upsert(_table, {...keys, column: value}, onConflict: 'user_id,date', requiresColumn: column);
 
   @override
   Future<int> migrateLegacyLateMarks() async {
     var migrated = 0;
-    final legacy = _store
-        .keys(_legacyBox)
-        .where((k) => k.startsWith(_legacyPrefix))
-        .toList();
+    final legacy = _store.keys(_legacyBox).where((k) => k.startsWith(_legacyPrefix)).toList();
     for (final storeKey in legacy) {
       final dateKey = storeKey.substring(_legacyPrefix.length);
       final raw = _store.get(_legacyBox, storeKey)?['late'];

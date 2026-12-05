@@ -20,10 +20,7 @@ class RunwayCard extends StatelessWidget {
     if (r == null) {
       return DsCard(
         title: MoneyStrings.runwayTitle,
-        child: Text(
-          MoneyStrings.runwayNeedsBase,
-          style: ds.type.body.copyWith(color: c.inkMuted),
-        ),
+        child: Text(MoneyStrings.runwayNeedsBase, style: ds.type.body.copyWith(color: c.inkMuted)),
       );
     }
 
@@ -44,8 +41,7 @@ class RunwayCard extends StatelessWidget {
       if (!r.exhausted) MoneyStrings.runwayRemaining(MoneyFormat.egp(r.remaining)),
       if (r.dailyPace > 0) MoneyStrings.runwayPace(MoneyFormat.egp(r.dailyPace)),
       MoneyStrings.runwayToMonthEnd(r.daysToMonthEnd),
-      if (!r.exhausted && !r.lastsTheMonth)
-        MoneyStrings.runwaySafe(MoneyFormat.egp(r.safePerDay)),
+      if (!r.exhausted && !r.lastsTheMonth) MoneyStrings.runwaySafe(MoneyFormat.egp(r.safePerDay)),
     ];
 
     return DsCard(
@@ -62,8 +58,7 @@ class RunwayCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: ds.space.x2),
-          for (final line in details)
-            Text(line, style: ds.type.body.copyWith(color: c.inkMuted)),
+          for (final line in details) Text(line, style: ds.type.body.copyWith(color: c.inkMuted)),
           SizedBox(height: ds.space.x1),
           Text(
             r.base == RunwayBase.limits

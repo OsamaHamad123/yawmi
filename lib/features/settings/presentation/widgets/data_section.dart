@@ -54,9 +54,7 @@ class DataSection extends StatelessWidget {
             ),
             if (sync.deadLetters.isNotEmpty) ...[
               Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  ds.space.x4, ds.space.x2, ds.space.x4, 0,
-                ),
+                padding: EdgeInsetsDirectional.fromSTEB(ds.space.x4, ds.space.x2, ds.space.x4, 0),
                 child: Text(
                   SettingsStrings.deadLettersTitle,
                   style: ds.type.label.copyWith(color: ds.colors.warning),
@@ -91,7 +89,9 @@ class _DeadLetterRow extends StatelessWidget {
             style: ds.type.body,
           ),
           Text(
-            arNum('${when.day}/${when.month} ${when.hour}:${when.minute.toString().padLeft(2, '0')}'),
+            arNum(
+              '${when.day}/${when.month} ${when.hour}:${when.minute.toString().padLeft(2, '0')}',
+            ),
             style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
           ),
           Wrap(

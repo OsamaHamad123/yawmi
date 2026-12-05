@@ -15,10 +15,10 @@ abstract final class WidgetActions {
   static const prayerHost = 'prayer';
 
   static Uri prayer(PrayerMark mark) => Uri(
-        scheme: scheme,
-        host: prayerHost,
-        queryParameters: {'date': Dates.key(mark.date), 'name': mark.prayer.name},
-      );
+    scheme: scheme,
+    host: prayerHost,
+    queryParameters: {'date': Dates.key(mark.date), 'name': mark.prayer.name},
+  );
 
   /// The prayer to mark, or null for anything else / malformed.
   static PrayerMark? parsePrayer(Uri? uri) {

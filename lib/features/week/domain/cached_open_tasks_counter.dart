@@ -44,9 +44,10 @@ class CachedOpenTasksCounter implements OpenTasksCounter, OpenWeekTitles {
     final pos = WeekPosition.of(ProgramCalendar(_profile.current().programStart), date);
     final active = WeekPlan.activeAreas(_areas.cached(), pos.phase).map((a) => a.id).toSet();
     final progress = _roadmap.cachedProgress();
-    final items = WeekPlan.itemsForWeek(_roadmap.cachedItems(), pos.week)
-        .where((i) => active.contains(i.areaId) && progress[i.id] != ItemStatus.done)
-        .toList();
+    final items = WeekPlan.itemsForWeek(
+      _roadmap.cachedItems(),
+      pos.week,
+    ).where((i) => active.contains(i.areaId) && progress[i.id] != ItemStatus.done).toList();
     final doing = items.where((i) => progress[i.id] == ItemStatus.doing);
     final todo = items.where((i) => progress[i.id] != ItemStatus.doing);
     final tasks = _tasks.cachedForWeek(pos.weekStart).where((t) => !t.done);

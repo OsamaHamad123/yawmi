@@ -128,34 +128,13 @@ class _ButtonsDemo extends StatelessWidget {
       runSpacing: 8,
       children: [
         DsButton(label: 'سجّل', onPressed: noop, icon: DsIcons.check),
-        DsButton(
-          label: 'إلغاء',
-          onPressed: noop,
-          variant: DsButtonVariant.secondary,
-        ),
-        DsButton(
-          label: 'كلها',
-          onPressed: noop,
-          variant: DsButtonVariant.ghost,
-        ),
-        DsButton(
-          label: 'امسح كل شي',
-          onPressed: noop,
-          variant: DsButtonVariant.danger,
-        ),
+        DsButton(label: 'إلغاء', onPressed: noop, variant: DsButtonVariant.secondary),
+        DsButton(label: 'كلها', onPressed: noop, variant: DsButtonVariant.ghost),
+        DsButton(label: 'امسح كل شي', onPressed: noop, variant: DsButtonVariant.danger),
         const DsButton(label: 'معطّل', onPressed: null),
         DsButton(label: 'حفظ', onPressed: noop, loading: true),
-        DsButton(
-          label: 'صلّيت الظهر',
-          onPressed: noop,
-          size: DsButtonSize.large,
-          expand: true,
-        ),
-        DsIconButton(
-          icon: DsIcons.gear,
-          semanticLabel: 'الإعدادات',
-          onPressed: noop,
-        ),
+        DsButton(label: 'صلّيت الظهر', onPressed: noop, size: DsButtonSize.large, expand: true),
+        DsIconButton(icon: DsIcons.gear, semanticLabel: 'الإعدادات', onPressed: noop),
         DsIconButton(
           icon: DsIcons.x,
           semanticLabel: 'سكّر',
@@ -209,13 +188,10 @@ class _PrayerDemoState extends State<_PrayerDemo> {
   @override
   Widget build(BuildContext context) => DsPrayerStrip(
     items: [
-      for (var i = 0; i < 5; i++)
-        DsPrayerItem(name: _names[i], time: _times[i], state: _states[i]),
+      for (var i = 0; i < 5; i++) DsPrayerItem(name: _names[i], time: _times[i], state: _states[i]),
     ],
     onTap: (i) => setState(
-      () => _states[i] = _states[i].isDone
-          ? DsPrayerState.next
-          : DsPrayerState.doneOnTime,
+      () => _states[i] = _states[i].isDone ? DsPrayerState.next : DsPrayerState.doneOnTime,
     ),
   );
 }
@@ -262,11 +238,7 @@ class _HabitsDemoState extends State<_HabitsDemo> {
         ),
         SizedBox(width: gap),
         const Expanded(
-          child: DsHabitTile(
-            icon: DsIcons.wallet,
-            title: 'مصروف',
-            value: '١٢٠ ج.م',
-          ),
+          child: DsHabitTile(icon: DsIcons.wallet, title: 'مصروف', value: '١٢٠ ج.م'),
         ),
       ],
     );
@@ -342,12 +314,7 @@ class _ChipsDemoState extends State<_ChipsDemo> {
         large: true,
         onSelected: (_) => setState(() => _sel = 'coffee'),
       ),
-      DsChip(
-        label: 'الدين',
-        areaId: 'religion',
-        selected: true,
-        onSelected: (_) {},
-      ),
+      DsChip(label: 'الدين', areaId: 'religion', selected: true, onSelected: (_) {}),
       DsChip(label: 'المال', areaId: 'money', onSelected: (_) {}),
       DsChip(label: 'خلص', selected: true, onSelected: (_) {}),
       const DsChip(label: 'معطّل', enabled: false),
@@ -371,10 +338,7 @@ class _KeypadDemoState extends State<_KeypadDemo> {
       children: [
         DsAmountDisplay(value: _value, unit: 'ج.م'),
         SizedBox(height: context.ds.space.x3),
-        DsNumericKeypad(
-          value: _value,
-          onChanged: (v) => setState(() => _value = v),
-        ),
+        DsNumericKeypad(value: _value, onChanged: (v) => setState(() => _value = v)),
       ],
     ),
   );
@@ -400,11 +364,7 @@ class _ProgressDemo extends StatelessWidget {
             children: [
               const DsProgressBar(value: 0.35, semanticLabel: 'المال'),
               SizedBox(height: ds.space.x3),
-              DsProgressBar(
-                value: 0.8,
-                color: ds.colors.area('religion'),
-                semanticLabel: 'الدين',
-              ),
+              DsProgressBar(value: 0.8, color: ds.colors.area('religion'), semanticLabel: 'الدين'),
             ],
           ),
         ),
@@ -427,10 +387,7 @@ class _ListDemoState extends State<_ListDemo> {
   Widget build(BuildContext context) => DsCard(
     title: 'مصاريف اليوم',
     padding: EdgeInsetsDirectional.symmetric(vertical: context.ds.space.x3),
-    trailing: Text(
-      '٢٠٠ ج.م',
-      style: context.ds.type.numeric(context.ds.type.label),
-    ),
+    trailing: Text('٢٠٠ ج.م', style: context.ds.type.numeric(context.ds.type.label)),
     child: Column(
       children: [
         for (final r in _rows)
@@ -502,10 +459,7 @@ class _SheetDemo extends StatelessWidget {
     label: 'افتح Sheet',
     variant: DsButtonVariant.secondary,
     expand: true,
-    onPressed: () => showDsSheet<void>(
-      context: context,
-      title: 'مصروف',
-      builder: (_) => const _KeypadDemo(),
-    ),
+    onPressed: () =>
+        showDsSheet<void>(context: context, title: 'مصروف', builder: (_) => const _KeypadDemo()),
   );
 }

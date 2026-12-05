@@ -142,11 +142,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     } catch (e) {
       debugPrint('Onboarding: permission request failed: $e');
     }
-    emit(state.copyWith(
-      busy: false,
-      permission:
-          granted ? NotificationPermissionStatus.granted : NotificationPermissionStatus.denied,
-    ));
+    emit(
+      state.copyWith(
+        busy: false,
+        permission: granted
+            ? NotificationPermissionStatus.granted
+            : NotificationPermissionStatus.denied,
+      ),
+    );
     await next();
   }
 
@@ -176,10 +179,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     emit(state.copyWith(busy: false, saveFailed: failed));
   }
 
-  Future<void> _persist() => _repo.saveProgress(OnboardingProgress(
-        step: state.step,
-        programStart: state.programStart,
-        cityId: state.cityId,
-        targets: state.targets,
-      ));
+  Future<void> _persist() => _repo.saveProgress(
+    OnboardingProgress(
+      step: state.step,
+      programStart: state.programStart,
+      cityId: state.cityId,
+      targets: state.targets,
+    ),
+  );
 }

@@ -8,8 +8,5 @@ abstract final class AppLockPolicy {
     required bool enabled,
     required DateTime? backgroundedAt,
     required DateTime now,
-  }) =>
-      enabled &&
-      backgroundedAt != null &&
-      now.difference(backgroundedAt) >= background;
+  }) => enabled && backgroundedAt != null && now.difference(backgroundedAt) >= background;
 }

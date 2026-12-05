@@ -46,15 +46,15 @@ void main() {
   });
 
   TodayCubit build() => TodayCubit(
-        days: days,
-        expenses: expenses,
-        profile: _profile(),
-        areas: _areas(),
-        prayers: PrayerTimesService(),
-        notifications: _MockNotifications(),
-        clock: () => now,
-        dayClock: dayClock,
-      );
+    days: days,
+    expenses: expenses,
+    profile: _profile(),
+    areas: _areas(),
+    prayers: PrayerTimesService(),
+    notifications: _MockNotifications(),
+    clock: () => now,
+    dayClock: dayClock,
+  );
 
   test('open over midnight: stays on last night until 05:00, then moves', () async {
     now = DateTime(2026, 12, 9, 23, 50);

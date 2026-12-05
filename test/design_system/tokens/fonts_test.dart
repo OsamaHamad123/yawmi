@@ -58,11 +58,7 @@ void main() {
       ].nonNulls,
     ];
     for (final s in styles) {
-      expect(
-        [YawmiFonts.display, YawmiFonts.ui],
-        contains(s.fontFamily),
-        reason: '$s',
-      );
+      expect([YawmiFonts.display, YawmiFonts.ui], contains(s.fontFamily), reason: '$s');
       final weight = (s.fontWeight ?? FontWeight.w400).value;
       expect(
         bundled[s.fontFamily],

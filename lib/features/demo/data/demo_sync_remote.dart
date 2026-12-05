@@ -9,11 +9,7 @@ class DemoSyncRemote implements SyncRemote {
   String? get currentUserId => DemoAuthRepository.demoUserId;
 
   @override
-  Future<void> upsert(
-    String table,
-    Map<String, dynamic> row, {
-    String? onConflict,
-  }) async {}
+  Future<void> upsert(String table, Map<String, dynamic> row, {String? onConflict}) async {}
 
   @override
   Future<void> delete(String table, Map<String, Object> match) async {}

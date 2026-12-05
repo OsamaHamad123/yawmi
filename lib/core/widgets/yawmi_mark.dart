@@ -16,6 +16,5 @@ class YawmiMark extends StatelessWidget {
   final double sunHeight;
 
   @override
-  Widget build(BuildContext context) =>
-      DaabMark(size: size, semanticLabel: null);
+  Widget build(BuildContext context) => DaabMark(size: size, semanticLabel: null);
 }

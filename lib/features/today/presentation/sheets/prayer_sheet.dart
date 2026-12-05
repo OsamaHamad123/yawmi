@@ -37,7 +37,12 @@ class PrayerSheet extends StatelessWidget {
       leadingIcon: icon,
       title: label,
       trailing: selected
-          ? DsIcon(DsIconsBold.check, size: 20, color: ds.colors.primary, semanticLabel: DsStrings.done)
+          ? DsIcon(
+              DsIconsBold.check,
+              size: 20,
+              color: ds.colors.primary,
+              semanticLabel: DsStrings.done,
+            )
           : null,
       onTap: () async {
         DsHaptics.log();
@@ -49,10 +54,20 @@ class PrayerSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        option(TodayStrings.prayerOnTime, DsIcons.checkCircle,
-            status == PrayerStatus.doneOnTime, true, false),
-        option(TodayStrings.prayerLate, DsIcons.clockCountdown,
-            status == PrayerStatus.doneLate, true, true),
+        option(
+          TodayStrings.prayerOnTime,
+          DsIcons.checkCircle,
+          status == PrayerStatus.doneOnTime,
+          true,
+          false,
+        ),
+        option(
+          TodayStrings.prayerLate,
+          DsIcons.clockCountdown,
+          status == PrayerStatus.doneLate,
+          true,
+          true,
+        ),
         option(TodayStrings.prayerNotLogged, DsIcons.circle, !status.isDone, false, false),
         Padding(
           padding: EdgeInsetsDirectional.only(start: ds.space.x4, top: ds.space.x2),

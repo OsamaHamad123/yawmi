@@ -24,12 +24,7 @@ abstract final class DsHaptics {
   static void success() {
     if (!enabled) return;
     unawaited(HapticFeedback.mediumImpact());
-    unawaited(
-      Future<void>.delayed(
-        const Duration(milliseconds: 80),
-        HapticFeedback.lightImpact,
-      ),
-    );
+    unawaited(Future<void>.delayed(const Duration(milliseconds: 80), HapticFeedback.lightImpact));
   }
 
   static void longPress() => _play(HapticFeedback.heavyImpact);

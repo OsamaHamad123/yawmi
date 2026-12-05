@@ -43,7 +43,10 @@ class TimeSheet extends StatelessWidget {
     final now = cubit.now();
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: current?.hour ?? now.hour, minute: current?.minute ?? now.minute),
+      initialTime: TimeOfDay(
+        hour: current?.hour ?? now.hour,
+        minute: current?.minute ?? now.minute,
+      ),
     );
     if (picked == null) return;
     if (sleep) {

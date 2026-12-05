@@ -25,12 +25,9 @@ abstract final class DueSubscriptions {
   }
 
   /// The due ones, by due day then name.
-  static List<RecurringExpense> due(
-    Iterable<RecurringExpense> all,
-    DateTime today,
-  ) => all.where((r) => isDue(r, today)).toList()
-    ..sort((a, b) {
-      final byDay = a.dayOfMonth.compareTo(b.dayOfMonth);
-      return byDay != 0 ? byDay : a.name.compareTo(b.name);
-    });
+  static List<RecurringExpense> due(Iterable<RecurringExpense> all, DateTime today) =>
+      all.where((r) => isDue(r, today)).toList()..sort((a, b) {
+        final byDay = a.dayOfMonth.compareTo(b.dayOfMonth);
+        return byDay != 0 ? byDay : a.name.compareTo(b.name);
+      });
 }

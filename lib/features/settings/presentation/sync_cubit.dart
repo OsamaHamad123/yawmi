@@ -6,11 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/sync/sync_queue.dart';
 
 class SyncSectionState extends Equatable {
-  const SyncSectionState({
-    this.pending = 0,
-    this.deadLetters = const [],
-    this.flushing = false,
-  });
+  const SyncSectionState({this.pending = 0, this.deadLetters = const [], this.flushing = false});
 
   /// Writes still waiting for the network.
   final int pending;
@@ -23,7 +19,11 @@ class SyncSectionState extends Equatable {
   int get unsent => pending + deadLetters.length;
 
   @override
-  List<Object?> get props => [pending, [for (final d in deadLetters) d.id], flushing];
+  List<Object?> get props => [
+    pending,
+    [for (final d in deadLetters) d.id],
+    flushing,
+  ];
 }
 
 /// The Settings "المزامنة" section and the sign-out check, over [SyncQueue].
@@ -41,11 +41,13 @@ class SyncSectionCubit extends Cubit<SyncSectionState> {
 
   void _refresh({bool? flushing}) {
     if (isClosed) return;
-    emit(SyncSectionState(
-      pending: _queue.pendingCount,
-      deadLetters: _queue.deadLetters(),
-      flushing: flushing ?? state.flushing,
-    ));
+    emit(
+      SyncSectionState(
+        pending: _queue.pendingCount,
+        deadLetters: _queue.deadLetters(),
+        flushing: flushing ?? state.flushing,
+      ),
+    );
   }
 
   Future<void> syncNow() async {

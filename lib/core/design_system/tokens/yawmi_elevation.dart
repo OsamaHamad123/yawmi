@@ -5,30 +5,18 @@ import 'package:flutter/material.dart';
 /// [overlay] (sheets, dialogs, snackbars). Read with `context.ds.elevation`.
 @immutable
 class YawmiElevation extends ThemeExtension<YawmiElevation> {
-  const YawmiElevation({
-    required this.card,
-    required this.raised,
-    required this.overlay,
-  });
+  const YawmiElevation({required this.card, required this.raised, required this.overlay});
 
   static const light = YawmiElevation(
     card: [],
-    raised: [
-      BoxShadow(color: Color(0x1414171F), blurRadius: 12, offset: Offset(0, 4)),
-    ],
-    overlay: [
-      BoxShadow(color: Color(0x1F14171F), blurRadius: 24, offset: Offset(0, 8)),
-    ],
+    raised: [BoxShadow(color: Color(0x1414171F), blurRadius: 12, offset: Offset(0, 4))],
+    overlay: [BoxShadow(color: Color(0x1F14171F), blurRadius: 24, offset: Offset(0, 8))],
   );
 
   static const dark = YawmiElevation(
     card: [],
-    raised: [
-      BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4)),
-    ],
-    overlay: [
-      BoxShadow(color: Color(0x80000000), blurRadius: 24, offset: Offset(0, 8)),
-    ],
+    raised: [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4))],
+    overlay: [BoxShadow(color: Color(0x80000000), blurRadius: 24, offset: Offset(0, 8))],
   );
 
   final List<BoxShadow> card, raised, overlay;

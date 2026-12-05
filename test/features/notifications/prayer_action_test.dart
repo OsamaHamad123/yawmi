@@ -32,6 +32,7 @@ class _FakeDays implements DayRepository {
     cache[Dates.key(day.date)] = day;
     saved.add(day);
   }
+
   @override
   Future<int> migrateLegacyLateMarks() async => 0;
 }
@@ -49,7 +50,14 @@ void main() {
     });
 
     test('rejects garbage', () {
-      for (final bad in [null, '', 'prayer|2026-12-05', 'x|2026-12-05|fajr', 'prayer|nope|fajr', 'prayer|2026-12-05|lunch']) {
+      for (final bad in [
+        null,
+        '',
+        'prayer|2026-12-05',
+        'x|2026-12-05|fajr',
+        'prayer|nope|fajr',
+        'prayer|2026-12-05|lunch',
+      ]) {
         expect(PrayerAction.parse(bad), isNull, reason: '$bad');
       }
       expect(PrayerMark.fromJson('fajr'), isNull);

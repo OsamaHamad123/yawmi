@@ -108,13 +108,10 @@ void main() {
   });
 
   test('days after today are ignored; results are oldest first', () {
-    final r = detect(
-      [
-        for (var i = 1; i <= 7; i++) day(d(i), fajr: true),
-        for (var i = 8; i <= 14; i++) day(d(i), gym: true),
-      ],
-      today: d(10),
-    );
+    final r = detect([
+      for (var i = 1; i <= 7; i++) day(d(i), fajr: true),
+      for (var i = 8; i <= 14; i++) day(d(i), gym: true),
+    ], today: d(10));
     expect(r.map((m) => m.id), [MilestoneId.fajrWeek, MilestoneId.gymWeek]);
   });
 }

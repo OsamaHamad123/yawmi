@@ -102,20 +102,22 @@ void main() {
       ..physicalSize = const Size(360, 640)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light(),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
-        child: Directionality(textDirection: TextDirection.rtl, child: child!),
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
+          child: Directionality(textDirection: TextDirection.rtl, child: child!),
+        ),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => SettingsCubit(profiles, scheduler, store, auth)),
+            BlocProvider(create: (_) => SyncSectionCubit(queue)),
+          ],
+          child: const SettingsView(),
+        ),
       ),
-      home: MultiBlocProvider(
-        providers: [
-          BlocProvider(create: (_) => SettingsCubit(profiles, scheduler, store, auth)),
-          BlocProvider(create: (_) => SyncSectionCubit(queue)),
-        ],
-        child: const SettingsView(),
-      ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 

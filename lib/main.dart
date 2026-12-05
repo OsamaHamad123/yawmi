@@ -108,13 +108,13 @@ class _MissingEnvApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(S.missingEnv, textDirection: TextDirection.rtl),
-            ),
-          ),
+    home: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(S.missingEnv, textDirection: TextDirection.rtl),
         ),
-      );
+      ),
+    ),
+  );
 }

@@ -18,7 +18,9 @@ void main() {
 
     test('rows deleted elsewhere leave the cache', () {
       final m = mergeServerSlice(
-        server: {'a': {'v': 1}},
+        server: {
+          'a': {'v': 1},
+        },
         cachedBefore: ['a', 'gone'],
         pending: {},
       );
@@ -26,7 +28,11 @@ void main() {
     });
 
     test('an unsent local add is not deleted just because the server lacks it', () {
-      final m = mergeServerSlice(server: {}, cachedBefore: ['offline-add'], pending: {'offline-add'});
+      final m = mergeServerSlice(
+        server: {},
+        cachedBefore: ['offline-add'],
+        pending: {'offline-add'},
+      );
       expect(m.delete, isEmpty);
     });
 
@@ -55,9 +61,24 @@ void main() {
     });
 
     test('lists (JSON arrays) compare by content', () {
-      expect(changedColumns({'late_prayers': ['fajr']}, {'late_prayers': ['fajr']}), isEmpty);
       expect(
-        changedColumns({'late_prayers': ['fajr']}, {'late_prayers': <String>[]}),
+        changedColumns(
+          {
+            'late_prayers': ['fajr'],
+          },
+          {
+            'late_prayers': ['fajr'],
+          },
+        ),
+        isEmpty,
+      );
+      expect(
+        changedColumns(
+          {
+            'late_prayers': ['fajr'],
+          },
+          {'late_prayers': <String>[]},
+        ),
         {'late_prayers': <String>[]},
       );
     });

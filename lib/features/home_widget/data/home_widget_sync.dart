@@ -30,9 +30,9 @@ class HomeWidgetSync {
     required this._auth,
     this._gateway = const HomeWidgetGateway(),
     DateTime Function()? clock,
-  })  : _states = todayStates,
-        _state = todayState,
-        _clock = clock ?? DateTime.now;
+  }) : _states = todayStates,
+       _state = todayState,
+       _clock = clock ?? DateTime.now;
 
   final Stream<TodayState> _states;
   final TodayState Function() _state;
@@ -96,9 +96,7 @@ class HomeWidgetSync {
   }
 
   DayLog _dayFor(DateTime date, TodayState state) =>
-      state.loaded && Dates.key(state.date) == Dates.key(date)
-          ? state.day
-          : _days.cachedDay(date);
+      state.loaded && Dates.key(state.date) == Dates.key(date) ? state.day : _days.cachedDay(date);
 
   Future<void> dispose() async {
     _debounce?.cancel();

@@ -57,9 +57,10 @@ abstract final class DeepLinks {
   static DeepLink? parse(Uri uri) {
     final List<String> segments;
     if (uri.scheme == scheme || uri.scheme == legacyScheme) {
-      segments = [if (uri.host.isNotEmpty) uri.host, ...uri.pathSegments]
-          .where((s) => s.isNotEmpty)
-          .toList();
+      segments = [
+        if (uri.host.isNotEmpty) uri.host,
+        ...uri.pathSegments,
+      ].where((s) => s.isNotEmpty).toList();
       if (segments.isEmpty) return const OpenLocation(Routes.today);
     } else {
       if (uri.hasScheme) return null; // someone else's link

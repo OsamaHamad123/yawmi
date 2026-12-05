@@ -35,19 +35,12 @@ class EmptyView extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) =>
-      DsEmptyState(message: message ?? S.empty);
+  Widget build(BuildContext context) => DsEmptyState(message: message ?? S.empty);
 }
 
 /// Rounded surface card with an optional title row.
 class SectionCard extends StatelessWidget {
-  const SectionCard({
-    super.key,
-    required this.child,
-    this.title,
-    this.trailing,
-    this.padding,
-  });
+  const SectionCard({super.key, required this.child, this.title, this.trailing, this.padding});
 
   final Widget child;
   final String? title;

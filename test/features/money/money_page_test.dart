@@ -102,8 +102,7 @@ void main() {
     when(() => repo.addIncome(any())).thenAnswer((_) async {});
     when(() => repo.deleteExpense(any())).thenAnswer((_) async {});
     when(() => repo.restoreExpense(any())).thenAnswer((_) async {});
-    when(() => repo.saveExpense(any(), wasWork: any(named: 'wasWork')))
-        .thenAnswer((_) async {});
+    when(() => repo.saveExpense(any(), wasWork: any(named: 'wasWork'))).thenAnswer((_) async {});
     when(() => repo.setAllocation(any(), any())).thenAnswer((_) async {});
     when(() => repo.deleteIncome(any())).thenAnswer((_) async {});
     when(limits.read).thenReturn({ExpenseCategory.food: 300});
@@ -116,11 +115,7 @@ void main() {
   }
 
   Future<MoneyPlanCubit> planCubit() async {
-    final p = MoneyPlanCubit(
-      FakeMoneyPlanRepository(),
-      repo,
-      today: () => today,
-    );
+    final p = MoneyPlanCubit(FakeMoneyPlanRepository(), repo, today: () => today);
     await p.load();
     return p;
   }
@@ -133,22 +128,21 @@ void main() {
     child: const MoneyView(),
   );
 
-  testWidgets(
-    'small phone, 130% text, RTL: every section renders without overflow',
-    (tester) async {
-      final c = await cubit();
-      final p = await planCubit();
-      await pumpPage(tester, view(c, p));
+  testWidgets('small phone, 130% text, RTL: every section renders without overflow', (
+    tester,
+  ) async {
+    final c = await cubit();
+    final p = await planCubit();
+    await pumpPage(tester, view(c, p));
 
-      expect(find.text(MoneyStrings.spentThisMonth), findsOneWidget);
-      // No rate + USD spend → the inline action, not instructions.
-      expect(find.text(MoneyStrings.setRate), findsOneWidget);
-      await scrollThrough(tester);
-      expect(find.text(MoneyStrings.income), findsOneWidget);
-      await tester.runAsync(c.close); // cancel() completes in the real zone
-      await tester.runAsync(p.close);
-    },
-  );
+    expect(find.text(MoneyStrings.spentThisMonth), findsOneWidget);
+    // No rate + USD spend → the inline action, not instructions.
+    expect(find.text(MoneyStrings.setRate), findsOneWidget);
+    await scrollThrough(tester);
+    expect(find.text(MoneyStrings.income), findsOneWidget);
+    await tester.runAsync(c.close); // cancel() completes in the real zone
+    await tester.runAsync(p.close);
+  });
 
   testWidgets('swiping an expense deletes it with undo', (tester) async {
     final c = await cubit();

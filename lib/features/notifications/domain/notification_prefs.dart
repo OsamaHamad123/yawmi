@@ -50,16 +50,14 @@ class NotificationPrefs extends Equatable {
 
   /// Missing keys fall back to [defaults] (first launch = everything on).
   factory NotificationPrefs.fromStore(LocalStore store) => NotificationPrefs(
-        prayers: {
-          for (final p in Prayer.values) p: store.getBool(prayerKey(p)) ?? true,
-        },
-        morning: store.getBool(morningKey) ?? defaults.morning,
-        logReminder: store.getBool(logReminderKey) ?? defaults.logReminder,
-        windDown: store.getBool(windDownKey) ?? defaults.windDown,
-        windDownHour: store.getInt(windDownHourKey) ?? defaultWindDownHour,
-        windDownMinute: store.getInt(windDownMinuteKey) ?? defaultWindDownMinute,
-        weeklyReview: store.getBool(weeklyReviewKey) ?? defaults.weeklyReview,
-      );
+    prayers: {for (final p in Prayer.values) p: store.getBool(prayerKey(p)) ?? true},
+    morning: store.getBool(morningKey) ?? defaults.morning,
+    logReminder: store.getBool(logReminderKey) ?? defaults.logReminder,
+    windDown: store.getBool(windDownKey) ?? defaults.windDown,
+    windDownHour: store.getInt(windDownHourKey) ?? defaultWindDownHour,
+    windDownMinute: store.getInt(windDownMinuteKey) ?? defaultWindDownMinute,
+    weeklyReview: store.getBool(weeklyReviewKey) ?? defaults.weeklyReview,
+  );
 
   Future<void> saveTo(LocalStore store) async {
     for (final p in Prayer.values) {
@@ -84,25 +82,24 @@ class NotificationPrefs extends Equatable {
     int? windDownHour,
     int? windDownMinute,
     bool? weeklyReview,
-  }) =>
-      NotificationPrefs(
-        prayers: prayers ?? this.prayers,
-        morning: morning ?? this.morning,
-        logReminder: logReminder ?? this.logReminder,
-        windDown: windDown ?? this.windDown,
-        windDownHour: windDownHour ?? this.windDownHour,
-        windDownMinute: windDownMinute ?? this.windDownMinute,
-        weeklyReview: weeklyReview ?? this.weeklyReview,
-      );
+  }) => NotificationPrefs(
+    prayers: prayers ?? this.prayers,
+    morning: morning ?? this.morning,
+    logReminder: logReminder ?? this.logReminder,
+    windDown: windDown ?? this.windDown,
+    windDownHour: windDownHour ?? this.windDownHour,
+    windDownMinute: windDownMinute ?? this.windDownMinute,
+    weeklyReview: weeklyReview ?? this.weeklyReview,
+  );
 
   @override
   List<Object?> get props => [
-        for (final p in Prayer.values) prayerOn(p),
-        morning,
-        logReminder,
-        windDown,
-        windDownHour,
-        windDownMinute,
-        weeklyReview,
-      ];
+    for (final p in Prayer.values) prayerOn(p),
+    morning,
+    logReminder,
+    windDown,
+    windDownHour,
+    windDownMinute,
+    weeklyReview,
+  ];
 }

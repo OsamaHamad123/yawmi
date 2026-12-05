@@ -14,41 +14,13 @@ const _pkg = 'phosphor_flutter';
 
 /// Phosphor Regular weight: the default state.
 abstract final class DsIcons {
-  static const plus = IconData(
-    0xe3d4,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const minus = IconData(
-    0xe32a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const check = IconData(
-    0xe182,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const checks = IconData(
-    0xe53a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const x = IconData(
-    0xe4f6,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const backspace = IconData(
-    0xe0ae,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const trash = IconData(
-    0xe4a6,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
+  static const plus = IconData(0xe3d4, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const minus = IconData(0xe32a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const check = IconData(0xe182, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const checks = IconData(0xe53a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const x = IconData(0xe4f6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const backspace = IconData(0xe0ae, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const trash = IconData(0xe4a6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const caretLeft = IconData(
     0xe138,
     fontFamily: 'PhosphorRegular',
@@ -61,16 +33,8 @@ abstract final class DsIcons {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const caretDown = IconData(
-    0xe136,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const caretUp = IconData(
-    0xe13c,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
+  static const caretDown = IconData(0xe136, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const caretUp = IconData(0xe13c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const arrowLeft = IconData(
     0xe058,
     fontFamily: 'PhosphorRegular',
@@ -101,388 +65,96 @@ abstract final class DsIcons {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const gear = IconData(
-    0xe270,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const bell = IconData(
-    0xe0ce,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const bellSlash = IconData(
-    0xe0d4,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const cloudSlash = IconData(
-    0xe1b6,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const cloudCheck = IconData(
-    0xe1b0,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const cloudArrowUp = IconData(
-    0xe1ae,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const warningCircle = IconData(
-    0xe4e2,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const info = IconData(
-    0xe2ce,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const clock = IconData(
-    0xe19a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const clockCountdown = IconData(
-    0xed2c,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const calendar = IconData(
-    0xe108,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const calendarBlank = IconData(
-    0xe10a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const sun = IconData(
-    0xe472,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const moon = IconData(
-    0xe330,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const sunHorizon = IconData(
-    0xe5b6,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const moonStars = IconData(
-    0xe58e,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const bookOpen = IconData(
-    0xe0e6,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const barbell = IconData(
-    0xe0b6,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const wallet = IconData(
-    0xe68a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const coins = IconData(
-    0xe78e,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const money = IconData(
-    0xe588,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const forkKnife = IconData(
-    0xe262,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const coffee = IconData(
-    0xe1c2,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const bus = IconData(
-    0xe106,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const repeat = IconData(
-    0xe3f6,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const tShirt = IconData(
-    0xe670,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const confetti = IconData(
-    0xe81a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const wrench = IconData(
-    0xe5d4,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const dotsThree = IconData(
-    0xe1fe,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
+  static const gear = IconData(0xe270, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const bell = IconData(0xe0ce, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const bellSlash = IconData(0xe0d4, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const cloudSlash = IconData(0xe1b6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const cloudCheck = IconData(0xe1b0, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const cloudArrowUp = IconData(0xe1ae, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const warningCircle = IconData(0xe4e2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const info = IconData(0xe2ce, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const clock = IconData(0xe19a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const clockCountdown = IconData(0xed2c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const calendar = IconData(0xe108, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const calendarBlank = IconData(0xe10a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const sun = IconData(0xe472, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const moon = IconData(0xe330, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const sunHorizon = IconData(0xe5b6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const moonStars = IconData(0xe58e, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const bookOpen = IconData(0xe0e6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const barbell = IconData(0xe0b6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const wallet = IconData(0xe68a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const coins = IconData(0xe78e, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const money = IconData(0xe588, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const forkKnife = IconData(0xe262, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const coffee = IconData(0xe1c2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const bus = IconData(0xe106, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const repeat = IconData(0xe3f6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const tShirt = IconData(0xe670, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const confetti = IconData(0xe81a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const wrench = IconData(0xe5d4, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const dotsThree = IconData(0xe1fe, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const dotsThreeVertical = IconData(
     0xe208,
     fontFamily: 'PhosphorRegular',
     fontPackage: _pkg,
   );
-  static const pencilSimple = IconData(
-    0xe3b4,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const notePencil = IconData(
-    0xe34c,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const house = IconData(
-    0xe2c2,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const chartBar = IconData(
-    0xe150,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
+  static const pencilSimple = IconData(0xe3b4, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const notePencil = IconData(0xe34c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const house = IconData(0xe2c2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const chartBar = IconData(0xe150, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const chartLine = IconData(
     0xe154,
     fontFamily: 'PhosphorRegular',
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const chartPie = IconData(
-    0xe158,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const listChecks = IconData(
-    0xeadc,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const checkCircle = IconData(
-    0xe184,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const circle = IconData(
-    0xe18a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const circleHalf = IconData(
-    0xe18c,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const target = IconData(
-    0xe47c,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const heartbeat = IconData(
-    0xe2ac,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const briefcase = IconData(
-    0xe0ee,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const translate = IconData(
-    0xe4a2,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const code = IconData(
-    0xe1bc,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const userFocus = IconData(
-    0xe6fc,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const usersThree = IconData(
-    0xe68e,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const videoCamera = IconData(
-    0xe4da,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const timer = IconData(
-    0xe492,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const bed = IconData(
-    0xe0cc,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const alarm = IconData(
-    0xe006,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
+  static const chartPie = IconData(0xe158, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const listChecks = IconData(0xeadc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const checkCircle = IconData(0xe184, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const circle = IconData(0xe18a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const circleHalf = IconData(0xe18c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const target = IconData(0xe47c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const heartbeat = IconData(0xe2ac, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const briefcase = IconData(0xe0ee, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const translate = IconData(0xe4a2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const code = IconData(0xe1bc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const userFocus = IconData(0xe6fc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const usersThree = IconData(0xe68e, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const videoCamera = IconData(0xe4da, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const timer = IconData(0xe492, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const bed = IconData(0xe0cc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const alarm = IconData(0xe006, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const signOut = IconData(
     0xe42a,
     fontFamily: 'PhosphorRegular',
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const export = IconData(
-    0xeaf0,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const shareNetwork = IconData(
-    0xe408,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const user = IconData(
-    0xe4c2,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const userCircle = IconData(
-    0xe4c4,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const plant = IconData(
-    0xebae,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const leaf = IconData(
-    0xe2da,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const tray = IconData(
-    0xe4aa,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const sparkle = IconData(
-    0xe6a2,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const flag = IconData(
-    0xe244,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const handHeart = IconData(
-    0xe810,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const receipt = IconData(
-    0xe3ec,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const piggyBank = IconData(
-    0xea04,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const currencyDollar = IconData(
-    0xe550,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const star = IconData(
-    0xe46a,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const lightning = IconData(
-    0xe2de,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const play = IconData(
-    0xe3d0,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const pause = IconData(
-    0xe39e,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const magnifyingGlass = IconData(
-    0xe30c,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const envelope = IconData(
-    0xe214,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const lock = IconData(
-    0xe2fa,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const mapPin = IconData(
-    0xe316,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const globe = IconData(
-    0xe288,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const list = IconData(
-    0xe2f0,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const squaresFour = IconData(
-    0xe464,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
+  static const export = IconData(0xeaf0, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const shareNetwork = IconData(0xe408, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const user = IconData(0xe4c2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const userCircle = IconData(0xe4c4, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const plant = IconData(0xebae, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const leaf = IconData(0xe2da, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const tray = IconData(0xe4aa, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const sparkle = IconData(0xe6a2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const flag = IconData(0xe244, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const handHeart = IconData(0xe810, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const receipt = IconData(0xe3ec, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const piggyBank = IconData(0xea04, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const currencyDollar = IconData(0xe550, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const star = IconData(0xe46a, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const lightning = IconData(0xe2de, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const play = IconData(0xe3d0, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const pause = IconData(0xe39e, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const magnifyingGlass = IconData(0xe30c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const envelope = IconData(0xe214, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const lock = IconData(0xe2fa, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const mapPin = IconData(0xe316, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const globe = IconData(0xe288, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const list = IconData(0xe2f0, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const squaresFour = IconData(0xe464, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const trendUp = IconData(
     0xe4ae,
     fontFamily: 'PhosphorRegular',
@@ -495,65 +167,21 @@ abstract final class DsIcons {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const hourglass = IconData(
-    0xe2b2,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const mosque = IconData(
-    0xecee,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const gift = IconData(
-    0xe276,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
-  static const heart = IconData(
-    0xe2a8,
-    fontFamily: 'PhosphorRegular',
-    fontPackage: _pkg,
-  );
+  static const hourglass = IconData(0xe2b2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const mosque = IconData(0xecee, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const gift = IconData(0xe276, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const heart = IconData(0xe2a8, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
 }
 
 /// Phosphor Fill weight: the active / selected state.
 abstract final class DsIconsFill {
-  static const plus = IconData(
-    0xe3d4,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const minus = IconData(
-    0xe32a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const check = IconData(
-    0xe182,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const checks = IconData(
-    0xe53a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const x = IconData(
-    0xe4f6,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const backspace = IconData(
-    0xe0ae,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const trash = IconData(
-    0xe4a6,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
+  static const plus = IconData(0xe3d4, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const minus = IconData(0xe32a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const check = IconData(0xe182, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const checks = IconData(0xe53a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const x = IconData(0xe4f6, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const backspace = IconData(0xe0ae, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const trash = IconData(0xe4a6, fontFamily: 'PhosphorFill', fontPackage: _pkg);
   static const caretLeft = IconData(
     0xe138,
     fontFamily: 'PhosphorFill',
@@ -566,16 +194,8 @@ abstract final class DsIconsFill {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const caretDown = IconData(
-    0xe136,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const caretUp = IconData(
-    0xe13c,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
+  static const caretDown = IconData(0xe136, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const caretUp = IconData(0xe13c, fontFamily: 'PhosphorFill', fontPackage: _pkg);
   static const arrowLeft = IconData(
     0xe058,
     fontFamily: 'PhosphorFill',
@@ -606,388 +226,92 @@ abstract final class DsIconsFill {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const gear = IconData(
-    0xe270,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const bell = IconData(
-    0xe0ce,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const bellSlash = IconData(
-    0xe0d4,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const cloudSlash = IconData(
-    0xe1b6,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const cloudCheck = IconData(
-    0xe1b0,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const cloudArrowUp = IconData(
-    0xe1ae,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const warningCircle = IconData(
-    0xe4e2,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const info = IconData(
-    0xe2ce,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const clock = IconData(
-    0xe19a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const clockCountdown = IconData(
-    0xed2c,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const calendar = IconData(
-    0xe108,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const calendarBlank = IconData(
-    0xe10a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const sun = IconData(
-    0xe472,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const moon = IconData(
-    0xe330,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const sunHorizon = IconData(
-    0xe5b6,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const moonStars = IconData(
-    0xe58e,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const bookOpen = IconData(
-    0xe0e6,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const barbell = IconData(
-    0xe0b6,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const wallet = IconData(
-    0xe68a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const coins = IconData(
-    0xe78e,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const money = IconData(
-    0xe588,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const forkKnife = IconData(
-    0xe262,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const coffee = IconData(
-    0xe1c2,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const bus = IconData(
-    0xe106,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const repeat = IconData(
-    0xe3f6,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const tShirt = IconData(
-    0xe670,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const confetti = IconData(
-    0xe81a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const wrench = IconData(
-    0xe5d4,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const dotsThree = IconData(
-    0xe1fe,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const dotsThreeVertical = IconData(
-    0xe208,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const pencilSimple = IconData(
-    0xe3b4,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const notePencil = IconData(
-    0xe34c,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const house = IconData(
-    0xe2c2,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const chartBar = IconData(
-    0xe150,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
+  static const gear = IconData(0xe270, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const bell = IconData(0xe0ce, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const bellSlash = IconData(0xe0d4, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const cloudSlash = IconData(0xe1b6, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const cloudCheck = IconData(0xe1b0, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const cloudArrowUp = IconData(0xe1ae, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const warningCircle = IconData(0xe4e2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const info = IconData(0xe2ce, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const clock = IconData(0xe19a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const clockCountdown = IconData(0xed2c, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const calendar = IconData(0xe108, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const calendarBlank = IconData(0xe10a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const sun = IconData(0xe472, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const moon = IconData(0xe330, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const sunHorizon = IconData(0xe5b6, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const moonStars = IconData(0xe58e, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const bookOpen = IconData(0xe0e6, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const barbell = IconData(0xe0b6, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const wallet = IconData(0xe68a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const coins = IconData(0xe78e, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const money = IconData(0xe588, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const forkKnife = IconData(0xe262, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const coffee = IconData(0xe1c2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const bus = IconData(0xe106, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const repeat = IconData(0xe3f6, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const tShirt = IconData(0xe670, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const confetti = IconData(0xe81a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const wrench = IconData(0xe5d4, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const dotsThree = IconData(0xe1fe, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const dotsThreeVertical = IconData(0xe208, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const pencilSimple = IconData(0xe3b4, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const notePencil = IconData(0xe34c, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const house = IconData(0xe2c2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const chartBar = IconData(0xe150, fontFamily: 'PhosphorFill', fontPackage: _pkg);
   static const chartLine = IconData(
     0xe154,
     fontFamily: 'PhosphorFill',
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const chartPie = IconData(
-    0xe158,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const listChecks = IconData(
-    0xeadc,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const checkCircle = IconData(
-    0xe184,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const circle = IconData(
-    0xe18a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const circleHalf = IconData(
-    0xe18c,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const target = IconData(
-    0xe47c,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const heartbeat = IconData(
-    0xe2ac,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const briefcase = IconData(
-    0xe0ee,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const translate = IconData(
-    0xe4a2,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const code = IconData(
-    0xe1bc,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const userFocus = IconData(
-    0xe6fc,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const usersThree = IconData(
-    0xe68e,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const videoCamera = IconData(
-    0xe4da,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const timer = IconData(
-    0xe492,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const bed = IconData(
-    0xe0cc,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const alarm = IconData(
-    0xe006,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
+  static const chartPie = IconData(0xe158, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const listChecks = IconData(0xeadc, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const checkCircle = IconData(0xe184, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const circle = IconData(0xe18a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const circleHalf = IconData(0xe18c, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const target = IconData(0xe47c, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const heartbeat = IconData(0xe2ac, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const briefcase = IconData(0xe0ee, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const translate = IconData(0xe4a2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const code = IconData(0xe1bc, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const userFocus = IconData(0xe6fc, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const usersThree = IconData(0xe68e, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const videoCamera = IconData(0xe4da, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const timer = IconData(0xe492, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const bed = IconData(0xe0cc, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const alarm = IconData(0xe006, fontFamily: 'PhosphorFill', fontPackage: _pkg);
   static const signOut = IconData(
     0xe42a,
     fontFamily: 'PhosphorFill',
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const export = IconData(
-    0xeaf0,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const shareNetwork = IconData(
-    0xe408,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const user = IconData(
-    0xe4c2,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const userCircle = IconData(
-    0xe4c4,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const plant = IconData(
-    0xebae,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const leaf = IconData(
-    0xe2da,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const tray = IconData(
-    0xe4aa,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const sparkle = IconData(
-    0xe6a2,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const flag = IconData(
-    0xe244,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const handHeart = IconData(
-    0xe810,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const receipt = IconData(
-    0xe3ec,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const piggyBank = IconData(
-    0xea04,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const currencyDollar = IconData(
-    0xe550,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const star = IconData(
-    0xe46a,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const lightning = IconData(
-    0xe2de,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const play = IconData(
-    0xe3d0,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const pause = IconData(
-    0xe39e,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const magnifyingGlass = IconData(
-    0xe30c,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const envelope = IconData(
-    0xe214,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const lock = IconData(
-    0xe2fa,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const mapPin = IconData(
-    0xe316,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const globe = IconData(
-    0xe288,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const list = IconData(
-    0xe2f0,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const squaresFour = IconData(
-    0xe464,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
+  static const export = IconData(0xeaf0, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const shareNetwork = IconData(0xe408, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const user = IconData(0xe4c2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const userCircle = IconData(0xe4c4, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const plant = IconData(0xebae, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const leaf = IconData(0xe2da, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const tray = IconData(0xe4aa, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const sparkle = IconData(0xe6a2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const flag = IconData(0xe244, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const handHeart = IconData(0xe810, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const receipt = IconData(0xe3ec, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const piggyBank = IconData(0xea04, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const currencyDollar = IconData(0xe550, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const star = IconData(0xe46a, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const lightning = IconData(0xe2de, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const play = IconData(0xe3d0, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const pause = IconData(0xe39e, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const magnifyingGlass = IconData(0xe30c, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const envelope = IconData(0xe214, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const lock = IconData(0xe2fa, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const mapPin = IconData(0xe316, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const globe = IconData(0xe288, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const list = IconData(0xe2f0, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const squaresFour = IconData(0xe464, fontFamily: 'PhosphorFill', fontPackage: _pkg);
   static const trendUp = IconData(
     0xe4ae,
     fontFamily: 'PhosphorFill',
@@ -1000,65 +324,21 @@ abstract final class DsIconsFill {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const hourglass = IconData(
-    0xe2b2,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const mosque = IconData(
-    0xecee,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const gift = IconData(
-    0xe276,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
-  static const heart = IconData(
-    0xe2a8,
-    fontFamily: 'PhosphorFill',
-    fontPackage: _pkg,
-  );
+  static const hourglass = IconData(0xe2b2, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const mosque = IconData(0xecee, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const gift = IconData(0xe276, fontFamily: 'PhosphorFill', fontPackage: _pkg);
+  static const heart = IconData(0xe2a8, fontFamily: 'PhosphorFill', fontPackage: _pkg);
 }
 
 /// Phosphor Bold weight: small glyphs that must stay legible.
 abstract final class DsIconsBold {
-  static const plus = IconData(
-    0xe3d4,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const minus = IconData(
-    0xe32a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const check = IconData(
-    0xe182,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const checks = IconData(
-    0xe53a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const x = IconData(
-    0xe4f6,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const backspace = IconData(
-    0xe0ae,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const trash = IconData(
-    0xe4a6,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
+  static const plus = IconData(0xe3d4, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const minus = IconData(0xe32a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const check = IconData(0xe182, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const checks = IconData(0xe53a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const x = IconData(0xe4f6, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const backspace = IconData(0xe0ae, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const trash = IconData(0xe4a6, fontFamily: 'PhosphorBold', fontPackage: _pkg);
   static const caretLeft = IconData(
     0xe138,
     fontFamily: 'PhosphorBold',
@@ -1071,16 +351,8 @@ abstract final class DsIconsBold {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const caretDown = IconData(
-    0xe136,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const caretUp = IconData(
-    0xe13c,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
+  static const caretDown = IconData(0xe136, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const caretUp = IconData(0xe13c, fontFamily: 'PhosphorBold', fontPackage: _pkg);
   static const arrowLeft = IconData(
     0xe058,
     fontFamily: 'PhosphorBold',
@@ -1111,388 +383,92 @@ abstract final class DsIconsBold {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const gear = IconData(
-    0xe270,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const bell = IconData(
-    0xe0ce,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const bellSlash = IconData(
-    0xe0d4,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const cloudSlash = IconData(
-    0xe1b6,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const cloudCheck = IconData(
-    0xe1b0,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const cloudArrowUp = IconData(
-    0xe1ae,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const warningCircle = IconData(
-    0xe4e2,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const info = IconData(
-    0xe2ce,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const clock = IconData(
-    0xe19a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const clockCountdown = IconData(
-    0xed2c,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const calendar = IconData(
-    0xe108,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const calendarBlank = IconData(
-    0xe10a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const sun = IconData(
-    0xe472,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const moon = IconData(
-    0xe330,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const sunHorizon = IconData(
-    0xe5b6,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const moonStars = IconData(
-    0xe58e,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const bookOpen = IconData(
-    0xe0e6,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const barbell = IconData(
-    0xe0b6,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const wallet = IconData(
-    0xe68a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const coins = IconData(
-    0xe78e,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const money = IconData(
-    0xe588,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const forkKnife = IconData(
-    0xe262,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const coffee = IconData(
-    0xe1c2,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const bus = IconData(
-    0xe106,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const repeat = IconData(
-    0xe3f6,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const tShirt = IconData(
-    0xe670,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const confetti = IconData(
-    0xe81a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const wrench = IconData(
-    0xe5d4,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const dotsThree = IconData(
-    0xe1fe,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const dotsThreeVertical = IconData(
-    0xe208,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const pencilSimple = IconData(
-    0xe3b4,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const notePencil = IconData(
-    0xe34c,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const house = IconData(
-    0xe2c2,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const chartBar = IconData(
-    0xe150,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
+  static const gear = IconData(0xe270, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const bell = IconData(0xe0ce, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const bellSlash = IconData(0xe0d4, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const cloudSlash = IconData(0xe1b6, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const cloudCheck = IconData(0xe1b0, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const cloudArrowUp = IconData(0xe1ae, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const warningCircle = IconData(0xe4e2, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const info = IconData(0xe2ce, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const clock = IconData(0xe19a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const clockCountdown = IconData(0xed2c, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const calendar = IconData(0xe108, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const calendarBlank = IconData(0xe10a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const sun = IconData(0xe472, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const moon = IconData(0xe330, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const sunHorizon = IconData(0xe5b6, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const moonStars = IconData(0xe58e, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const bookOpen = IconData(0xe0e6, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const barbell = IconData(0xe0b6, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const wallet = IconData(0xe68a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const coins = IconData(0xe78e, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const money = IconData(0xe588, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const forkKnife = IconData(0xe262, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const coffee = IconData(0xe1c2, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const bus = IconData(0xe106, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const repeat = IconData(0xe3f6, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const tShirt = IconData(0xe670, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const confetti = IconData(0xe81a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const wrench = IconData(0xe5d4, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const dotsThree = IconData(0xe1fe, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const dotsThreeVertical = IconData(0xe208, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const pencilSimple = IconData(0xe3b4, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const notePencil = IconData(0xe34c, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const house = IconData(0xe2c2, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const chartBar = IconData(0xe150, fontFamily: 'PhosphorBold', fontPackage: _pkg);
   static const chartLine = IconData(
     0xe154,
     fontFamily: 'PhosphorBold',
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const chartPie = IconData(
-    0xe158,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const listChecks = IconData(
-    0xeadc,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const checkCircle = IconData(
-    0xe184,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const circle = IconData(
-    0xe18a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const circleHalf = IconData(
-    0xe18c,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const target = IconData(
-    0xe47c,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const heartbeat = IconData(
-    0xe2ac,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const briefcase = IconData(
-    0xe0ee,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const translate = IconData(
-    0xe4a2,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const code = IconData(
-    0xe1bc,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const userFocus = IconData(
-    0xe6fc,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const usersThree = IconData(
-    0xe68e,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const videoCamera = IconData(
-    0xe4da,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const timer = IconData(
-    0xe492,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const bed = IconData(
-    0xe0cc,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const alarm = IconData(
-    0xe006,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
+  static const chartPie = IconData(0xe158, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const listChecks = IconData(0xeadc, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const checkCircle = IconData(0xe184, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const circle = IconData(0xe18a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const circleHalf = IconData(0xe18c, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const target = IconData(0xe47c, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const heartbeat = IconData(0xe2ac, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const briefcase = IconData(0xe0ee, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const translate = IconData(0xe4a2, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const code = IconData(0xe1bc, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const userFocus = IconData(0xe6fc, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const usersThree = IconData(0xe68e, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const videoCamera = IconData(0xe4da, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const timer = IconData(0xe492, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const bed = IconData(0xe0cc, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const alarm = IconData(0xe006, fontFamily: 'PhosphorBold', fontPackage: _pkg);
   static const signOut = IconData(
     0xe42a,
     fontFamily: 'PhosphorBold',
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const export = IconData(
-    0xeaf0,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const shareNetwork = IconData(
-    0xe408,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const user = IconData(
-    0xe4c2,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const userCircle = IconData(
-    0xe4c4,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const plant = IconData(
-    0xebae,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const leaf = IconData(
-    0xe2da,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const tray = IconData(
-    0xe4aa,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const sparkle = IconData(
-    0xe6a2,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const flag = IconData(
-    0xe244,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const handHeart = IconData(
-    0xe810,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const receipt = IconData(
-    0xe3ec,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const piggyBank = IconData(
-    0xea04,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const currencyDollar = IconData(
-    0xe550,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const star = IconData(
-    0xe46a,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const lightning = IconData(
-    0xe2de,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const play = IconData(
-    0xe3d0,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const pause = IconData(
-    0xe39e,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const magnifyingGlass = IconData(
-    0xe30c,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const envelope = IconData(
-    0xe214,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const lock = IconData(
-    0xe2fa,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const mapPin = IconData(
-    0xe316,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const globe = IconData(
-    0xe288,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const list = IconData(
-    0xe2f0,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const squaresFour = IconData(
-    0xe464,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
+  static const export = IconData(0xeaf0, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const shareNetwork = IconData(0xe408, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const user = IconData(0xe4c2, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const userCircle = IconData(0xe4c4, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const plant = IconData(0xebae, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const leaf = IconData(0xe2da, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const tray = IconData(0xe4aa, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const sparkle = IconData(0xe6a2, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const flag = IconData(0xe244, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const handHeart = IconData(0xe810, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const receipt = IconData(0xe3ec, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const piggyBank = IconData(0xea04, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const currencyDollar = IconData(0xe550, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const star = IconData(0xe46a, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const lightning = IconData(0xe2de, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const play = IconData(0xe3d0, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const pause = IconData(0xe39e, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const magnifyingGlass = IconData(0xe30c, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const envelope = IconData(0xe214, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const lock = IconData(0xe2fa, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const mapPin = IconData(0xe316, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const globe = IconData(0xe288, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const list = IconData(0xe2f0, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const squaresFour = IconData(0xe464, fontFamily: 'PhosphorBold', fontPackage: _pkg);
   static const trendUp = IconData(
     0xe4ae,
     fontFamily: 'PhosphorBold',
@@ -1505,26 +481,10 @@ abstract final class DsIconsBold {
     fontPackage: _pkg,
     matchTextDirection: true,
   );
-  static const hourglass = IconData(
-    0xe2b2,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const mosque = IconData(
-    0xecee,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const gift = IconData(
-    0xe276,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
-  static const heart = IconData(
-    0xe2a8,
-    fontFamily: 'PhosphorBold',
-    fontPackage: _pkg,
-  );
+  static const hourglass = IconData(0xe2b2, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const mosque = IconData(0xecee, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const gift = IconData(0xe276, fontFamily: 'PhosphorBold', fontPackage: _pkg);
+  static const heart = IconData(0xe2a8, fontFamily: 'PhosphorBold', fontPackage: _pkg);
 }
 
 /// A two-tone Phosphor icon: [primary] over [secondary] (drawn at 20%).
@@ -1568,32 +528,12 @@ abstract final class DsIconsDuotone {
     IconData(0xe4a6, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   );
   static const caretLeft = DsDuotone(
-    IconData(
-      0xe139,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe138,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe139, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe138, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const caretRight = DsDuotone(
-    IconData(
-      0xe13b,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe13a,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe13b, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe13a, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const caretDown = DsDuotone(
     IconData(0xe137, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
@@ -1604,74 +544,24 @@ abstract final class DsIconsDuotone {
     IconData(0xe13c, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   );
   static const arrowLeft = DsDuotone(
-    IconData(
-      0xe059,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe058,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe059, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe058, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const arrowRight = DsDuotone(
-    IconData(
-      0xe06d,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe06c,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe06d, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe06c, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const arrowClockwise = DsDuotone(
-    IconData(
-      0xe037,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe036,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe037, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe036, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const arrowCounterClockwise = DsDuotone(
-    IconData(
-      0xe039,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe038,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe039, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe038, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const arrowUUpLeft = DsDuotone(
-    IconData(
-      0xe08b,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe08a,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe08b, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe08a, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const gear = DsDuotone(
     IconData(0xe271, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
@@ -1810,18 +700,8 @@ abstract final class DsIconsDuotone {
     IconData(0xe150, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   );
   static const chartLine = DsDuotone(
-    IconData(
-      0xe155,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe154,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe155, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe154, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const chartPie = DsDuotone(
     IconData(0xe159, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
@@ -1888,18 +768,8 @@ abstract final class DsIconsDuotone {
     IconData(0xe006, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   );
   static const signOut = DsDuotone(
-    IconData(
-      0xe42b,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe42a,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe42b, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe42a, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const export = DsDuotone(
     IconData(0xeaf1, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
@@ -1998,32 +868,12 @@ abstract final class DsIconsDuotone {
     IconData(0xe464, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),
   );
   static const trendUp = DsDuotone(
-    IconData(
-      0xe4af,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe4ae,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe4af, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe4ae, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const trendDown = DsDuotone(
-    IconData(
-      0xe4ad,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
-    IconData(
-      0xe4ac,
-      fontFamily: 'PhosphorDuotone',
-      fontPackage: _pkg,
-      matchTextDirection: true,
-    ),
+    IconData(0xe4ad, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
+    IconData(0xe4ac, fontFamily: 'PhosphorDuotone', fontPackage: _pkg, matchTextDirection: true),
   );
   static const hourglass = DsDuotone(
     IconData(0xe2b3, fontFamily: 'PhosphorDuotone', fontPackage: _pkg),

@@ -9,12 +9,7 @@ import '../widgets/balanced_rows.dart';
 import '../widgets/today_format.dart';
 
 /// What the sheet hands to the saver.
-typedef ExpenseDraft = ({
-  double amount,
-  Currency currency,
-  ExpenseCategory category,
-  String? note,
-});
+typedef ExpenseDraft = ({double amount, Currency currency, ExpenseCategory category, String? note});
 
 /// Saves a draft; returns the stored row (null = rejected).
 typedef ExpenseSaver = Future<Expense?> Function(ExpenseDraft draft);
@@ -53,7 +48,8 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
     super.dispose();
   }
 
-  String get _unit => _currency == Currency.egp ? TodayStrings.currencyEgp : TodayStrings.currencyUsd;
+  String get _unit =>
+      _currency == Currency.egp ? TodayStrings.currencyEgp : TodayStrings.currencyUsd;
 
   /// [keepOpen] = long-press: save and start the next one ("ضيف كمان").
   Future<void> _save(ExpenseCategory category, {bool keepOpen = false}) async {
@@ -96,82 +92,82 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
     // Expenses saved in "ضيف كمان" mode are already in the list below the
     // sheet; only the one that closes it gets the undo toast.
     return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DsSectionTitle(
-            TodayStrings.expenseTitle,
-            trailing: _CurrencyToggle(
-              currency: _currency,
-              onChanged: (c) => setState(() => _currency = c),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DsSectionTitle(
+          TodayStrings.expenseTitle,
+          trailing: _CurrencyToggle(
+            currency: _currency,
+            onChanged: (c) => setState(() => _currency = c),
+          ),
+        ),
+        SizedBox(height: ds.space.x2),
+        DsAmountDisplay(value: _amount, unit: _unit),
+        SizedBox(height: ds.space.x1),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            hint,
+            key: const ValueKey('expense-hint'),
+            textAlign: TextAlign.center,
+            style: ds.type.caption.copyWith(
+              color: _needAmount && !valid ? ds.colors.warning : ds.colors.inkMuted,
             ),
           ),
+        ),
+        if (_noteOpen) ...[
           SizedBox(height: ds.space.x2),
-          DsAmountDisplay(value: _amount, unit: _unit),
-          SizedBox(height: ds.space.x1),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              hint,
-              key: const ValueKey('expense-hint'),
-              textAlign: TextAlign.center,
-              style: ds.type.caption.copyWith(
-                color: _needAmount && !valid ? ds.colors.warning : ds.colors.inkMuted,
-              ),
-            ),
+          TextField(
+            controller: _note,
+            autofocus: true,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(hintText: TodayStrings.noteHint),
           ),
-          if (_noteOpen) ...[
-            SizedBox(height: ds.space.x2),
-            TextField(
-              controller: _note,
-              autofocus: true,
-              textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(hintText: TodayStrings.noteHint),
-            ),
-          ],
-          SizedBox(height: ds.space.x3),
-          // Categories ABOVE the keypad: after the last digit the thumb moves
-          // a short way up to save (UX §4.3.1).
-          BalancedRows(
-            columns: scale > 1.3 ? 2 : 3,
-            gap: ds.space.x2,
-            children: [
-              for (final c in ExpenseCategory.values)
-                GestureDetector(
-                  key: ValueKey('category-${c.name}'),
-                  onLongPress: valid ? () => _save(c, keepOpen: true) : null,
-                  child: DsChip(
-                    label: TodayFormat.category(c),
-                    icon: TodayFormat.categoryIcon(c),
-                    large: true,
-                    enabled: valid,
-                    haptic: DsHaptic.none,
-                    onSelected: (_) => _save(c),
-                    onDisabledTap: _askAmount,
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: ds.space.x3),
-          DsNumericKeypad(
-            value: _amount,
-            onChanged: (v) => setState(() {
-              _amount = v;
-              _needAmount = false;
-            }),
-          ),
-          if (!_noteOpen)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: DsButton(
-                label: TodayStrings.addNote,
-                icon: DsIcons.notePencil,
-                variant: DsButtonVariant.ghost,
-                size: DsButtonSize.small,
-                onPressed: () => setState(() => _noteOpen = true),
-              ),
-            ),
         ],
+        SizedBox(height: ds.space.x3),
+        // Categories ABOVE the keypad: after the last digit the thumb moves
+        // a short way up to save (UX §4.3.1).
+        BalancedRows(
+          columns: scale > 1.3 ? 2 : 3,
+          gap: ds.space.x2,
+          children: [
+            for (final c in ExpenseCategory.values)
+              GestureDetector(
+                key: ValueKey('category-${c.name}'),
+                onLongPress: valid ? () => _save(c, keepOpen: true) : null,
+                child: DsChip(
+                  label: TodayFormat.category(c),
+                  icon: TodayFormat.categoryIcon(c),
+                  large: true,
+                  enabled: valid,
+                  haptic: DsHaptic.none,
+                  onSelected: (_) => _save(c),
+                  onDisabledTap: _askAmount,
+                ),
+              ),
+          ],
+        ),
+        SizedBox(height: ds.space.x3),
+        DsNumericKeypad(
+          value: _amount,
+          onChanged: (v) => setState(() {
+            _amount = v;
+            _needAmount = false;
+          }),
+        ),
+        if (!_noteOpen)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DsButton(
+              label: TodayStrings.addNote,
+              icon: DsIcons.notePencil,
+              variant: DsButtonVariant.ghost,
+              size: DsButtonSize.small,
+              onPressed: () => setState(() => _noteOpen = true),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -27,9 +27,7 @@ Future<void> _golden(
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(
-      dsApp(child, dark: dark, textScale: textScale, boundaryKey: _key),
-    );
+    await t.pumpWidget(dsApp(child, dark: dark, textScale: textScale, boundaryKey: _key));
     await t.pumpAndSettle();
     await expectLater(
       find.byKey(_key),
@@ -50,8 +48,7 @@ const _states = [
 
 Widget _strip() => DsPrayerStrip(
   items: [
-    for (var i = 0; i < 5; i++)
-      DsPrayerItem(name: _names[i], time: _times[i], state: _states[i]),
+    for (var i = 0; i < 5; i++) DsPrayerItem(name: _names[i], time: _times[i], state: _states[i]),
   ],
   onTap: (_) {},
 );
@@ -67,28 +64,11 @@ void main() {
         runSpacing: 8,
         children: [
           DsButton(label: 'سجّل', onPressed: noop, icon: DsIcons.check),
-          DsButton(
-            label: 'إلغاء',
-            onPressed: noop,
-            variant: DsButtonVariant.secondary,
-          ),
-          DsButton(
-            label: 'كلها',
-            onPressed: noop,
-            variant: DsButtonVariant.ghost,
-          ),
-          DsButton(
-            label: 'امسح',
-            onPressed: noop,
-            variant: DsButtonVariant.danger,
-          ),
+          DsButton(label: 'إلغاء', onPressed: noop, variant: DsButtonVariant.secondary),
+          DsButton(label: 'كلها', onPressed: noop, variant: DsButtonVariant.ghost),
+          DsButton(label: 'امسح', onPressed: noop, variant: DsButtonVariant.danger),
           const DsButton(label: 'معطّل', onPressed: null),
-          DsButton(
-            label: 'صلّيت',
-            onPressed: noop,
-            size: DsButtonSize.large,
-            expand: true,
-          ),
+          DsButton(label: 'صلّيت', onPressed: noop, size: DsButtonSize.large, expand: true),
           DsIconButton(
             icon: DsIconsBold.plus,
             semanticLabel: 'ضيف',
@@ -111,13 +91,7 @@ void main() {
   });
 
   testWidgets('prayer strip at 200% text', (t) async {
-    await _golden(
-      t,
-      'prayer_strip_2x',
-      _strip(),
-      size: const Size(360, 420),
-      textScale: 2,
-    );
+    await _golden(t, 'prayer_strip_2x', _strip(), size: const Size(360, 420), textScale: 2);
   });
 
   testWidgets('stepper + toggle + chips', (t) async {
@@ -126,30 +100,15 @@ void main() {
       'inputs',
       Column(
         children: [
-          DsStepper(
-            value: 12,
-            label: 'القرآن',
-            unit: 'صفحات',
-            onChanged: (_) {},
-          ),
+          DsStepper(value: 12, label: 'القرآن', unit: 'صفحات', onChanged: (_) {}),
           DsToggleTile(title: 'تذكير', value: true, onChanged: (_) {}),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              DsChip(
-                label: 'أكل',
-                icon: DsIcons.forkKnife,
-                selected: true,
-                onSelected: (_) {},
-              ),
+              DsChip(label: 'أكل', icon: DsIcons.forkKnife, selected: true, onSelected: (_) {}),
               DsChip(label: 'قهوة', onSelected: (_) {}),
-              DsChip(
-                label: 'الدين',
-                areaId: 'religion',
-                selected: true,
-                onSelected: (_) {},
-              ),
+              DsChip(label: 'الدين', areaId: 'religion', selected: true, onSelected: (_) {}),
               const DsChip(label: 'معطّل', enabled: false),
             ],
           ),

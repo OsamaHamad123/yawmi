@@ -52,8 +52,7 @@ class SupabaseMoneyRepository implements MoneyRepository {
       _expenses,
       from,
       to,
-      (r, cached, parked) =>
-          Expense.fromServer(r, cached: cached, keepLocalWork: parked).toJson(),
+      (r, cached, parked) => Expense.fromServer(r, cached: cached, keepLocalWork: parked).toJson(),
     );
     return cachedExpenses(from, to);
   }
@@ -64,11 +63,8 @@ class SupabaseMoneyRepository implements MoneyRepository {
       _income,
       from,
       to,
-      (r, cached, parked) => Income.fromServer(
-        r,
-        cached: cached,
-        keepLocalAllocation: parked,
-      ).toJson(),
+      (r, cached, parked) =>
+          Income.fromServer(r, cached: cached, keepLocalAllocation: parked).toJson(),
     );
     return cachedIncome(from, to);
   }
@@ -136,10 +132,7 @@ class SupabaseMoneyRepository implements MoneyRepository {
   }
 
   @override
-  Future<void> setAllocation(
-    Income income,
-    Map<String, double>? allocation,
-  ) async {
+  Future<void> setAllocation(Income income, Map<String, double>? allocation) async {
     final next = income.copyWith(allocation: allocation);
     await _store.put(_income, next.id, next.toJson());
     await _queueAllocation(next);
@@ -171,9 +164,7 @@ class SupabaseMoneyRepository implements MoneyRepository {
 
   @override
   Future<void> saveExpense(Expense expense, {bool wasWork = false}) async {
-    final e = expense.userId.isEmpty
-        ? expense.copyWith(userId: userId)
-        : expense;
+    final e = expense.userId.isEmpty ? expense.copyWith(userId: userId) : expense;
     await _store.put(_expenses, e.id, e.toJson());
     await enqueueExpenseUpsert(_sync, e, wasWork: wasWork);
   }

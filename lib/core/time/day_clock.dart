@@ -10,10 +10,7 @@ import 'local_date.dart';
 class DayInfo {
   const DayInfo({required this.calendar, required this.logical});
 
-  factory DayInfo.at(
-    DateTime now, {
-    int boundaryHour = LocalDate.defaultBoundaryHour,
-  }) => DayInfo(
+  factory DayInfo.at(DateTime now, {int boundaryHour = LocalDate.defaultBoundaryHour}) => DayInfo(
     calendar: LocalDate.fromDateTime(now),
     logical: LocalDate.logical(now, boundaryHour: boundaryHour),
   );
@@ -27,9 +24,7 @@ class DayInfo {
 
   @override
   bool operator ==(Object other) =>
-      other is DayInfo &&
-      other.calendar == calendar &&
-      other.logical == logical;
+      other is DayInfo && other.calendar == calendar && other.logical == logical;
 
   @override
   int get hashCode => Object.hash(calendar, logical);
@@ -53,10 +48,7 @@ class DayClock {
     this.boundaryHour = LocalDate.defaultBoundaryHour,
     this.listenToLifecycle = true,
   }) {
-    _changes = StreamController<DayInfo>.broadcast(
-      onListen: _start,
-      onCancel: _stop,
-    );
+    _changes = StreamController<DayInfo>.broadcast(onListen: _start, onCancel: _stop);
   }
 
   final Clock _clock;
@@ -104,10 +96,7 @@ class DayClock {
     _timer?.cancel();
     final now = _clock.now();
     // +1s so the clock is surely past the edge when we re-check.
-    _timer = Timer(
-      nextEdge(now, boundaryHour).difference(now) + const Duration(seconds: 1),
-      check,
-    );
+    _timer = Timer(nextEdge(now, boundaryHour).difference(now) + const Duration(seconds: 1), check);
   }
 
   /// The next moment the calendar or logical date changes after [now].

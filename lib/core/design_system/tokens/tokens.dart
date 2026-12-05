@@ -45,19 +45,14 @@ class YawmiTokens {
   factory YawmiTokens.of(ThemeData theme) {
     final dark = theme.brightness == Brightness.dark;
     return YawmiTokens(
-      colors:
-          theme.extension<YawmiColors>() ??
-          (dark ? YawmiColors.dark : YawmiColors.light),
+      colors: theme.extension<YawmiColors>() ?? (dark ? YawmiColors.dark : YawmiColors.light),
       space: theme.extension<YawmiSpacing>() ?? YawmiSpacing.standard,
       radii: theme.extension<YawmiRadii>() ?? YawmiRadii.standard,
       type:
           theme.extension<YawmiType>() ??
-          YawmiType.build(
-            ink: dark ? YawmiColors.dark.ink : YawmiColors.light.ink,
-          ),
+          YawmiType.build(ink: dark ? YawmiColors.dark.ink : YawmiColors.light.ink),
       elevation:
-          theme.extension<YawmiElevation>() ??
-          (dark ? YawmiElevation.dark : YawmiElevation.light),
+          theme.extension<YawmiElevation>() ?? (dark ? YawmiElevation.dark : YawmiElevation.light),
       motion: theme.extension<YawmiMotion>() ?? YawmiMotion.standard,
     );
   }

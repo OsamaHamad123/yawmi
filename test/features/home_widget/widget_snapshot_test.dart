@@ -146,7 +146,10 @@ void main() {
       expect(WidgetActions.parsePrayer(null), isNull);
       expect(WidgetActions.parsePrayer(Uri.parse('daab://log/prayer?name=asr')), isNull);
       expect(WidgetActions.parsePrayer(Uri.parse('daabwidget://prayer?date=x&name=asr')), isNull);
-      expect(WidgetActions.parsePrayer(Uri.parse('daabwidget://prayer?date=2026-12-05&name=zz')), isNull);
+      expect(
+        WidgetActions.parsePrayer(Uri.parse('daabwidget://prayer?date=2026-12-05&name=zz')),
+        isNull,
+      );
     });
   });
 

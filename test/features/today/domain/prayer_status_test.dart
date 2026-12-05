@@ -66,7 +66,10 @@ void main() {
 
   group('isLate', () {
     test('logging inside the window is on time, after it is late', () {
-      expect(PrayerTiming.isLate(Prayer.dhuhr, t10, fajr11, DateTime(2026, 12, 10, 14, 59)), isFalse);
+      expect(
+        PrayerTiming.isLate(Prayer.dhuhr, t10, fajr11, DateTime(2026, 12, 10, 14, 59)),
+        isFalse,
+      );
       expect(PrayerTiming.isLate(Prayer.dhuhr, t10, fajr11, DateTime(2026, 12, 10, 15)), isTrue);
     });
 
@@ -84,12 +87,8 @@ void main() {
     final t11 = times(dec11);
     final fajr12 = DateTime(2026, 12, 12, 5);
 
-    PrayerWindow current(DateTime now) => PrayerTiming.current(
-      now: now,
-      yesterday: t10,
-      today: t11,
-      tomorrowFajr: fajr12,
-    );
+    PrayerWindow current(DateTime now) =>
+        PrayerTiming.current(now: now, yesterday: t10, today: t11, tomorrowFajr: fajr12);
 
     test('00:30 belongs to yesterday\'s Isha', () {
       final w = current(DateTime(2026, 12, 11, 0, 30));

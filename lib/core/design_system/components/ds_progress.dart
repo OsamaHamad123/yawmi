@@ -64,9 +64,7 @@ class DsProgressRing extends StatelessWidget {
         ),
         child: SizedBox.square(
           dimension: size,
-          child: child == null
-              ? null
-              : Center(child: ExcludeSemantics(child: child)),
+          child: child == null ? null : Center(child: ExcludeSemantics(child: child)),
         ),
       ),
     );

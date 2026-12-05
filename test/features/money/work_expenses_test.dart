@@ -15,13 +15,7 @@ import 'package:yawmi/features/money/domain/month_money.dart';
 
 import '../../core/sync/fake_sync_remote.dart';
 
-Expense _e(
-  int day,
-  double amount,
-  ExpenseCategory c, {
-  bool work = false,
-  int i = 0,
-}) => Expense(
+Expense _e(int day, double amount, ExpenseCategory c, {bool work = false, int i = 0}) => Expense(
   id: '$day-$i-${c.name}-$work',
   userId: 'u',
   date: DateTime(2026, 12, day),
@@ -40,12 +34,7 @@ void main() {
       _e(1, 50, ExpenseCategory.food, i: 1), // same day: still 1 day
       _e(3, 80, ExpenseCategory.food),
       _e(4, 1000, ExpenseCategory.tools, work: true),
-      _e(
-        5,
-        200,
-        ExpenseCategory.food,
-        work: true,
-      ), // client lunch: not eating out
+      _e(5, 200, ExpenseCategory.food, work: true), // client lunch: not eating out
       _e(6, 30, ExpenseCategory.coffee),
     ];
 
@@ -59,25 +48,14 @@ void main() {
       );
       expect(m.spend, const CurrencyAmounts(egp: 260));
       expect(m.workSpend, const CurrencyAmounts(egp: 1200));
-      expect(
-        m.categories.map((c) => c.category),
-        isNot(contains(ExpenseCategory.tools)),
-      );
-      expect(
-        m.categories
-            .firstWhere((c) => c.category == ExpenseCategory.food)
-            .spentEgp,
-        230,
-      );
+      expect(m.categories.map((c) => c.category), isNot(contains(ExpenseCategory.tools)));
+      expect(m.categories.firstWhere((c) => c.category == ExpenseCategory.food).spentEgp, 230);
       expect(m.runway!.spent, 260);
     });
 
     test('eating out = days with a personal food expense this month', () {
       final m = MonthMoneyCalculator.compute(
-        expenses: [
-          ...expenses,
-          _e(20, 10, ExpenseCategory.food),
-        ], // future: ignored
+        expenses: [...expenses, _e(20, 10, ExpenseCategory.food)], // future: ignored
         income: const [],
         today: today,
         rate: null,
@@ -106,29 +84,19 @@ void main() {
   });
 
   group('server rows without the new columns', () {
-    test(
-      'Expense.fromServer keeps the local is_work until the server has it',
-      () {
-        final row = _e(1, 10, ExpenseCategory.tools).toServerRow();
-        final cached = _e(1, 10, ExpenseCategory.tools, work: true).toJson();
-        expect(row.containsKey('is_work'), isFalse);
-        expect(Expense.fromServer(row, cached: cached).isWork, isTrue);
-        // The server knows the column: it wins…
-        expect(
-          Expense.fromServer({...row, 'is_work': false}, cached: cached).isWork,
-          isFalse,
-        );
-        // …unless the local write is still parked.
-        expect(
-          Expense.fromServer(
-            {...row, 'is_work': false},
-            cached: cached,
-            keepLocalWork: true,
-          ).isWork,
-          isTrue,
-        );
-      },
-    );
+    test('Expense.fromServer keeps the local is_work until the server has it', () {
+      final row = _e(1, 10, ExpenseCategory.tools).toServerRow();
+      final cached = _e(1, 10, ExpenseCategory.tools, work: true).toJson();
+      expect(row.containsKey('is_work'), isFalse);
+      expect(Expense.fromServer(row, cached: cached).isWork, isTrue);
+      // The server knows the column: it wins…
+      expect(Expense.fromServer({...row, 'is_work': false}, cached: cached).isWork, isFalse);
+      // …unless the local write is still parked.
+      expect(
+        Expense.fromServer({...row, 'is_work': false}, cached: cached, keepLocalWork: true).isWork,
+        isTrue,
+      );
+    });
 
     test('Income.fromServer keeps a local split; toServerRow drops it', () {
       final i = Income(
@@ -147,10 +115,7 @@ void main() {
         'vault': 85.0,
       });
       expect(
-        Income.fromServer({
-          ...row,
-          'allocation': null,
-        }, cached: i.toJson()).allocation,
+        Income.fromServer({...row, 'allocation': null}, cached: i.toJson()).allocation,
         isNull,
       );
     });
@@ -184,36 +149,22 @@ void main() {
     }
 
     test('personal expense: one op, never mentions is_work', () async {
-      await run(
-        (q) => enqueueExpenseUpsert(q, _e(1, 10, ExpenseCategory.food)),
-      );
+      await run((q) => enqueueExpenseUpsert(q, _e(1, 10, ExpenseCategory.food)));
       expect(remote.sentRows.single.containsKey('is_work'), isFalse);
     });
 
-    test(
-      'work expense on an old server: main row lands, the flag is parked',
-      () async {
-        remote = _OldServer();
-        final q = await run(
-          (q) => enqueueExpenseUpsert(
-            q,
-            _e(1, 10, ExpenseCategory.tools, work: true),
-          ),
-        );
-        expect(remote.sentRows.single.containsKey('is_work'), isFalse);
-        expect(q.parkedCount, 1);
-        expect(q.deadLetterCount, 0);
-      },
-    );
+    test('work expense on an old server: main row lands, the flag is parked', () async {
+      remote = _OldServer();
+      final q = await run(
+        (q) => enqueueExpenseUpsert(q, _e(1, 10, ExpenseCategory.tools, work: true)),
+      );
+      expect(remote.sentRows.single.containsKey('is_work'), isFalse);
+      expect(q.parkedCount, 1);
+      expect(q.deadLetterCount, 0);
+    });
 
     test('edit back to personal sends the flag (false) too', () async {
-      await run(
-        (q) => enqueueExpenseUpsert(
-          q,
-          _e(1, 10, ExpenseCategory.tools),
-          wasWork: true,
-        ),
-      );
+      await run((q) => enqueueExpenseUpsert(q, _e(1, 10, ExpenseCategory.tools), wasWork: true));
       expect(remote.sentRows.length, 2);
       expect(remote.sentRows.last['is_work'], isFalse);
     });
@@ -223,16 +174,9 @@ void main() {
 /// A server before migration 20261207000300: rejects `is_work`.
 class _OldServer extends FakeRemote {
   @override
-  Future<void> upsert(
-    String table,
-    Map<String, dynamic> row, {
-    String? onConflict,
-  }) {
+  Future<void> upsert(String table, Map<String, dynamic> row, {String? onConflict}) {
     if (row.containsKey('is_work')) {
-      throw const PostgrestException(
-        message: 'unknown column',
-        code: 'PGRST204',
-      );
+      throw const PostgrestException(message: 'unknown column', code: 'PGRST204');
     }
     return super.upsert(table, row, onConflict: onConflict);
   }

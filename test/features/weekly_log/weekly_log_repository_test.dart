@@ -59,7 +59,12 @@ void main() {
   test('counters: cached at once; parked (not dead) while the table is missing', () async {
     remote.nextErrors.add(_missingTable());
     await repo.saveCounters(
-      AreaCounterEntry(userId: '', weekStart: week, areaId: 'business', counts: const {'offers': 3}),
+      AreaCounterEntry(
+        userId: '',
+        weekStart: week,
+        areaId: 'business',
+        counts: const {'offers': 3},
+      ),
     );
     await settle();
     expect(repo.cachedCounters().single.counts, {'offers': 3});
@@ -69,7 +74,12 @@ void main() {
 
     // A newer value for the same week + area replaces the parked op.
     await repo.saveCounters(
-      AreaCounterEntry(userId: '', weekStart: week, areaId: 'business', counts: const {'offers': 4}),
+      AreaCounterEntry(
+        userId: '',
+        weekStart: week,
+        areaId: 'business',
+        counts: const {'offers': 4},
+      ),
     );
     await settle();
     expect(queue.parkedCount, 1);

@@ -83,11 +83,7 @@ class DsNumericKeypad extends StatelessWidget {
       [digit('7'), digit('8'), digit('9')],
       [
         if (allowDecimal)
-          _Key(
-            label: '٫',
-            semanticLabel: DsStrings.decimalPoint,
-            onTap: () => _press('.'),
-          )
+          _Key(label: '٫', semanticLabel: DsStrings.decimalPoint, onTap: () => _press('.'))
         else
           const SizedBox.shrink(),
         digit('0'),
@@ -181,12 +177,7 @@ class _Key extends StatelessWidget {
 /// Big amount readout for the keypad, e.g. "١٢٠٫٥ ج.م". A polite live
 /// region, so TalkBack reads "المبلغ ١٢٠ ج.م" as it changes.
 class DsAmountDisplay extends StatelessWidget {
-  const DsAmountDisplay({
-    super.key,
-    required this.value,
-    this.unit = '',
-    this.placeholder = '٠',
-  });
+  const DsAmountDisplay({super.key, required this.value, this.unit = '', this.placeholder = '٠'});
 
   /// Latin value from [DsNumericKeypad] ("120.5", "12.").
   final String value;
@@ -215,9 +206,7 @@ class DsAmountDisplay extends StatelessWidget {
           children: [
             TextSpan(
               text: text,
-              style: ds.type.numeralXl.copyWith(
-                color: empty ? ds.colors.inkMuted : ds.colors.ink,
-              ),
+              style: ds.type.numeralXl.copyWith(color: empty ? ds.colors.inkMuted : ds.colors.ink),
             ),
             if (unit.isNotEmpty)
               TextSpan(

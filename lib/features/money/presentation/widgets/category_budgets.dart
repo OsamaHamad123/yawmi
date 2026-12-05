@@ -30,10 +30,7 @@ class CategoryBudgets extends StatelessWidget {
       actionLabel: MoneyStrings.editLimits,
       onAction: onEditLimits,
       child: items.isEmpty
-          ? Text(
-              MoneyStrings.noExpenses,
-              style: ds.type.body.copyWith(color: ds.colors.inkMuted),
-            )
+          ? Text(MoneyStrings.noExpenses, style: ds.type.body.copyWith(color: ds.colors.inkMuted))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -41,18 +38,12 @@ class CategoryBudgets extends StatelessWidget {
                 if (eatingOutDays != null)
                   Row(
                     children: [
-                      DsIcon(
-                        DsIcons.forkKnife,
-                        size: 18,
-                        color: ds.colors.inkMuted,
-                      ),
+                      DsIcon(DsIcons.forkKnife, size: 18, color: ds.colors.inkMuted),
                       SizedBox(width: ds.space.x2),
                       Expanded(
                         child: Text(
                           MoneyStrings.eatingOut(eatingOutDays!),
-                          style: ds.type.caption.copyWith(
-                            color: ds.colors.inkMuted,
-                          ),
+                          style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
                         ),
                       ),
                     ],
@@ -99,7 +90,9 @@ class _Row extends StatelessWidget {
               ],
               Flexible(
                 child: Text(
-                  limit == null ? spentText : MoneyStrings.ofLimit(spentText, MoneyFormat.egp(limit)),
+                  limit == null
+                      ? spentText
+                      : MoneyStrings.ofLimit(spentText, MoneyFormat.egp(limit)),
                   textAlign: TextAlign.end,
                   style: ds.type.numeric(ds.type.label),
                 ),
@@ -113,8 +106,7 @@ class _Row extends StatelessWidget {
             semanticLabel: name,
             semanticValue: note ?? spentText,
           ),
-          if (note != null)
-            Text(note, style: ds.type.caption.copyWith(color: c.inkMuted)),
+          if (note != null) Text(note, style: ds.type.caption.copyWith(color: c.inkMuted)),
         ],
       ),
     );

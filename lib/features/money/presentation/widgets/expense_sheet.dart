@@ -7,12 +7,11 @@ import 'money_format.dart';
 
 /// Tap on an expense in Money: what it was, and the "مصروف شغل" switch
 /// (J6). Returns the new `isWork`, or null when dismissed / unchanged.
-Future<bool?> showExpenseSheet(BuildContext context, Expense expense) =>
-    showDsSheet<bool>(
-      context: context,
-      title: MoneyStrings.expenseSheetTitle,
-      builder: (_) => ExpenseDetailsForm(expense: expense),
-    );
+Future<bool?> showExpenseSheet(BuildContext context, Expense expense) => showDsSheet<bool>(
+  context: context,
+  title: MoneyStrings.expenseSheetTitle,
+  builder: (_) => ExpenseDetailsForm(expense: expense),
+);
 
 class ExpenseDetailsForm extends StatefulWidget {
   const ExpenseDetailsForm({super.key, required this.expense});
@@ -54,8 +53,7 @@ class _ExpenseDetailsFormState extends State<ExpenseDetailsForm> {
           size: DsButtonSize.large,
           expand: true,
           haptic: DsHaptic.log,
-          onPressed: () =>
-              Navigator.of(context).pop(_work == e.isWork ? null : _work),
+          onPressed: () => Navigator.of(context).pop(_work == e.isWork ? null : _work),
         ),
       ],
     );

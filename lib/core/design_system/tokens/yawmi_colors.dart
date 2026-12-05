@@ -191,10 +191,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
       warning: l(warning, other.warning),
       error: l(error, other.error),
       onError: l(onError, other.onError),
-      areas: {
-        for (final e in areas.entries)
-          e.key: l(e.value, other.areas[e.key] ?? e.value),
-      },
+      areas: {for (final e in areas.entries) e.key: l(e.value, other.areas[e.key] ?? e.value)},
     );
   }
 }

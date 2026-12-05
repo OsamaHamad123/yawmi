@@ -11,11 +11,7 @@ const _times = ['٥:٠٤', '١١:٤٧', '٢:٣٦', '٤:٥٥', '٦:١٧'];
 
 List<DsPrayerItem> _items() => [
   for (var i = 0; i < 5; i++)
-    DsPrayerItem(
-      name: _names[i],
-      time: _times[i],
-      state: DsPrayerState.values[i],
-    ),
+    DsPrayerItem(name: _names[i], time: _times[i], state: DsPrayerState.values[i]),
 ];
 
 void main() {
@@ -47,9 +43,7 @@ void main() {
       await expectLater(t, meetsGuideline(androidTapTargetGuideline));
     });
 
-    testWidgets('Fajr is at the start (rightmost in RTL); 56×72 minimum', (
-      t,
-    ) async {
+    testWidgets('Fajr is at the start (rightmost in RTL); 56×72 minimum', (t) async {
       await pumpDs(t, DsPrayerStrip(items: _items()));
       final fajr = t.getCenter(find.text('الفجر'));
       final isha = t.getCenter(find.text('العشاء'));
@@ -59,9 +53,7 @@ void main() {
       expect(size.width, greaterThanOrEqualTo(56));
     });
 
-    testWidgets('tap logs with a light impact and reports the index', (
-      t,
-    ) async {
+    testWidgets('tap logs with a light impact and reports the index', (t) async {
       final haptics = recordHaptics(t);
       int? tapped;
       await pumpDs(t, DsPrayerStrip(items: _items(), onTap: (i) => tapped = i));
@@ -70,9 +62,7 @@ void main() {
       expect(haptics, ['HapticFeedbackType.lightImpact']);
     });
 
-    testWidgets('done uses the prayerDone fill; next the accent border', (
-      t,
-    ) async {
+    testWidgets('done uses the prayerDone fill; next the accent border', (t) async {
       await pumpDs(t, DsPrayerStrip(items: _items()));
       BoxDecoration deco(int i) =>
           t
@@ -90,15 +80,8 @@ void main() {
       expect((deco(1).border! as Border).top.width, 2);
     });
 
-    testWidgets('wraps into 3 + 2 rows above 160% text, no overflow', (
-      t,
-    ) async {
-      await pumpDs(
-        t,
-        DsPrayerStrip(items: _items()),
-        textScale: 2,
-        size: const Size(360, 800),
-      );
+    testWidgets('wraps into 3 + 2 rows above 160% text, no overflow', (t) async {
+      await pumpDs(t, DsPrayerStrip(items: _items()), textScale: 2, size: const Size(360, 800));
       expect(t.takeException(), isNull);
       final fajr = t.getRect(find.byType(DsPrayerChip).first);
       final maghrib = t.getRect(find.byType(DsPrayerChip).at(3));
@@ -106,16 +89,12 @@ void main() {
     });
 
     testWidgets('becoming done pulses, but not with reduced motion', (t) async {
-      Widget chip(DsPrayerState s) =>
-          DsPrayerChip(name: 'الفجر', time: '٥:٠٤', state: s);
+      Widget chip(DsPrayerState s) => DsPrayerChip(name: 'الفجر', time: '٥:٠٤', state: s);
       await pumpDs(t, chip(DsPrayerState.next));
       await pumpDs(t, chip(DsPrayerState.doneOnTime));
       await t.pump(const Duration(milliseconds: 100));
       final scale = t.widget<ScaleTransition>(
-        find.descendant(
-          of: find.byType(DsPrayerChip),
-          matching: find.byType(ScaleTransition),
-        ),
+        find.descendant(of: find.byType(DsPrayerChip), matching: find.byType(ScaleTransition)),
       );
       expect(scale.scale.value, greaterThan(1));
       await t.pumpAndSettle();
@@ -124,10 +103,7 @@ void main() {
       await pumpDs(t, chip(DsPrayerState.doneOnTime), disableAnimations: true);
       await t.pump(const Duration(milliseconds: 100));
       final still = t.widget<ScaleTransition>(
-        find.descendant(
-          of: find.byType(DsPrayerChip),
-          matching: find.byType(ScaleTransition),
-        ),
+        find.descendant(of: find.byType(DsPrayerChip), matching: find.byType(ScaleTransition)),
       );
       expect(still.scale.value, 1);
     });
@@ -151,10 +127,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        t.getSize(find.byType(DsHabitTile)).height,
-        greaterThanOrEqualTo(96),
-      );
+      expect(t.getSize(find.byType(DsHabitTile)).height, greaterThanOrEqualTo(96));
       await t.tap(find.text('قرآن'));
       await t.longPress(find.text('قرآن'));
       expect(taps, 1);
@@ -187,9 +160,7 @@ void main() {
   });
 
   group('DsProgressRing / DsProgressBar', () {
-    testWidgets('percent semantics in Arabic; bar fills from the right', (
-      t,
-    ) async {
+    testWidgets('percent semantics in Arabic; bar fills from the right', (t) async {
       await pumpDs(
         t,
         const SizedBox(
@@ -210,10 +181,7 @@ void main() {
       expect(t.getSemantics(find.byType(DsProgressBar)).value, '٢٥٪');
       final bar = t.getRect(find.byType(DsProgressBar));
       final fill = t.getRect(
-        find.descendant(
-          of: find.byType(DsProgressBar),
-          matching: find.byType(DecoratedBox),
-        ),
+        find.descendant(of: find.byType(DsProgressBar), matching: find.byType(DecoratedBox)),
       );
       expect(fill.right, closeTo(bar.right, 0.01));
       expect(fill.width, closeTo(50, 0.5));
@@ -248,15 +216,10 @@ void main() {
       expect(retried, 1);
     });
 
-    testWidgets('offline banner is a live region with the pending count', (
-      t,
-    ) async {
+    testWidgets('offline banner is a live region with the pending count', (t) async {
       await pumpDs(t, const DsOfflineBanner(pendingCount: 3));
       expect(find.textContaining('٣ تسجيلات'), findsOneWidget);
-      expect(
-        t.getSemantics(find.byType(DsOfflineBanner)),
-        isSemantics(isLiveRegion: true),
-      );
+      expect(t.getSemantics(find.byType(DsOfflineBanner)), isSemantics(isLiveRegion: true));
     });
 
     testWidgets('loading has an Arabic label', (t) async {
@@ -313,10 +276,7 @@ void main() {
       final haptics = recordHaptics(t);
       DsHaptics.success();
       await t.pump(const Duration(milliseconds: 100));
-      expect(haptics, [
-        'HapticFeedbackType.mediumImpact',
-        'HapticFeedbackType.lightImpact',
-      ]);
+      expect(haptics, ['HapticFeedbackType.mediumImpact', 'HapticFeedbackType.lightImpact']);
     });
   });
 }

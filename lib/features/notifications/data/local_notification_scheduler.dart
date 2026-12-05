@@ -53,33 +53,33 @@ class LocalNotificationScheduler implements NotificationScheduler {
 
   /// App side: live auth/profile, today's open-task count for 07:30.
   factory LocalNotificationScheduler.fromLocator(GetIt sl) => LocalNotificationScheduler(
-        store: sl<LocalStore>(),
-        prayers: sl<PrayerTimesService>(),
-        userId: () => sl<AuthRepository>().userId,
-        cityId: () => sl<ProfileRepository>().current().city,
-        // Optional: only if the week feature registered it.
-        openTasks: sl.isRegistered<OpenTasksCounter>()
-            ? () => sl<OpenTasksCounter>().openThisWeek()
-            : null,
-        // A tapped reminder carries a `daab://log/...` link (the 21:30 one
-        // opens the evening ritual): hand it to the shell like a deep link.
-        onOpenLink: (payload) {
-          final uri = Uri.tryParse(payload);
-          final link = uri == null ? null : DeepLinks.parse(uri);
-          if (link is QuickLogLink && sl.isRegistered<PendingQuickLog>()) {
-            sl<PendingQuickLog>().value = link.request;
-          }
-        },
-      );
+    store: sl<LocalStore>(),
+    prayers: sl<PrayerTimesService>(),
+    userId: () => sl<AuthRepository>().userId,
+    cityId: () => sl<ProfileRepository>().current().city,
+    // Optional: only if the week feature registered it.
+    openTasks: sl.isRegistered<OpenTasksCounter>()
+        ? () => sl<OpenTasksCounter>().openThisWeek()
+        : null,
+    // A tapped reminder carries a `daab://log/...` link (the 21:30 one
+    // opens the evening ritual): hand it to the shell like a deep link.
+    onOpenLink: (payload) {
+      final uri = Uri.tryParse(payload);
+      final link = uri == null ? null : DeepLinks.parse(uri);
+      if (link is QuickLogLink && sl.isRegistered<PendingQuickLog>()) {
+        sl<PendingQuickLog>().value = link.request;
+      }
+    },
+  );
 
   /// Background side: cache only (no Supabase in that isolate).
   factory LocalNotificationScheduler.background(LocalStore store) => LocalNotificationScheduler(
-        store: store,
-        prayers: PrayerTimesService(),
-        userId: () => store.getString(userIdKey),
-        cityId: () => store.getString(cityKey),
-        rememberContext: false,
-      );
+    store: store,
+    prayers: PrayerTimesService(),
+    userId: () => store.getString(userIdKey),
+    cityId: () => store.getString(cityKey),
+    rememberContext: false,
+  );
 
   /// What the background isolate needs to rebuild the schedule, remembered
   /// on every app-side reschedule. Wiped with the cache on sign-out, which
@@ -131,10 +131,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       // No showsUserInterface: the tap is handled headless in the background
       // isolate (see notifications_background.dart); the notification goes away.
       actions: [
-        AndroidNotificationAction(
-          PrayerAction.doneActionId,
-          NotificationsStrings.prayedAction,
-        ),
+        AndroidNotificationAction(PrayerAction.doneActionId, NotificationsStrings.prayedAction),
       ],
     ),
   );
@@ -151,8 +148,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
   /// The app only ships on Android; elsewhere (tests, desktop dev) we no-op.
   bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
   @override
   Future<void> init() async {
@@ -161,9 +158,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       tzdata.initializeTimeZones();
       await _setLocalZone();
       await _plugin.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings(_icon),
-        ),
+        settings: const InitializationSettings(android: AndroidInitializationSettings(_icon)),
         // Registered from every isolate that initializes the plugin, so the
         // stored callback handle always points at the current build.
         onDidReceiveBackgroundNotificationResponse: onNotificationActionInBackground,
@@ -348,22 +343,22 @@ class LocalNotificationScheduler implements NotificationScheduler {
   }
 
   Future<void> _schedule(PlannedNotification n) => _plugin.zonedSchedule(
-        id: n.id,
-        scheduledDate: tz.TZDateTime.from(n.at, tz.local),
-        notificationDetails: switch (n.channel) {
-          NotificationChannelKind.prayers => prayerDetails,
-          NotificationChannelKind.reminders => _reminderDetails,
-        },
-        androidScheduleMode: _mode,
-        title: n.title,
-        body: n.body,
-        payload: n.payload,
-        matchDateTimeComponents: switch (n.repeat) {
-          NotificationRepeat.none => null,
-          NotificationRepeat.daily => DateTimeComponents.time,
-          NotificationRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
-        },
-      );
+    id: n.id,
+    scheduledDate: tz.TZDateTime.from(n.at, tz.local),
+    notificationDetails: switch (n.channel) {
+      NotificationChannelKind.prayers => prayerDetails,
+      NotificationChannelKind.reminders => _reminderDetails,
+    },
+    androidScheduleMode: _mode,
+    title: n.title,
+    body: n.body,
+    payload: n.payload,
+    matchDateTimeComponents: switch (n.repeat) {
+      NotificationRepeat.none => null,
+      NotificationRepeat.daily => DateTimeComponents.time,
+      NotificationRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
+    },
+  );
 
   int? _safeOpenTasks() {
     try {

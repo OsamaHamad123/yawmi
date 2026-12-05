@@ -57,7 +57,11 @@ class _SyncIndicatorState extends State<SyncIndicator> {
         final scheme = Theme.of(context).colorScheme;
         final (IconData? icon, String text, Color color) = switch (snap.data ?? SyncHealth.synced) {
           SyncHealth.synced => (null, S.synced, scheme.primary),
-          SyncHealth.pending => (Icons.cloud_upload_outlined, S.syncPending, scheme.onSurfaceVariant),
+          SyncHealth.pending => (
+            Icons.cloud_upload_outlined,
+            S.syncPending,
+            scheme.onSurfaceVariant,
+          ),
           SyncHealth.offline => (Icons.cloud_off_outlined, S.syncOffline, scheme.onSurfaceVariant),
           SyncHealth.problem => (Icons.sync_problem_outlined, S.syncProblem, scheme.error),
         };
@@ -66,7 +70,10 @@ class _SyncIndicatorState extends State<SyncIndicator> {
           message: text,
           child: SizedBox.square(
             dimension: 48,
-            child: Semantics(label: text, child: Icon(icon, size: 20, color: color)),
+            child: Semantics(
+              label: text,
+              child: Icon(icon, size: 20, color: color),
+            ),
           ),
         );
       },

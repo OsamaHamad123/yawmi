@@ -43,22 +43,10 @@ class EnvelopesCard extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: ds.space.x2),
                   child: Row(
                     children: [
-                      DsIcon(
-                        AllocationForm.icon(e),
-                        size: 20,
-                        color: ds.colors.primary,
-                      ),
+                      DsIcon(AllocationForm.icon(e), size: 20, color: ds.colors.primary),
                       SizedBox(width: ds.space.x2),
-                      Expanded(
-                        child: Text(
-                          AllocationForm.label(e),
-                          style: ds.type.body,
-                        ),
-                      ),
-                      Text(
-                        MoneyFormat.both(envelopes[e]!),
-                        style: ds.type.numeric(ds.type.label),
-                      ),
+                      Expanded(child: Text(AllocationForm.label(e), style: ds.type.body)),
+                      Text(MoneyFormat.both(envelopes[e]!), style: ds.type.numeric(ds.type.label)),
                     ],
                   ),
                 ),

@@ -68,7 +68,9 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
       builder: (context, child) {
         var app = child!;
         if (DemoMode.enabled) app = DemoBadge(child: app);
-        if (sl.isRegistered<AppLockCubit>()) app = AppLockGate(cubit: sl<AppLockCubit>(), child: app);
+        if (sl.isRegistered<AppLockCubit>()) {
+          app = AppLockGate(cubit: sl<AppLockCubit>(), child: app);
+        }
         return app;
       },
     );

@@ -55,9 +55,17 @@ class StatsSummary extends Equatable {
 
   @override
   List<Object?> get props => [
-        days, prayersPct, perPrayerPct, quranTotal, quranAvg, gymCount,
-        focusTotal, englishTotal, sleep, hasData,
-      ];
+    days,
+    prayersPct,
+    perPrayerPct,
+    quranTotal,
+    quranAvg,
+    gymCount,
+    focusTotal,
+    englishTotal,
+    sleep,
+    hasData,
+  ];
 }
 
 class Streaks extends Equatable {
@@ -83,8 +91,9 @@ abstract final class StatsCalculator {
   /// Noon is a safe split: nobody goes to bed for the night at 13:00.
   static const _afterMidnightCutoff = 12;
 
-  static Map<String, DayLog> _byKey(Iterable<DayLog> days) =>
-      {for (final d in days) Dates.key(d.date): d};
+  static Map<String, DayLog> _byKey(Iterable<DayLog> days) => {
+    for (final d in days) Dates.key(d.date): d,
+  };
 
   static DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 
@@ -118,12 +127,9 @@ abstract final class StatsCalculator {
     for (var i = 0; i < period; i++) {
       final date = _addDays(start, i);
       final d = map[Dates.key(date)];
-      sleep.add(SleepPoint(
-        index: i,
-        date: date,
-        sleep: sleepHour(d?.sleepAt),
-        wake: wakeHour(d?.wakeAt),
-      ));
+      sleep.add(
+        SleepPoint(index: i, date: date, sleep: sleepHour(d?.sleepAt), wake: wakeHour(d?.wakeAt)),
+      );
       if (d == null) continue;
       if (!d.isUntouched) hasData = true;
       final flags = [d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha];

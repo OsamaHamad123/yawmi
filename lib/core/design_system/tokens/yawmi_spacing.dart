@@ -53,6 +53,5 @@ class YawmiSpacing extends ThemeExtension<YawmiSpacing> {
 
   // Spacing does not animate between themes.
   @override
-  YawmiSpacing lerp(YawmiSpacing? other, double t) =>
-      other == null || t < 0.5 ? this : other;
+  YawmiSpacing lerp(YawmiSpacing? other, double t) => other == null || t < 0.5 ? this : other;
 }

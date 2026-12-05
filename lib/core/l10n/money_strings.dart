@@ -119,13 +119,10 @@ abstract final class MoneyStrings {
   static const envDebt = 'ديون';
   static const envWork = 'ظرف الشغل';
   static const envVault = 'خزنة الدخل';
-  static const envelopesEmpty =
-      'لما تسجّل دخل وتقسّمه، بيبيّن هون كم راح لكل ظرف.';
-  static String unsplitIncome(int n) =>
-      'في ${entries(n)} دخل ما انقسمت. اضغط عليها تحت لتقسّمها.';
+  static const envelopesEmpty = 'لما تسجّل دخل وتقسّمه، بيبيّن هون كم راح لكل ظرف.';
+  static String unsplitIncome(int n) => 'في ${entries(n)} دخل ما انقسمت. اضغط عليها تحت لتقسّمها.';
   static const allocationSheetTitle = 'قسّم الدخل';
-  static const allocationHint =
-      'تقسيم على الورق بس، ما في فلوس بتتحرك. حوّلهم بإيدك نفس اليوم.';
+  static const allocationHint = 'تقسيم على الورق بس، ما في فلوس بتتحرك. حوّلهم بإيدك نفس اليوم.';
   static const allocationConfirm = 'سجّل التقسيم';
   static const allocationSkip = 'مش هلأ';
   static const allocationClear = 'شيل التقسيم';
@@ -134,8 +131,7 @@ abstract final class MoneyStrings {
   static const allocationCleared = 'انشال التقسيم';
   static const allocationSettings = 'النسب';
   static const allocationSettingsTitle = 'نسب التقسيم';
-  static const allocationSettingsHint =
-      'من كل دخل، قبل أي صرف. الباقي بيضل بخزنة الدخل.';
+  static const allocationSettingsHint = 'من كل دخل، قبل أي صرف. الباقي بيضل بخزنة الدخل.';
   static String percentRest(int n) => 'لخزنة الدخل: ${arNum(n)}٪';
   static const percentTooMuch = 'المجموع أكتر من ١٠٠٪';
   static const percentsSaved = 'انحفظت النسب';

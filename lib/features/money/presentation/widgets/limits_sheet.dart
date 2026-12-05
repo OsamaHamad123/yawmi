@@ -13,12 +13,11 @@ Future<Map<ExpenseCategory, double>?> showLimitsSheet(
   BuildContext context, {
   required Map<ExpenseCategory, double> current,
   Map<ExpenseCategory, double> suggested = const {},
-}) =>
-    showDsSheet<Map<ExpenseCategory, double>>(
-      context: context,
-      title: MoneyStrings.limitsTitle,
-      builder: (_) => LimitsForm(current: current, suggested: suggested),
-    );
+}) => showDsSheet<Map<ExpenseCategory, double>>(
+  context: context,
+  title: MoneyStrings.limitsTitle,
+  builder: (_) => LimitsForm(current: current, suggested: suggested),
+);
 
 /// Accepts Latin and Arabic-Indic digits; returns null for empty / zero.
 double? parseLimit(String text) {
@@ -72,8 +71,7 @@ class _LimitsFormState extends State<LimitsForm> {
 
   void _save() {
     Navigator.of(context).pop<Map<ExpenseCategory, double>>({
-      for (final e in _fields.entries)
-        e.key: ?parseLimit(e.value.text),
+      for (final e in _fields.entries) e.key: ?parseLimit(e.value.text),
     });
   }
 
@@ -84,10 +82,7 @@ class _LimitsFormState extends State<LimitsForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          MoneyStrings.limitsHint,
-          style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
-        ),
+        Text(MoneyStrings.limitsHint, style: ds.type.caption.copyWith(color: ds.colors.inkMuted)),
         SizedBox(height: ds.space.x2),
         for (final c in ExpenseCategory.values)
           Padding(
@@ -104,9 +99,7 @@ class _LimitsFormState extends State<LimitsForm> {
                     controller: _fields[c],
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩]')),
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩]'))],
                     decoration: const InputDecoration(
                       isDense: true,
                       hintText: MoneyStrings.noLimit,

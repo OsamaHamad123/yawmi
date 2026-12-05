@@ -37,7 +37,10 @@ Future<void> showCounterSheet(BuildContext context, TodayCubit cubit, CounterKin
     showDsSheet<void>(
       context: context,
       title: kind.title,
-      builder: (_) => BlocProvider.value(value: cubit, child: CounterSheet(kind: kind)),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: CounterSheet(kind: kind),
+      ),
     );
 
 class CounterSheet extends StatelessWidget {
@@ -75,10 +78,7 @@ class CounterSheet extends StatelessWidget {
               runSpacing: ds.space.x2,
               children: [
                 for (final j in kind.jumps)
-                  DsChip(
-                    label: TodayStrings.plus(j),
-                    onSelected: (_) => _set(cubit, value + j),
-                  ),
+                  DsChip(label: TodayStrings.plus(j), onSelected: (_) => _set(cubit, value + j)),
               ],
             ),
             // F5: where he is in the mushaf, under today's count.

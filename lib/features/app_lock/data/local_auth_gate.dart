@@ -7,8 +7,7 @@ import '../domain/biometric_gate.dart';
 /// allowed as a fallback, like the phone's own lock screen: a failed
 /// fingerprint must never lock the owner out of his own data.
 class LocalAuthGate implements BiometricGate {
-  LocalAuthGate([LocalAuthentication? auth])
-    : _auth = auth ?? LocalAuthentication();
+  LocalAuthGate([LocalAuthentication? auth]) : _auth = auth ?? LocalAuthentication();
 
   final LocalAuthentication _auth;
 

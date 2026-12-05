@@ -58,8 +58,7 @@ class DsHabitTile extends StatelessWidget {
       label: semanticLabel ?? '$title، $value',
       hint: semanticHint,
       customSemanticsActions: {
-        for (final e in semanticActions.entries)
-          CustomSemanticsAction(label: e.key): e.value,
+        for (final e in semanticActions.entries) CustomSemanticsAction(label: e.key): e.value,
       },
       excludeSemantics: true,
       onTap: onTap == null ? null : _tap,
@@ -92,20 +91,13 @@ class DsHabitTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      DsIcon(
-                        done ? (activeIcon ?? icon) : icon,
-                        size: 24,
-                        color: c.primary,
-                      ),
+                      DsIcon(done ? (activeIcon ?? icon) : icon, size: 24, color: c.primary),
                       const Spacer(),
                       if (highlight)
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: BoxDecoration(
-                            color: c.accent,
-                            shape: BoxShape.circle,
-                          ),
+                          decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
                         ),
                     ],
                   ),
@@ -113,10 +105,7 @@ class DsHabitTile extends StatelessWidget {
                   Text(title, style: ds.type.label.copyWith(color: c.inkMuted)),
                   Text(value, style: ds.type.numeric(ds.type.headline)),
                   if (caption != null)
-                    Text(
-                      caption!,
-                      style: ds.type.caption.copyWith(color: c.inkMuted),
-                    ),
+                    Text(caption!, style: ds.type.caption.copyWith(color: c.inkMuted)),
                 ],
               ),
             ),

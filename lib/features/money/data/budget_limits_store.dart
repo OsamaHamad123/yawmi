@@ -28,7 +28,7 @@ class BudgetLimitsStore {
 
   /// Replaces all limits; zero / negative values are dropped (= no limit).
   Future<void> write(Map<ExpenseCategory, double> limits) => _store.put(_box, key, {
-        for (final e in limits.entries)
-          if (e.value > 0) e.key.name: e.value,
-      });
+    for (final e in limits.entries)
+      if (e.value > 0) e.key.name: e.value,
+  });
 }

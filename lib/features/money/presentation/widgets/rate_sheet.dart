@@ -6,12 +6,11 @@ import '../../../../core/l10n/strings_ar.dart';
 /// Small keypad sheet for the USD → EGP rate. Used inline from Money ("ما في
 /// سعر صرف · حطّه هلأ") and from Settings, so nobody has to go hunting for
 /// a text field. Returns null when dismissed.
-Future<double?> showRateSheet(BuildContext context, {double? initial}) =>
-    showDsSheet<double>(
-      context: context,
-      title: MoneyStrings.rateTitle,
-      builder: (_) => RateForm(initial: initial),
-    );
+Future<double?> showRateSheet(BuildContext context, {double? initial}) => showDsSheet<double>(
+  context: context,
+  title: MoneyStrings.rateTitle,
+  builder: (_) => RateForm(initial: initial),
+);
 
 class RateForm extends StatefulWidget {
   const RateForm({super.key, this.initial});

@@ -24,22 +24,19 @@ class YawmiRadii extends ThemeExtension<YawmiRadii> {
   BorderRadius get cardBorder => BorderRadius.circular(card);
 
   /// Top corners only, for bottom sheets.
-  BorderRadius get sheetBorder =>
-      BorderRadius.vertical(top: Radius.circular(sheet));
+  BorderRadius get sheetBorder => BorderRadius.vertical(top: Radius.circular(sheet));
 
   @override
-  YawmiRadii copyWith({double? card, double? button, double? chip}) =>
-      YawmiRadii(
-        xs: xs,
-        chip: chip ?? this.chip,
-        button: button ?? this.button,
-        field: field,
-        card: card ?? this.card,
-        sheet: sheet,
-        pill: pill,
-      );
+  YawmiRadii copyWith({double? card, double? button, double? chip}) => YawmiRadii(
+    xs: xs,
+    chip: chip ?? this.chip,
+    button: button ?? this.button,
+    field: field,
+    card: card ?? this.card,
+    sheet: sheet,
+    pill: pill,
+  );
 
   @override
-  YawmiRadii lerp(YawmiRadii? other, double t) =>
-      other == null || t < 0.5 ? this : other;
+  YawmiRadii lerp(YawmiRadii? other, double t) => other == null || t < 0.5 ? this : other;
 }

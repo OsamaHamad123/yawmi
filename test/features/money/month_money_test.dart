@@ -7,14 +7,19 @@ import 'package:yawmi/features/money/domain/month_money.dart';
 void main() {
   final today = DateTime(2026, 12, 10);
 
-  Runway? runway({double spentEgp = 0, double spentUsd = 0, double incomeEgp = 0, Map<ExpenseCategory, double> limits = const {}, double? rate}) =>
-      MonthMoneyCalculator.runway(
-        spend: CurrencyAmounts(egp: spentEgp, usd: spentUsd),
-        income: CurrencyAmounts(egp: incomeEgp),
-        limits: limits,
-        rate: rate,
-        today: today,
-      );
+  Runway? runway({
+    double spentEgp = 0,
+    double spentUsd = 0,
+    double incomeEgp = 0,
+    Map<ExpenseCategory, double> limits = const {},
+    double? rate,
+  }) => MonthMoneyCalculator.runway(
+    spend: CurrencyAmounts(egp: spentEgp, usd: spentUsd),
+    income: CurrencyAmounts(egp: incomeEgp),
+    limits: limits,
+    rate: rate,
+    today: today,
+  );
 
   group('كم بيكفّي (runway)', () {
     test('no limits and no income → nothing to measure', () {
@@ -41,7 +46,11 @@ void main() {
     });
 
     test('limits win over income as the base', () {
-      final r = runway(spentEgp: 300, incomeEgp: 9999, limits: {ExpenseCategory.food: 200, ExpenseCategory.coffee: 100})!;
+      final r = runway(
+        spentEgp: 300,
+        incomeEgp: 9999,
+        limits: {ExpenseCategory.food: 200, ExpenseCategory.coffee: 100},
+      )!;
       expect(r.base, RunwayBase.limits);
       expect(r.budget, 300);
       expect(r.exhausted, isTrue);
@@ -64,12 +73,12 @@ void main() {
   group('category limits', () {
     test('levels at 80% and 100%', () {
       CategoryBudget b(double spent) => CategoryBudget(
-            category: ExpenseCategory.food,
-            amounts: CurrencyAmounts(egp: spent),
-            spentEgp: spent,
-            weight: 1,
-            limit: 1000,
-          );
+        category: ExpenseCategory.food,
+        amounts: CurrencyAmounts(egp: spent),
+        spentEgp: spent,
+        weight: 1,
+        limit: 1000,
+      );
       expect(b(790).level, BudgetLevel.ok);
       expect(b(800).level, BudgetLevel.warn);
       expect(b(1000).level, BudgetLevel.over);

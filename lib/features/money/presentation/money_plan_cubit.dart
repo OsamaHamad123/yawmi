@@ -102,10 +102,7 @@ class MoneyPlanCubit extends Cubit<MoneyPlanState> {
   /// Returns the previous version, for undo.
   Future<Receivable> markPaid(Receivable r) async {
     await saveReceivable(
-      r.copyWith(
-        status: ReceivableStatus.paid,
-        paidOn: Dates.dateOnly(_today()),
-      ),
+      r.copyWith(status: ReceivableStatus.paid, paidOn: Dates.dateOnly(_today())),
     );
     return r;
   }
@@ -156,9 +153,7 @@ class MoneyPlanCubit extends Cubit<MoneyPlanState> {
 
   /// "سجّله": logs this month's expense (dated on its due day) and marks
   /// the month done. Returns what [undoConfirm] needs.
-  Future<({Expense expense, RecurringExpense previous})> confirmDue(
-    RecurringExpense r,
-  ) async {
+  Future<({Expense expense, RecurringExpense previous})> confirmDue(RecurringExpense r) async {
     final today = _today();
     final expense = Expense(
       id: _uuid.v4(),
@@ -171,9 +166,7 @@ class MoneyPlanCubit extends Cubit<MoneyPlanState> {
       note: r.name,
       isWork: r.isWork,
     );
-    await saveRecurring(
-      r.copyWith(lastLoggedMonth: DueSubscriptions.monthStart(today)),
-    );
+    await saveRecurring(r.copyWith(lastLoggedMonth: DueSubscriptions.monthStart(today)));
     await _money.saveExpense(expense);
     return (expense: expense, previous: r);
   }
@@ -186,9 +179,7 @@ class MoneyPlanCubit extends Cubit<MoneyPlanState> {
   /// "مش هالشهر": no expense, just stop asking this month. Returns the
   /// previous version for undo ([saveRecurring]).
   Future<RecurringExpense> skipDue(RecurringExpense r) async {
-    await saveRecurring(
-      r.copyWith(lastLoggedMonth: DueSubscriptions.monthStart(_today())),
-    );
+    await saveRecurring(r.copyWith(lastLoggedMonth: DueSubscriptions.monthStart(_today())));
     return r;
   }
 

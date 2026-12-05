@@ -78,11 +78,10 @@ void main() {
     test('an untouched area makes no row; a cleared one is still saved', () {
       const x = CheckinExtras();
       final week = DateTime(2026, 12, 6);
-      expect(
-        x.entryFor(userId: 'u', weekStart: week, areaId: 'business', existed: false),
-        isNull,
-      );
-      final cleared = x.withCounter('business', 'offers', 3).withCounter('business', 'offers', null);
+      expect(x.entryFor(userId: 'u', weekStart: week, areaId: 'business', existed: false), isNull);
+      final cleared = x
+          .withCounter('business', 'offers', 3)
+          .withCounter('business', 'offers', null);
       final e = cleared.entryFor(userId: 'u', weekStart: week, areaId: 'business', existed: true);
       expect(e!.counts, isEmpty);
       expect(e.note, isNull);

@@ -5,10 +5,7 @@ import '../../../../core/l10n/strings_ar.dart';
 import '../focus_cubit.dart';
 
 /// E3: "فكرة/مشتت" → one line, save, back to the timer.
-Future<void> showDistractionSheet(
-  BuildContext context,
-  FocusCubit cubit,
-) async {
+Future<void> showDistractionSheet(BuildContext context, FocusCubit cubit) async {
   final saved = await showDsSheet<bool>(
     context: context,
     title: FocusStrings.distraction,
@@ -57,9 +54,7 @@ class _DistractionInputState extends State<_DistractionInput> {
           controller: _text,
           autofocus: true,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(
-            hintText: FocusStrings.distractionHint,
-          ),
+          decoration: const InputDecoration(hintText: FocusStrings.distractionHint),
           onSubmitted: (_) => _submit(),
         ),
         SizedBox(height: ds.space.x4),

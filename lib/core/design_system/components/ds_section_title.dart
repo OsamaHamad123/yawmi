@@ -38,8 +38,7 @@ class DsSectionTitle extends StatelessWidget {
           ),
         ),
         ?trailing,
-        if (actionLabel != null && onAction != null)
-          _Action(label: actionLabel!, onTap: onAction!),
+        if (actionLabel != null && onAction != null) _Action(label: actionLabel!, onTap: onAction!),
       ],
     );
   }
@@ -63,26 +62,16 @@ class _Action extends StatelessWidget {
         onTap: onTap,
         borderRadius: ds.radii.buttonBorder,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: ds.space.minTouch,
-            minWidth: ds.space.minTouch,
-          ),
+          constraints: BoxConstraints(minHeight: ds.space.minTouch, minWidth: ds.space.minTouch),
           child: Padding(
             padding: EdgeInsetsDirectional.symmetric(horizontal: ds.space.x2),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  label,
-                  style: ds.type.label.copyWith(color: ds.colors.primary),
-                ),
+                Text(label, style: ds.type.label.copyWith(color: ds.colors.primary)),
                 SizedBox(width: ds.space.x1),
                 // caretRight mirrored in RTL -> points left ("next" in Arabic).
-                DsIcon(
-                  DsIconsBold.caretRight,
-                  size: 14,
-                  color: ds.colors.primary,
-                ),
+                DsIcon(DsIconsBold.caretRight, size: 14, color: ds.colors.primary),
               ],
             ),
           ),

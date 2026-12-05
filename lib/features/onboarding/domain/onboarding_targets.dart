@@ -28,20 +28,23 @@ class OnboardingTargets extends Equatable {
 
   OnboardingTargets copyWith({int? quranPagesPerDay, int? gymDaysPerWeek, int? sleepMinutes}) =>
       OnboardingTargets(
-        quranPagesPerDay: (quranPagesPerDay ?? this.quranPagesPerDay)
-            .clamp(quranRange.min, quranRange.max),
+        quranPagesPerDay: (quranPagesPerDay ?? this.quranPagesPerDay).clamp(
+          quranRange.min,
+          quranRange.max,
+        ),
         gymDaysPerWeek: (gymDaysPerWeek ?? this.gymDaysPerWeek).clamp(gymRange.min, gymRange.max),
         sleepMinutes: (sleepMinutes ?? this.sleepMinutes) % (24 * 60),
       );
 
   Map<String, dynamic> toJson() => {
-        'quran_pages_per_day': quranPagesPerDay,
-        'gym_days_per_week': gymDaysPerWeek,
-        'sleep_minutes': sleepMinutes,
-      };
+    'quran_pages_per_day': quranPagesPerDay,
+    'gym_days_per_week': gymDaysPerWeek,
+    'sleep_minutes': sleepMinutes,
+  };
 
   /// Lenient: unknown/missing keys fall back to the defaults.
-  factory OnboardingTargets.fromJson(Map<String, dynamic> json) => const OnboardingTargets().copyWith(
+  factory OnboardingTargets.fromJson(Map<String, dynamic> json) =>
+      const OnboardingTargets().copyWith(
         quranPagesPerDay: json['quran_pages_per_day'] as int?,
         gymDaysPerWeek: json['gym_days_per_week'] as int?,
         sleepMinutes: json['sleep_minutes'] as int?,

@@ -43,11 +43,7 @@ class DaabMark extends StatelessWidget {
     final c = context.ds.colors;
     final (Color? tile, Color stroke, Color leaf) = switch (variant) {
       DaabMarkVariant.color => (null, c.primary, c.accent),
-      DaabMarkVariant.tile => (
-        Palette.indigoDeep,
-        Palette.paper,
-        Palette.amber,
-      ),
+      DaabMarkVariant.tile => (Palette.indigoDeep, Palette.paper, Palette.amber),
       DaabMarkVariant.mono => (null, color ?? c.ink, color ?? c.ink),
     };
     final paint = CustomPaint(
@@ -60,11 +56,7 @@ class DaabMark extends StatelessWidget {
 }
 
 class _SproutPainter extends CustomPainter {
-  _SproutPainter({
-    required this.tile,
-    required this.stroke,
-    required this.leaf,
-  });
+  _SproutPainter({required this.tile, required this.stroke, required this.leaf});
 
   final Color? tile;
   final Color stroke;

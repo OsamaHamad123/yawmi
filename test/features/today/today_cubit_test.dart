@@ -74,15 +74,12 @@ void main() {
     when(() => profile.current())
         .thenReturn(Profile(userId: _uid, programStart: DateTime(2026, 12, 6)));
     when(() => areas.cached()).thenReturn(const []);
-    when(() => days.cachedDay(any())).thenAnswer(
-      (i) {
-        final d = i.positionalArguments.first as DateTime;
-        return d == _dec10 ? cachedDay : DayLog.empty(_uid, d);
-      },
-    );
-    when(() => days.fetchDay(any())).thenAnswer(
-      (i) async => days.cachedDay(i.positionalArguments.first as DateTime),
-    );
+    when(() => days.cachedDay(any())).thenAnswer((i) {
+      final d = i.positionalArguments.first as DateTime;
+      return d == _dec10 ? cachedDay : DayLog.empty(_uid, d);
+    });
+    when(() => days.fetchDay(any()))
+        .thenAnswer((i) async => days.cachedDay(i.positionalArguments.first as DateTime));
     when(() => days.saveDay(any())).thenAnswer((_) async {});
     when(days.migrateLegacyLateMarks).thenAnswer((_) async => 0);
     when(() => expenses.cachedForDate(any())).thenReturn([_expense('e1')]);
@@ -94,14 +91,14 @@ void main() {
   });
 
   TodayCubit build() => TodayCubit(
-        days: days,
-        expenses: expenses,
-        profile: profile,
-        areas: areas,
-        prayers: FixedPrayerTimes(),
-        notifications: notifications,
-        clock: () => now,
-      );
+    days: days,
+    expenses: expenses,
+    profile: profile,
+    areas: areas,
+    prayers: FixedPrayerTimes(),
+    notifications: notifications,
+    clock: () => now,
+  );
 
   /// A cubit that already went through load() (cache + refresh).
   Future<TodayCubit> loaded() async {
@@ -157,9 +154,8 @@ void main() {
 
       // Week 6 → phase 2: discipline (phase 1) and english (fallback 2) active.
       now = DateTime(2027, 1, 12, 10);
-      when(() => areas.cached()).thenReturn(const [
-        Area(id: 'discipline', nameAr: 'الانضباط', sort: 4, phaseStart: 1),
-      ]);
+      when(() => areas.cached())
+          .thenReturn(const [Area(id: 'discipline', nameAr: 'الانضباط', sort: 4, phaseStart: 1)]);
       cubit = await loaded();
       expect(cubit.state.phase, 2);
       expect(cubit.state.showFocus, isTrue);
@@ -347,8 +343,10 @@ void main() {
     });
 
     test('unmarking a prayer, or marking it on time, clears its late mark', () async {
-      cachedDay = DayLog.empty(_uid, _dec10)
-          .copyWith(fajr: true, isha: true, latePrayers: ['fajr', 'isha']);
+      cachedDay = DayLog.empty(
+        _uid,
+        _dec10,
+      ).copyWith(fajr: true, isha: true, latePrayers: ['fajr', 'isha']);
       final cubit = await loaded();
       expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneLate);
       await cubit.togglePrayer(Prayer.fajr); // unlog

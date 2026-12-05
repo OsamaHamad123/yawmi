@@ -30,12 +30,12 @@ void main() {
   final clock = FunctionClock(() => DateTime(2026, 12, 5, 10));
 
   OnboardingCubit build() => OnboardingCubit(
-        repo: repo,
-        prefs: prefs,
-        profiles: profiles,
-        scheduler: scheduler,
-        clock: clock,
-      );
+    repo: repo,
+    prefs: prefs,
+    profiles: profiles,
+    scheduler: scheduler,
+    clock: clock,
+  );
 
   setUpAll(() async {
     registerFallbackValue(profile);

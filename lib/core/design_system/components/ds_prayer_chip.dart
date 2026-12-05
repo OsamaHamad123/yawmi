@@ -67,8 +67,7 @@ class DsPrayerChip extends StatefulWidget {
   State<DsPrayerChip> createState() => _DsPrayerChipState();
 }
 
-class _DsPrayerChipState extends State<DsPrayerChip>
-    with SingleTickerProviderStateMixin {
+class _DsPrayerChipState extends State<DsPrayerChip> with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(vsync: this);
   late final Animation<double> _scale = TweenSequence([
     TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.08), weight: 1),
@@ -95,20 +94,8 @@ class _DsPrayerChipState extends State<DsPrayerChip>
     final ds = context.ds;
     final c = ds.colors;
     final s = widget.state;
-    final (
-      Color bg,
-      Color border,
-      double borderW,
-      Color fg,
-      Color timeFg,
-    ) = switch (s) {
-      DsPrayerState.upcoming => (
-        c.surface,
-        c.outline,
-        1.0,
-        c.inkMuted,
-        c.inkMuted,
-      ),
+    final (Color bg, Color border, double borderW, Color fg, Color timeFg) = switch (s) {
+      DsPrayerState.upcoming => (c.surface, c.outline, 1.0, c.inkMuted, c.inkMuted),
       DsPrayerState.next => (c.surface, c.prayerNext, 2.0, c.ink, c.ink),
       DsPrayerState.missed => (
         c.warning.withValues(alpha: 0.12),
@@ -117,46 +104,19 @@ class _DsPrayerChipState extends State<DsPrayerChip>
         c.ink,
         c.inkMuted,
       ),
-      DsPrayerState.doneOnTime => (
-        c.prayerDone,
-        c.prayerDone,
-        1.0,
-        c.onPrimary,
-        c.onPrimary,
-      ),
-      DsPrayerState.doneLate => (
-        c.primarySoft,
-        c.prayerDone,
-        1.0,
-        c.ink,
-        c.inkMuted,
-      ),
+      DsPrayerState.doneOnTime => (c.prayerDone, c.prayerDone, 1.0, c.onPrimary, c.onPrimary),
+      DsPrayerState.doneLate => (c.primarySoft, c.prayerDone, 1.0, c.ink, c.inkMuted),
     };
 
     final Widget glyph = switch (s) {
       DsPrayerState.upcoming => _dot(Colors.transparent, border: c.outline),
       DsPrayerState.next => _dot(c.prayerNext),
-      DsPrayerState.missed => DsIcon(
-        DsIconsFill.warningCircle,
-        size: 18,
-        color: c.warning,
-      ),
-      DsPrayerState.doneOnTime => DsIcon(
-        DsIconsBold.check,
-        size: 18,
-        color: c.onPrimary,
-      ),
-      DsPrayerState.doneLate => DsIcon(
-        DsIconsBold.clockCountdown,
-        size: 18,
-        color: c.primary,
-      ),
+      DsPrayerState.missed => DsIcon(DsIconsFill.warningCircle, size: 18, color: c.warning),
+      DsPrayerState.doneOnTime => DsIcon(DsIconsBold.check, size: 18, color: c.onPrimary),
+      DsPrayerState.doneLate => DsIcon(DsIconsBold.clockCountdown, size: 18, color: c.primary),
     };
 
-    final label = DsStrings.prayer(
-      widget.name,
-      widget.semanticTime ?? widget.time,
-    );
+    final label = DsStrings.prayer(widget.name, widget.semanticTime ?? widget.time);
     final VoidCallback? tap = widget.onTap == null
         ? null
         : () {
@@ -198,10 +158,7 @@ class _DsPrayerChipState extends State<DsPrayerChip>
               onTap: tap,
               onLongPress: longPress,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: ds.space.x2,
-                  horizontal: ds.space.x1,
-                ),
+                padding: EdgeInsets.symmetric(vertical: ds.space.x2, horizontal: ds.space.x1),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -216,9 +173,7 @@ class _DsPrayerChipState extends State<DsPrayerChip>
                     Text(
                       widget.time,
                       textAlign: TextAlign.center,
-                      style: ds.type
-                          .numeric(ds.type.caption)
-                          .copyWith(color: timeFg),
+                      style: ds.type.numeric(ds.type.caption).copyWith(color: timeFg),
                     ),
                   ],
                 ),
@@ -260,12 +215,7 @@ class DsPrayerItem {
 /// The five prayers in one row (Fajr at the start = right in Arabic).
 /// Above 160% text scale it wraps into 3 + 2 rows (UX §9.4).
 class DsPrayerStrip extends StatelessWidget {
-  const DsPrayerStrip({
-    super.key,
-    required this.items,
-    this.onTap,
-    this.onLongPress,
-  });
+  const DsPrayerStrip({super.key, required this.items, this.onTap, this.onLongPress});
 
   final List<DsPrayerItem> items;
   final ValueChanged<int>? onTap;

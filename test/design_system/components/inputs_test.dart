@@ -53,10 +53,7 @@ void main() {
       expect(plus.dx, greaterThan(minus.dx));
       final materials = t
           .widgetList<Material>(
-            find.descendant(
-              of: find.byType(DsStepper),
-              matching: find.byType(Material),
-            ),
+            find.descendant(of: find.byType(DsStepper), matching: find.byType(Material)),
           )
           .map((m) => m.color)
           .toList();
@@ -102,10 +99,7 @@ void main() {
       await t.pumpAndSettle();
       final shown = t
           .widgetList<Text>(
-            find.descendant(
-              of: find.byType(DsStepper),
-              matching: find.byType(Text),
-            ),
+            find.descendant(of: find.byType(DsStepper), matching: find.byType(Text)),
           )
           .map((w) => w.data)
           .first;
@@ -113,12 +107,7 @@ void main() {
     });
 
     testWidgets('fits at 200% text in a narrow card', (t) async {
-      await pumpDs(
-        t,
-        const _StepperHost(initial: 604),
-        textScale: 2,
-        size: const Size(320, 600),
-      );
+      await pumpDs(t, const _StepperHost(initial: 604), textScale: 2, size: const Size(320, 600));
       expect(t.takeException(), isNull);
     });
   });
@@ -212,11 +201,7 @@ void main() {
         Builder(
           builder: (context) => DsButton(
             label: 'احذف',
-            onPressed: () => showDsUndoSnackBar(
-              context,
-              message: 'انحذف',
-              onUndo: () => undone++,
-            ),
+            onPressed: () => showDsUndoSnackBar(context, message: 'انحذف', onUndo: () => undone++),
           ),
         ),
       );
@@ -248,10 +233,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(DsSheetFrame), findsOneWidget);
       expect(find.text('مصروف'), findsOneWidget);
-      expect(
-        Directionality.of(t.element(find.text('جوّا'))),
-        TextDirection.rtl,
-      );
+      expect(Directionality.of(t.element(find.text('جوّا'))), TextDirection.rtl);
       await t.tapAt(const Offset(200, 20)); // barrier
       await t.pumpAndSettle();
       expect(find.byType(DsSheetFrame), findsNothing);

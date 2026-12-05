@@ -35,11 +35,7 @@ Future<void> openIncomeQuickLog(BuildContext context, QuickLogRequest request) a
   var split = false;
   final settings = sl<AllocationSettingsStore>().read();
   if (!settings.isOff) {
-    final choice = await showAllocationSheet(
-      context,
-      income: income,
-      settings: settings,
-    );
+    final choice = await showAllocationSheet(context, income: income, settings: settings);
     if (choice is AllocationConfirmed) {
       await repo.setAllocation(income, AllocationMath.toJson(choice.parts));
       split = true;
@@ -49,9 +45,7 @@ Future<void> openIncomeQuickLog(BuildContext context, QuickLogRequest request) a
   final amount = MoneyFormat.amount(income.amount, income.currency);
   showDsUndoSnackBar(
     context,
-    message: split
-        ? MoneyStrings.incomeAndSplitSaved(amount)
-        : MoneyStrings.incomeSaved(amount),
+    message: split ? MoneyStrings.incomeAndSplitSaved(amount) : MoneyStrings.incomeSaved(amount),
     onUndo: () => unawaited(repo.deleteIncome(income.id)),
   );
 }

@@ -34,7 +34,9 @@ class _StepHeader extends StatelessWidget {
             Text(
               subtitle!,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ],
@@ -45,7 +47,12 @@ class _StepHeader extends StatelessWidget {
 
 /// A big (56dp) single-choice row.
 class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile({required this.title, this.trailing, required this.selected, required this.onTap});
+  const _ChoiceTile({
+    required this.title,
+    this.trailing,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String title;
   final String? trailing;
@@ -54,13 +61,13 @@ class _ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        minTileHeight: 56,
-        selected: selected,
-        onTap: onTap,
-        leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-        title: Text(title),
-        trailing: trailing == null ? null : Text(trailing!),
-      );
+    minTileHeight: 56,
+    selected: selected,
+    onTap: onTap,
+    leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+    title: Text(title),
+    trailing: trailing == null ? null : Text(trailing!),
+  );
 }
 
 class _Bullet extends StatelessWidget {
@@ -71,15 +78,15 @@ class _Bullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      children: [
+        Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }
 
 // ---------------------------------------------------------------- O1 welcome
@@ -101,8 +108,11 @@ class WelcomeStep extends StatelessWidget {
           style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        Text(OnboardingStrings.welcomeTagline,
-            textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+        Text(
+          OnboardingStrings.welcomeTagline,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
+        ),
         const SizedBox(height: 28),
         for (final b in OnboardingStrings.welcomeBullets) _Bullet(b, icon: Icons.circle),
       ],
@@ -275,31 +285,31 @@ class _CounterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        minTileHeight: 56,
-        contentPadding: EdgeInsets.zero,
-        title: Text(label),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton.outlined(
-              onPressed: value > min ? () => onChanged(value - 1) : null,
-              icon: const Icon(Icons.remove),
-            ),
-            SizedBox(
-              width: 44,
-              child: Text(
-                arNum(value),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            IconButton.outlined(
-              onPressed: value < max ? () => onChanged(value + 1) : null,
-              icon: const Icon(Icons.add),
-            ),
-          ],
+    minTileHeight: 56,
+    contentPadding: EdgeInsets.zero,
+    title: Text(label),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton.outlined(
+          onPressed: value > min ? () => onChanged(value - 1) : null,
+          icon: const Icon(Icons.remove),
         ),
-      );
+        SizedBox(
+          width: 44,
+          child: Text(
+            arNum(value),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        IconButton.outlined(
+          onPressed: value < max ? () => onChanged(value + 1) : null,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    ),
+  );
 }
 
 // --------------------------------------------------------- O5 notifications
@@ -324,20 +334,24 @@ class NotificationsStep extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  const Icon(Icons.notifications_active_outlined, size: 20),
-                  const SizedBox(width: 8),
-                  Text(OnboardingStrings.notifPreviewTitle, style: theme.textTheme.titleSmall),
-                ]),
+                Row(
+                  children: [
+                    const Icon(Icons.notifications_active_outlined, size: 20),
+                    const SizedBox(width: 8),
+                    Text(OnboardingStrings.notifPreviewTitle, style: theme.textTheme.titleSmall),
+                  ],
+                ),
                 const SizedBox(height: 8),
-                const Row(children: [
-                  Chip(
-                    avatar: Icon(Icons.check, size: 18),
-                    label: Text(OnboardingStrings.notifPreviewDone),
-                  ),
-                  SizedBox(width: 8),
-                  Chip(label: Text(OnboardingStrings.notifPreviewLater)),
-                ]),
+                const Row(
+                  children: [
+                    Chip(
+                      avatar: Icon(Icons.check, size: 18),
+                      label: Text(OnboardingStrings.notifPreviewDone),
+                    ),
+                    SizedBox(width: 8),
+                    Chip(label: Text(OnboardingStrings.notifPreviewLater)),
+                  ],
+                ),
               ],
             ),
           ),

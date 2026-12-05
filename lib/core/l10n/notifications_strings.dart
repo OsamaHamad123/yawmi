@@ -16,6 +16,7 @@ abstract final class NotificationsStrings {
   static const asr = 'العصر';
   static const maghrib = 'المغرب';
   static const isha = 'العشاء';
+
   /// `الظهر أذّن`
   static String prayerTitle(String prayer) => '$prayer أذّن';
 

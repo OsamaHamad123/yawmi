@@ -12,9 +12,7 @@ void registerNotificationsFeature(GetIt sl) {
   sl
     // Reads optional services lazily, e.g. OpenTasksCounter only if the week
     // feature exists, so it takes the locator itself.
-    ..registerLazySingleton<NotificationScheduler>(
-      () => LocalNotificationScheduler.fromLocator(sl),
-    )
+    ..registerLazySingleton<NotificationScheduler>(() => LocalNotificationScheduler.fromLocator(sl))
     ..registerLazySingleton<NotificationActionHandler>(
       () => NotificationActionHandler(days: sl(), scheduler: sl(), store: sl()),
     )

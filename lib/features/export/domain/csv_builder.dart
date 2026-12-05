@@ -43,14 +43,7 @@ abstract final class CsvBuilder {
     'created_at',
     'is_work',
   ];
-  static const incomeHeader = [
-    'date',
-    'amount',
-    'currency',
-    'source',
-    'note',
-    'created_at',
-  ];
+  static const incomeHeader = ['date', 'amount', 'currency', 'source', 'note', 'created_at'];
 
   static const habitsHeader = ['date', 'habit', 'done'];
 

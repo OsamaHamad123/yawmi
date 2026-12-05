@@ -36,6 +36,7 @@ class HabitActions {
   final VoidCallback onFocusTap;
   final VoidCallback onFocusMinus;
   final VoidCallback onFocusSheet;
+
   /// Opens the English checks sheet (K2).
   final VoidCallback onEnglishTap;
 }

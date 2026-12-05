@@ -46,11 +46,8 @@ void main() {
 
   test('policy: 5 minutes in the background, not less', () {
     final t = DateTime(2026, 12, 5, 9);
-    bool lock(Duration away) => AppLockPolicy.lockOnResume(
-      enabled: true,
-      backgroundedAt: t,
-      now: t.add(away),
-    );
+    bool lock(Duration away) =>
+        AppLockPolicy.lockOnResume(enabled: true, backgroundedAt: t, now: t.add(away));
     expect(lock(const Duration(minutes: 4, seconds: 59)), isFalse);
     expect(lock(const Duration(minutes: 5)), isTrue);
     expect(
@@ -97,37 +94,32 @@ void main() {
     expect(await build().setEnabled(on: true), isFalse);
     expect(build().state.enabled, isFalse);
 
-    await store.put('meta', 'app_lock', {
-      'v': true,
-    }); // enabled on an older setup
+    await store.put('meta', 'app_lock', {'v': true}); // enabled on an older setup
     final c = build();
     await c.start();
     expect(c.state.locked, isFalse);
     expect(gate.prompts, 0);
   });
 
-  test(
-    'relocks after 5 min in the background, not after a quick switch',
-    () async {
-      await build().setEnabled(on: true);
-      final c = build();
-      await c.start();
-      final prompts = gate.prompts;
+  test('relocks after 5 min in the background, not after a quick switch', () async {
+    await build().setEnabled(on: true);
+    final c = build();
+    await c.start();
+    final prompts = gate.prompts;
 
-      c.onBackground();
-      now = now.add(const Duration(minutes: 1));
-      await c.onResume();
-      expect(gate.prompts, prompts);
-      expect(c.state.locked, isFalse);
+    c.onBackground();
+    now = now.add(const Duration(minutes: 1));
+    await c.onResume();
+    expect(gate.prompts, prompts);
+    expect(c.state.locked, isFalse);
 
-      c.onBackground();
-      now = now.add(const Duration(minutes: 6));
-      gate.answer = false;
-      await c.onResume();
-      expect(gate.prompts, prompts + 1);
-      expect(c.state.locked, isTrue);
-    },
-  );
+    c.onBackground();
+    now = now.add(const Duration(minutes: 6));
+    gate.answer = false;
+    await c.onResume();
+    expect(gate.prompts, prompts + 1);
+    expect(c.state.locked, isTrue);
+  });
 
   test('a wiped choice (account deleted) is picked up on resume', () async {
     await build().setEnabled(on: true);

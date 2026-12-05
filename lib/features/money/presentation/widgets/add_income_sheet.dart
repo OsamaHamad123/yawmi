@@ -98,10 +98,7 @@ class _AddIncomeFormState extends State<AddIncomeForm> {
           ],
         ),
         SizedBox(height: ds.space.x2),
-        DsAmountDisplay(
-          value: _amount,
-          unit: _currency == Currency.usd ? S.usd : S.egp,
-        ),
+        DsAmountDisplay(value: _amount, unit: _currency == Currency.usd ? S.usd : S.egp),
         SizedBox(height: ds.space.x3),
         Text(
           _value == null ? MoneyStrings.needAmount : MoneyStrings.pickSource,
@@ -122,18 +119,12 @@ class _AddIncomeFormState extends State<AddIncomeForm> {
                 enabled: _value != null,
                 haptic: DsHaptic.none,
                 onSelected: (_) => _save(s),
-                onDisabledTap: () => showDsUndoSnackBar(
-                  context,
-                  message: MoneyStrings.needAmount,
-                ),
+                onDisabledTap: () => showDsUndoSnackBar(context, message: MoneyStrings.needAmount),
               ),
           ],
         ),
         SizedBox(height: ds.space.x3),
-        DsNumericKeypad(
-          value: _amount,
-          onChanged: (v) => setState(() => _amount = v),
-        ),
+        DsNumericKeypad(value: _amount, onChanged: (v) => setState(() => _amount = v)),
         SizedBox(height: ds.space.x2),
         Row(
           children: [
@@ -141,10 +132,7 @@ class _AddIncomeFormState extends State<AddIncomeForm> {
               child: TextField(
                 controller: _note,
                 textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  hintText: MoneyStrings.note,
-                  isDense: true,
-                ),
+                decoration: const InputDecoration(hintText: MoneyStrings.note, isDense: true),
               ),
             ),
             SizedBox(width: ds.space.x2),
@@ -153,7 +141,8 @@ class _AddIncomeFormState extends State<AddIncomeForm> {
               icon: DsIcons.calendarBlank,
               variant: DsButtonVariant.ghost,
               size: DsButtonSize.small,
-              semanticLabel: '${MoneyStrings.date}: ${isToday ? MoneyStrings.today : MoneyFormat.shortDate(_date)}',
+              semanticLabel:
+                  '${MoneyStrings.date}: ${isToday ? MoneyStrings.today : MoneyFormat.shortDate(_date)}',
               onPressed: _pickDate,
             ),
           ],

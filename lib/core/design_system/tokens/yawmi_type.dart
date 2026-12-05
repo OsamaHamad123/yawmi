@@ -12,8 +12,7 @@ abstract final class YawmiFonts {
   static const ui = 'IBM Plex Sans Arabic';
 
   /// [style] in Alexandria (headings, big numbers).
-  static TextStyle displayStyle(TextStyle style) =>
-      style.copyWith(fontFamily: display);
+  static TextStyle displayStyle(TextStyle style) => style.copyWith(fontFamily: display);
 
   /// [style] in IBM Plex Sans Arabic (all UI text).
   static TextStyle uiStyle(TextStyle style) => style.copyWith(fontFamily: ui);
@@ -39,12 +38,10 @@ class YawmiType extends ThemeExtension<YawmiType> {
 
   /// Builds the scale in [ink].
   factory YawmiType.build({required Color ink}) {
-    TextStyle d(double size, FontWeight w, double h) => YawmiFonts.displayStyle(
-      TextStyle(fontSize: size, fontWeight: w, height: h, color: ink),
-    );
-    TextStyle u(double size, FontWeight w, double h) => YawmiFonts.uiStyle(
-      TextStyle(fontSize: size, fontWeight: w, height: h, color: ink),
-    );
+    TextStyle d(double size, FontWeight w, double h) =>
+        YawmiFonts.displayStyle(TextStyle(fontSize: size, fontWeight: w, height: h, color: ink));
+    TextStyle u(double size, FontWeight w, double h) =>
+        YawmiFonts.uiStyle(TextStyle(fontSize: size, fontWeight: w, height: h, color: ink));
     return YawmiType(
       numeralXl: tabular(d(40, FontWeight.w600, 1.1)),
       display: d(30, FontWeight.w700, 1.3),
@@ -61,8 +58,7 @@ class YawmiType extends ThemeExtension<YawmiType> {
 
   /// [style] with tabular (fixed-width) figures. Harmless if the font lacks
   /// the `tnum` feature.
-  static TextStyle tabular(TextStyle style) =>
-      style.copyWith(fontFeatures: _tnum);
+  static TextStyle tabular(TextStyle style) => style.copyWith(fontFeatures: _tnum);
 
   /// Page counter, amount, clock. Alexandria 40/600.
   final TextStyle numeralXl;

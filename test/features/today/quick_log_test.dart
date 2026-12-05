@@ -78,7 +78,10 @@ void main() {
     expect(added.category, ExpenseCategory.food);
     expect(added.date, DateTime(2026, 12, 10));
     expect(find.byType(DsNumericKeypad), findsNothing, reason: 'sheet closed');
-    expect(find.text(TodayStrings.expenseSaved('١٢٠ ج.م', TodayStrings.categoryFood)), findsOneWidget);
+    expect(
+      find.text(TodayStrings.expenseSaved('١٢٠ ج.م', TodayStrings.categoryFood)),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text(S.undo));
     await tester.pumpAndSettle();

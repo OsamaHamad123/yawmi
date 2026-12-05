@@ -156,27 +156,20 @@ void main() {
   });
 
   group('restore after the app is killed', () {
-    test(
-      'a still-running session resumes with the right remaining time',
-      () async {
-        final first = f.build();
-        await first.load();
-        await first.start();
-        await first.close(); // killed
+    test('a still-running session resumes with the right remaining time', () async {
+      final first = f.build();
+      await first.load();
+      await first.start();
+      await first.close(); // killed
 
-        f.advance(const Duration(minutes: 12));
-        final second = f.build();
-        await second.load();
-        expect(second.state.phase, FocusPhase.running);
-        expect(second.state.remaining, const Duration(minutes: 38));
-        expect(
-          f.notifier.calls.last,
-          'running',
-          reason: 'notification shown again',
-        );
-        await second.close();
-      },
-    );
+      f.advance(const Duration(minutes: 12));
+      final second = f.build();
+      await second.load();
+      expect(second.state.phase, FocusPhase.running);
+      expect(second.state.remaining, const Duration(minutes: 38));
+      expect(f.notifier.calls.last, 'running', reason: 'notification shown again');
+      await second.close();
+    });
 
     test('a session that ended while dead is counted once, silently', () async {
       final first = f.build();
@@ -187,11 +180,7 @@ void main() {
       f.advance(const Duration(hours: 3));
       final second = f.build();
       await second.load();
-      expect(
-        second.state.phase,
-        FocusPhase.setup,
-        reason: 'no stale done screen',
-      );
+      expect(second.state.phase, FocusPhase.setup, reason: 'no stale done screen');
       expect(second.state.sessionsToday, 1);
       expect(f.sessions.values.single, 1);
       expect(f.notifier.calls.last, 'clear');
@@ -220,22 +209,15 @@ void main() {
       await second.close();
     });
 
-    test(
-      'killed between "completed" and the count: counted on restore',
-      () async {
-        final session = FocusSession.start(
-          now: f.now,
-          minutes: 50,
-          goal: '',
-        ).complete();
-        await f.store.save(session);
-        final c = f.build();
-        await c.load();
-        expect(f.sessions.values.single, 1);
-        expect(f.store.load(), isNull);
-        await c.close();
-      },
-    );
+    test('killed between "completed" and the count: counted on restore', () async {
+      final session = FocusSession.start(now: f.now, minutes: 50, goal: '').complete();
+      await f.store.save(session);
+      final c = f.build();
+      await c.load();
+      expect(f.sessions.values.single, 1);
+      expect(f.store.load(), isNull);
+      await c.close();
+    });
 
     test('a paused session stays paused', () async {
       final first = f.build();

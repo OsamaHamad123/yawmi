@@ -51,6 +51,5 @@ class FakeReceivableReminders implements ReceivableReminders {
   final calls = <List<Receivable>>[];
 
   @override
-  Future<void> sync(List<Receivable> receivables) async =>
-      calls.add(List.of(receivables));
+  Future<void> sync(List<Receivable> receivables) async => calls.add(List.of(receivables));
 }

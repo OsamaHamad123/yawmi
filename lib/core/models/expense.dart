@@ -31,8 +31,7 @@ abstract class Expense with _$Expense {
 
   const Expense._();
 
-  factory Expense.fromJson(Map<String, dynamic> json) =>
-      _$ExpenseFromJson(json);
+  factory Expense.fromJson(Map<String, dynamic> json) => _$ExpenseFromJson(json);
 
   /// Column name of [isWork]; also the marker that a server row comes from
   /// a schema that has it (see [fromServer]).
@@ -48,8 +47,7 @@ abstract class Expense with _$Expense {
     bool keepLocalWork = false,
   }) {
     final local = cached?[workColumn];
-    final keep =
-        local != null && (keepLocalWork || !row.containsKey(workColumn));
+    final keep = local != null && (keepLocalWork || !row.containsKey(workColumn));
     return Expense.fromJson(keep ? {...row, workColumn: local} : row);
   }
 

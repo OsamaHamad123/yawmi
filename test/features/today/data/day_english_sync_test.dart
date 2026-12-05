@@ -20,11 +20,7 @@ class _SchemaRemote extends FakeRemote {
   bool migrated = false;
 
   @override
-  Future<void> upsert(
-    String table,
-    Map<String, dynamic> row, {
-    String? onConflict,
-  }) async {
+  Future<void> upsert(String table, Map<String, dynamic> row, {String? onConflict}) async {
     if (!migrated && row.containsKey(DayLog.englishChecksColumn)) {
       throw const PostgrestException(
         message: "Could not find the 'english_checks' column of 'days' in the schema cache",
@@ -50,18 +46,9 @@ void main() {
     store = LocalStore();
     await store.initForTest(dir.path);
     remote = _SchemaRemote();
-    sync = SyncQueue.withRemote(
-      store,
-      remote,
-      now: () => DateTime(2026, 12, 10, 14),
-    );
+    sync = SyncQueue.withRemote(store, remote, now: () => DateTime(2026, 12, 10, 14));
     when(() => auth.userId).thenReturn('u1');
-    repo = SupabaseDayRepository(
-      SupabaseClient('http://localhost', 'test'),
-      store,
-      sync,
-      auth,
-    );
+    repo = SupabaseDayRepository(SupabaseClient('http://localhost', 'test'), store, sync, auth);
   });
 
   tearDown(() async {
@@ -92,33 +79,24 @@ void main() {
 
   test('before the migration: parked, other columns still sync', () async {
     await repo.saveDay(base());
-    await repo.saveDay(
-      base().copyWith(englishChecks: ['roleplay'], quranPages: 4),
-    );
+    await repo.saveDay(base().copyWith(englishChecks: ['roleplay'], quranPages: 4));
     await settle();
     expect(sync.parkedCount, 1);
     expect(sync.deadLetterCount, 0);
-    expect(remote.sentRows.last, {
-      'user_id': 'u1',
-      'date': key,
-      'quran_pages': 4,
-    });
+    expect(remote.sentRows.last, {'user_id': 'u1', 'date': key, 'quran_pages': 4});
     expect(repo.cachedDay(date).englishChecks, ['roleplay']);
   });
 
-  test(
-    'a day cached before the column existed does not send an empty list',
-    () async {
-      remote.migrated = true;
-      final old = base().toJson()..remove(DayLog.englishChecksColumn);
-      await store.put('days', key, old);
-      await repo.saveDay(DayLog.fromJson(old).copyWith(quranPages: 2));
-      await settle();
-      expect(remote.sentRows, [
-        {'user_id': 'u1', 'date': key, 'quran_pages': 2},
-      ]);
-    },
-  );
+  test('a day cached before the column existed does not send an empty list', () async {
+    remote.migrated = true;
+    final old = base().toJson()..remove(DayLog.englishChecksColumn);
+    await store.put('days', key, old);
+    await repo.saveDay(DayLog.fromJson(old).copyWith(quranPages: 2));
+    await settle();
+    expect(remote.sentRows, [
+      {'user_id': 'u1', 'date': key, 'quran_pages': 2},
+    ]);
+  });
 
   test('a server row without the column keeps the local checks', () {
     final cached = base().copyWith(englishChecks: ['writing']).toJson();
@@ -129,10 +107,7 @@ void main() {
     expect(merged.englishChecks, ['writing']);
     expect(merged.quranPages, 5);
     // Once the server has the column, its value wins.
-    final migrated = DayLog.fromServer({
-      ...server,
-      'english_checks': <String>[],
-    }, cached: cached);
+    final migrated = DayLog.fromServer({...server, 'english_checks': <String>[]}, cached: cached);
     expect(migrated.englishChecks, isEmpty);
   });
 }

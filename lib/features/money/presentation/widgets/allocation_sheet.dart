@@ -35,11 +35,7 @@ Future<AllocationChoice?> showAllocationSheet(
 );
 
 class AllocationForm extends StatelessWidget {
-  const AllocationForm({
-    super.key,
-    required this.income,
-    required this.settings,
-  });
+  const AllocationForm({super.key, required this.income, required this.settings});
 
   final Income income;
   final AllocationSettings settings;
@@ -93,19 +89,14 @@ class AllocationForm extends StatelessWidget {
           size: DsButtonSize.large,
           expand: true,
           haptic: DsHaptic.log,
-          onPressed: () =>
-              Navigator.of(context).pop(AllocationConfirmed(parts)),
+          onPressed: () => Navigator.of(context).pop(AllocationConfirmed(parts)),
         ),
         SizedBox(height: ds.space.x2),
         DsButton(
-          label: wasSplit
-              ? MoneyStrings.allocationClear
-              : MoneyStrings.allocationSkip,
+          label: wasSplit ? MoneyStrings.allocationClear : MoneyStrings.allocationSkip,
           variant: DsButtonVariant.ghost,
           expand: true,
-          onPressed: () =>
-              Navigator.of(context)
-                  .pop(wasSplit ? const AllocationCleared() : null),
+          onPressed: () => Navigator.of(context).pop(wasSplit ? const AllocationCleared() : null),
         ),
       ],
     );

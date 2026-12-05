@@ -36,9 +36,7 @@ class DistractionList extends StatelessWidget {
                   label: FocusStrings.copy,
                   variant: DsButtonVariant.secondary,
                   onPressed: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: lines.join('\n')),
-                    );
+                    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
                     if (context.mounted) {
                       showDsUndoSnackBar(context, message: FocusStrings.copied);
                     }

@@ -65,24 +65,12 @@ abstract final class BackupFormat {
     BackupTable('expenses', onConflict: 'id', orderBy: 'id'),
     BackupTable('income', onConflict: 'id', orderBy: 'id'),
     BackupTable('tasks', onConflict: 'id', orderBy: 'id'),
-    BackupTable(
-      'weekly_reviews',
-      onConflict: 'user_id,week_start',
-      orderBy: 'week_start',
-    ),
-    BackupTable(
-      'item_progress',
-      onConflict: 'user_id,item_id',
-      orderBy: 'item_id',
-    ),
+    BackupTable('weekly_reviews', onConflict: 'user_id,week_start', orderBy: 'week_start'),
+    BackupTable('item_progress', onConflict: 'user_id,item_id', orderBy: 'item_id'),
     BackupTable('receivables', onConflict: 'id', orderBy: 'id'),
     BackupTable('recurring_expenses', onConflict: 'id', orderBy: 'id'),
     BackupTable('quran_progress', onConflict: 'user_id', orderBy: 'user_id'),
-    BackupTable(
-      'hifz_weeks',
-      onConflict: 'user_id,week_start',
-      orderBy: 'week_start',
-    ),
+    BackupTable('hifz_weeks', onConflict: 'user_id,week_start', orderBy: 'week_start'),
     // Friday check-in extras (migration 20261208000400).
     BackupTable(
       'area_counters',
@@ -91,11 +79,7 @@ abstract final class BackupFormat {
       orderBy: 'week_start',
     ),
     BackupTable('wins', onConflict: 'id', orderBy: 'id'),
-    BackupTable(
-      'body_checkins',
-      onConflict: 'user_id,month',
-      orderBy: 'month',
-    ),
+    BackupTable('body_checkins', onConflict: 'user_id,month', orderBy: 'month'),
     // Custom habits (migration 20261208000300): habits before their checks
     // (foreign key).
     BackupTable('habits', onConflict: 'id', orderBy: 'id', optional: true),
@@ -113,26 +97,19 @@ abstract final class BackupFormat {
       optional: true,
     ),
     // Monthly review (migration 20261209000300).
-    BackupTable(
-      'monthly_reviews',
-      onConflict: 'user_id,month',
-      orderBy: 'month',
-      optional: true,
-    ),
+    BackupTable('monthly_reviews', onConflict: 'user_id,month', orderBy: 'month', optional: true),
   ];
 
   /// Set by DB triggers; sending them back would be ignored at best.
   static const _serverOnly = {'updated_at'};
 
-  static String encode(
-    Map<String, List<Map<String, dynamic>>> rows,
-    DateTime now,
-  ) => const JsonEncoder.withIndent(' ').convert({
-    'app': app,
-    'version': version,
-    'exported_at': now.toUtc().toIso8601String(),
-    'tables': rows,
-  });
+  static String encode(Map<String, List<Map<String, dynamic>>> rows, DateTime now) =>
+      const JsonEncoder.withIndent(' ').convert({
+        'app': app,
+        'version': version,
+        'exported_at': now.toUtc().toIso8601String(),
+        'tables': rows,
+      });
 
   /// Parses and validates [raw]. Unknown tables are ignored (a newer app
   /// may add some); a wrong app / newer version is refused.
@@ -164,9 +141,7 @@ abstract final class BackupFormat {
       out[t.name] = rows.cast<Map<String, dynamic>>();
     }
     return BackupFile(
-      exportedAt:
-          DateTime.tryParse(json['exported_at']?.toString() ?? '') ??
-          DateTime(1970),
+      exportedAt: DateTime.tryParse(json['exported_at']?.toString() ?? '') ?? DateTime(1970),
       tables: out,
     );
   }
@@ -174,10 +149,7 @@ abstract final class BackupFormat {
   /// [rows] ready to upsert for user [uid]: owned by the CURRENT user (RLS
   /// would refuse anyone else's id, and restoring into a new account of the
   /// same person is the point), minus server-only columns.
-  static List<Map<String, dynamic>> forUser(
-    List<Map<String, dynamic>> rows,
-    String uid,
-  ) => [
+  static List<Map<String, dynamic>> forUser(List<Map<String, dynamic>> rows, String uid) => [
     for (final r in rows)
       {
         for (final e in r.entries)

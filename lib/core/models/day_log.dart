@@ -43,6 +43,7 @@ abstract class DayLog with _$DayLog {
     /// stepper; [englishMinutes] stays for history. Column added by
     /// migration 20261207000200; synced like [latePrayers] (see [gatedColumns]).
     @Default(<String>[]) List<String> englishChecks,
+
     /// The one main task of this date (02-features B7), one line. Usually
     /// written the evening before, in the Tomorrow card (E2).
     /// Columns `main_task` / `main_task_done` / `energy` come from migration
@@ -120,7 +121,10 @@ abstract class DayLog with _$DayLog {
   /// equal sets never look like a change to the sync patch).
   static List<String> normalizeLate(Iterable<String> names) {
     final set = names.toSet();
-    return [for (final p in _prayerOrder) if (set.contains(p)) p];
+    return [
+      for (final p in _prayerOrder)
+        if (set.contains(p)) p,
+    ];
   }
 
   static const _prayerOrder = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];

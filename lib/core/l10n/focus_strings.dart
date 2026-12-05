@@ -26,8 +26,7 @@ abstract final class FocusStrings {
   static const resume = 'كمّل';
   static const stop = 'ألغِ الجلسة';
   static const paused = 'موقّفة';
-  static String remainingSemantics(int minutes) =>
-      'باقي ${ArNouns.minute.count(minutes)}';
+  static String remainingSemantics(int minutes) => 'باقي ${ArNouns.minute.count(minutes)}';
   static const distraction = 'فكرة/مشتت';
   static const distractionHint = 'اكتبها وارجع لشغلك';
   static const distractionSaved = 'انكتبت، ارجع لشغلك';
@@ -35,8 +34,7 @@ abstract final class FocusStrings {
 
   // Stop confirmation
   static const stopTitle = 'تلغي الجلسة؟';
-  static const stopBody =
-      'الجلسة الملغية ما بتنحسب. إذا اتقطعت، ابدأ وحدة جديدة.';
+  static const stopBody = 'الجلسة الملغية ما بتنحسب. إذا اتقطعت، ابدأ وحدة جديدة.';
   static const stopConfirm = 'ألغِها';
   static const keepGoing = 'لا، كمّل';
 
@@ -66,8 +64,7 @@ abstract final class FocusStrings {
   static const channelDone = 'خلصت جلسة التركيز';
   static const channelDoneDesc = 'تنبيه لما تخلص الجلسة';
   static String notifRunningTitle(String goal) => 'تركيز: $goal';
-  static String notifPausedBody(int minutesLeft) =>
-      'موقّفة · باقي ${arNum(minutesLeft)} د';
+  static String notifPausedBody(int minutesLeft) => 'موقّفة · باقي ${arNum(minutesLeft)} د';
   static const notifDoneBody = 'انحسبت الجلسة. بريك ١٠ د بعيد عن الموبايل.';
 
   /// "٩:٥٠" (12-hour, no AM/PM: the context is "in the next hour").
@@ -80,9 +77,7 @@ abstract final class FocusStrings {
   static String countdown(Duration d) {
     final s = d.isNegative ? 0 : d.inSeconds;
     final m = s ~/ 60;
-    return arNum(
-      '${m.toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}',
-    );
+    return arNum('${m.toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}');
   }
 }
 
@@ -97,8 +92,7 @@ abstract final class EnglishStrings {
   static const writingHint = 'إيميل أو proposal قصير وصحّحه';
   static const doneMark = 'عملته ✓';
   static const notYet = 'لسا';
-  static String tileValue(int done, int total) =>
-      '${arNum(done)}/${arNum(total)}';
+  static String tileValue(int done, int total) => '${arNum(done)}/${arNum(total)}';
   static const tileCaption = 'تمارين';
   static String semantics(int done, int total) =>
       'الإنجليزي، ${arNum(done)} من ${arNum(total)} تمارين';

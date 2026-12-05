@@ -49,8 +49,7 @@ abstract final class StatsStrings {
   static const sleepLegend = 'نمت';
   static const wakeLegend = 'صحيت';
   static const noSleepData = 'لسا ما في أوقات نوم بهالفترة';
-  static String sleepSummary(String sleep, String wake) =>
-      'معدّل النوم $sleep · الصحيان $wake';
+  static String sleepSummary(String sleep, String wake) => 'معدّل النوم $sleep · الصحيان $wake';
 
   // Habit strength ("never miss twice")
   static const strength = 'قوة العادة';

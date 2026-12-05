@@ -9,12 +9,7 @@ import 'ds_icons.dart';
 /// Flat two-tone spot illustration (brand §7): a `surface2` disc, a Phosphor
 /// duotone icon in primary, and the amber "Fajr dot". No faces, no people.
 class DsSpotIllustration extends StatelessWidget {
-  const DsSpotIllustration({
-    super.key,
-    required this.icon,
-    this.size = 120,
-    this.fajrDot = true,
-  });
+  const DsSpotIllustration({super.key, required this.icon, this.size = 120, this.fajrDot = true});
 
   /// Prefer `DsIconsDuotone.*`.
   final DsDuotone icon;
@@ -31,10 +26,7 @@ class DsSpotIllustration extends StatelessWidget {
           children: [
             Positioned.fill(
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.surface2,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle),
               ),
             ),
             Center(
@@ -47,10 +39,7 @@ class DsSpotIllustration extends StatelessWidget {
                 child: Container(
                   width: size * 0.1,
                   height: size * 0.1,
-                  decoration: BoxDecoration(
-                    color: c.accent,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
                 ),
               ),
           ],
@@ -92,10 +81,7 @@ class DsEmptyState extends StatelessWidget {
       compact: compact,
       illustration:
           illustration ??
-          DsSpotIllustration(
-            icon: icon ?? DsIconsDuotone.plant,
-            size: compact ? 80 : 120,
-          ),
+          DsSpotIllustration(icon: icon ?? DsIconsDuotone.plant, size: compact ? 80 : 120),
       message: Text(
         message,
         textAlign: TextAlign.center,
@@ -103,11 +89,7 @@ class DsEmptyState extends StatelessWidget {
       ),
       action: actionLabel == null || onAction == null
           ? null
-          : DsButton(
-              label: actionLabel!,
-              onPressed: onAction,
-              variant: DsButtonVariant.secondary,
-            ),
+          : DsButton(label: actionLabel!, onPressed: onAction, variant: DsButtonVariant.secondary),
     );
   }
 }
@@ -144,11 +126,7 @@ class DsErrorState extends StatelessWidget {
       ),
       action: onRetry == null
           ? null
-          : DsButton(
-              label: retryLabel,
-              onPressed: onRetry,
-              icon: DsIcons.arrowClockwise,
-            ),
+          : DsButton(label: retryLabel, onPressed: onRetry, icon: DsIcons.arrowClockwise),
     );
   }
 }
@@ -258,12 +236,7 @@ class DsSkeleton extends StatelessWidget {
 /// "Saved on your phone, will upload when online." Neutral, never an
 /// error. A polite live region so TalkBack announces it once.
 class DsOfflineBanner extends StatelessWidget {
-  const DsOfflineBanner({
-    super.key,
-    this.pendingCount,
-    this.message,
-    this.onTap,
-  });
+  const DsOfflineBanner({super.key, this.pendingCount, this.message, this.onTap});
 
   /// Pending writes; changes the copy when > 0.
   final int? pendingCount;

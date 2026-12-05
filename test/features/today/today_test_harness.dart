@@ -32,9 +32,8 @@ class TodayFixture {
       final d = i.positionalArguments.first as DateTime;
       return cache[_key(d)] ?? DayLog.empty('u', d);
     });
-    when(() => days.fetchDay(any())).thenAnswer(
-      (i) async => days.cachedDay(i.positionalArguments.first as DateTime),
-    );
+    when(() => days.fetchDay(any()))
+        .thenAnswer((i) async => days.cachedDay(i.positionalArguments.first as DateTime));
     when(() => days.saveDay(any())).thenAnswer((i) async {
       final d = i.positionalArguments.first as DayLog;
       cache[_key(d.date)] = d;

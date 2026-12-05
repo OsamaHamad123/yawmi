@@ -7,11 +7,7 @@ import '../domain/app_lock_policy.dart';
 import '../domain/biometric_gate.dart';
 
 class AppLockState extends Equatable {
-  const AppLockState({
-    required this.enabled,
-    required this.locked,
-    this.authenticating = false,
-  });
+  const AppLockState({required this.enabled, required this.locked, this.authenticating = false});
 
   /// The user's choice (Settings toggle).
   final bool enabled;
@@ -22,12 +18,11 @@ class AppLockState extends Equatable {
   /// The system prompt is up (don't open a second one).
   final bool authenticating;
 
-  AppLockState copyWith({bool? enabled, bool? locked, bool? authenticating}) =>
-      AppLockState(
-        enabled: enabled ?? this.enabled,
-        locked: locked ?? this.locked,
-        authenticating: authenticating ?? this.authenticating,
-      );
+  AppLockState copyWith({bool? enabled, bool? locked, bool? authenticating}) => AppLockState(
+    enabled: enabled ?? this.enabled,
+    locked: locked ?? this.locked,
+    authenticating: authenticating ?? this.authenticating,
+  );
 
   @override
   List<Object?> get props => [enabled, locked, authenticating];

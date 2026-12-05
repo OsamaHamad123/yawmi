@@ -13,18 +13,10 @@ Future<void> _pumpGallery(WidgetTester t, {required bool dark}) async {
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('gallery renders every section (${dark ? 'dark' : 'light'})', (
-      t,
-    ) async {
+    testWidgets('gallery renders every section (${dark ? 'dark' : 'light'})', (t) async {
       await _pumpGallery(t, dark: dark);
       final list = find.byType(Scrollable).first;
-      for (final w in [
-        DsPrayerStrip,
-        DsStepper,
-        DsNumericKeypad,
-        DsOfflineBanner,
-        DsErrorState,
-      ]) {
+      for (final w in [DsPrayerStrip, DsStepper, DsNumericKeypad, DsOfflineBanner, DsErrorState]) {
         await t.scrollUntilVisible(find.byType(w), 300, scrollable: list);
         expect(find.byType(w), findsWidgets);
       }

@@ -15,10 +15,8 @@ class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-        create: (_) => sl<OnboardingCubit>(),
-        child: const OnboardingView(),
-      );
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => sl<OnboardingCubit>(), child: const OnboardingView());
 }
 
 /// Separate from [OnboardingPage] so tests can provide their own cubit.
@@ -63,11 +61,11 @@ class OnboardingView extends StatelessWidget {
   static bool _granted(OnboardingState s) => s.permission == NotificationPermissionStatus.granted;
 
   static String _primaryLabel(OnboardingState state) => switch (state.step) {
-        OnboardingStep.welcome => OnboardingStrings.welcomeCta,
-        OnboardingStep.notifications when !_granted(state) => OnboardingStrings.notifEnable,
-        OnboardingStep.done => OnboardingStrings.doneCta,
-        _ => OnboardingStrings.next,
-      };
+    OnboardingStep.welcome => OnboardingStrings.welcomeCta,
+    OnboardingStep.notifications when !_granted(state) => OnboardingStrings.notifEnable,
+    OnboardingStep.done => OnboardingStrings.doneCta,
+    _ => OnboardingStrings.next,
+  };
 
   static Future<void> _primary(OnboardingCubit cubit, OnboardingState state) {
     return switch (state.step) {

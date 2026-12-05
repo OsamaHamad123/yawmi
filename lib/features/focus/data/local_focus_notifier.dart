@@ -37,13 +37,10 @@ class LocalFocusNotifier implements FocusNotifier {
   static const _runningChannelId = 'focus_running';
   static const _doneChannelId = 'focus_done';
 
-  bool get _supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
-      .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin
-      >();
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
   Future<bool> _ready() async {
     if (!_supported) return false;
@@ -73,34 +70,31 @@ class LocalFocusNotifier implements FocusNotifier {
     return true;
   }
 
-  static String _title(FocusSession s) => FocusStrings.notifRunningTitle(
-    s.goal.isEmpty ? FocusStrings.noGoal : s.goal,
-  );
+  static String _title(FocusSession s) =>
+      FocusStrings.notifRunningTitle(s.goal.isEmpty ? FocusStrings.noGoal : s.goal);
 
-  static AndroidNotificationDetails _ongoing({
-    DateTime? countdownTo,
-    Duration? timeout,
-  }) => AndroidNotificationDetails(
-    _runningChannelId,
-    FocusStrings.channelRunning,
-    channelDescription: FocusStrings.channelRunningDesc,
-    importance: Importance.low,
-    priority: Priority.low,
-    icon: _icon,
-    color: _brand,
-    // Not swipeable while running (Android 14+ lets the user swipe ongoing
-    // notifications anyway; the session itself is unaffected).
-    ongoing: true,
-    autoCancel: false,
-    onlyAlertOnce: true,
-    silent: true,
-    category: AndroidNotificationCategory.progress,
-    showWhen: countdownTo != null,
-    when: countdownTo?.millisecondsSinceEpoch,
-    usesChronometer: countdownTo != null,
-    chronometerCountDown: countdownTo != null,
-    timeoutAfter: timeout?.inMilliseconds,
-  );
+  static AndroidNotificationDetails _ongoing({DateTime? countdownTo, Duration? timeout}) =>
+      AndroidNotificationDetails(
+        _runningChannelId,
+        FocusStrings.channelRunning,
+        channelDescription: FocusStrings.channelRunningDesc,
+        importance: Importance.low,
+        priority: Priority.low,
+        icon: _icon,
+        color: _brand,
+        // Not swipeable while running (Android 14+ lets the user swipe ongoing
+        // notifications anyway; the session itself is unaffected).
+        ongoing: true,
+        autoCancel: false,
+        onlyAlertOnce: true,
+        silent: true,
+        category: AndroidNotificationCategory.progress,
+        showWhen: countdownTo != null,
+        when: countdownTo?.millisecondsSinceEpoch,
+        usesChronometer: countdownTo != null,
+        chronometerCountDown: countdownTo != null,
+        timeoutAfter: timeout?.inMilliseconds,
+      );
 
   static const _doneDetails = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -124,10 +118,7 @@ class LocalFocusNotifier implements FocusNotifier {
       title: _title(session),
       body: FocusStrings.endsAt(FocusStrings.clock(end)),
       notificationDetails: NotificationDetails(
-        android: _ongoing(
-          countdownTo: end,
-          timeout: left.isNegative ? Duration.zero : left,
-        ),
+        android: _ongoing(countdownTo: end, timeout: left.isNegative ? Duration.zero : left),
       ),
     );
     final exact = await _android?.canScheduleExactNotifications() ?? false;

@@ -50,8 +50,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   Widget build(BuildContext context) => BlocProvider.value(
     value: widget.cubit,
     child: BlocBuilder<AppLockCubit, AppLockState>(
-      buildWhen: (a, b) =>
-          a.locked != b.locked || a.authenticating != b.authenticating,
+      buildWhen: (a, b) => a.locked != b.locked || a.authenticating != b.authenticating,
       builder: (context, s) => Stack(
         children: [
           ExcludeFocus(
@@ -92,8 +91,7 @@ class AppLockScreen extends StatelessWidget {
                   icon: DsIcons.lock,
                   size: DsButtonSize.large,
                   loading: s.authenticating,
-                  onPressed: () =>
-                      unawaited(context.read<AppLockCubit>().unlock()),
+                  onPressed: () => unawaited(context.read<AppLockCubit>().unlock()),
                 ),
               ],
             ),

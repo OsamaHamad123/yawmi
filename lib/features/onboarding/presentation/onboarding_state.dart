@@ -46,16 +46,15 @@ class OnboardingState extends Equatable {
     NotificationPermissionStatus? permission,
     bool? busy,
     bool? saveFailed,
-  }) =>
-      OnboardingState(
-        step: step ?? this.step,
-        programStart: programStart ?? this.programStart,
-        cityId: cityId ?? this.cityId,
-        targets: targets ?? this.targets,
-        permission: permission ?? this.permission,
-        busy: busy ?? this.busy,
-        saveFailed: saveFailed ?? this.saveFailed,
-      );
+  }) => OnboardingState(
+    step: step ?? this.step,
+    programStart: programStart ?? this.programStart,
+    cityId: cityId ?? this.cityId,
+    targets: targets ?? this.targets,
+    permission: permission ?? this.permission,
+    busy: busy ?? this.busy,
+    saveFailed: saveFailed ?? this.saveFailed,
+  );
 
   @override
   List<Object?> get props => [step, programStart, cityId, targets, permission, busy, saveFailed];

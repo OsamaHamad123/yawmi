@@ -72,12 +72,14 @@ void main() {
     );
     addTearDown(cubit.close);
 
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: BlocProvider.value(value: cubit, child: const OnboardingView()),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: BlocProvider.value(value: cubit, child: const OnboardingView()),
+      ),
+    );
 
     expect(find.text(OnboardingStrings.welcomeTagline), findsOneWidget);
     expect(Directionality.of(tester.element(find.byType(OnboardingView))), TextDirection.rtl);

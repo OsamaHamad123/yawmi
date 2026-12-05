@@ -9,13 +9,12 @@ void main() {
     bool signedIn = true,
     bool done = true,
     List<QuickLogRequest>? logged,
-  }) =>
-      resolveRedirect(
-        uri: Uri.parse(location),
-        signedIn: signedIn,
-        onboardingDone: done,
-        onQuickLog: logged?.add,
-      );
+  }) => resolveRedirect(
+    uri: Uri.parse(location),
+    signedIn: signedIn,
+    onboardingDone: done,
+    onQuickLog: logged?.add,
+  );
 
   group('auth + onboarding', () {
     test('signed out → sign-in, from anywhere', () {

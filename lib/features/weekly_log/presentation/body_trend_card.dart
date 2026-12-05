@@ -21,9 +21,8 @@ class BodyTrendCard extends StatelessWidget {
     create: (_) => (cubit ?? sl<WeeklyLogCubit>())..load(),
     child: BlocBuilder<WeeklyLogCubit, WeeklyLogState>(
       buildWhen: (a, b) => a.body != b.body,
-      builder: (context, state) => state.body.isEmpty
-          ? const SizedBox.shrink()
-          : BodyTrendView(trend: state.body),
+      builder: (context, state) =>
+          state.body.isEmpty ? const SizedBox.shrink() : BodyTrendView(trend: state.body),
     ),
   );
 }

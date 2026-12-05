@@ -71,9 +71,7 @@ void main() {
   });
 
   group('context.ds', () {
-    testWidgets('resolves light and dark tokens from the theme', (
-      tester,
-    ) async {
+    testWidgets('resolves light and dark tokens from the theme', (tester) async {
       late YawmiTokens lightDs;
       late YawmiTokens darkDs;
       await tester.pumpWidget(
@@ -120,19 +118,14 @@ void main() {
       expect(ds.colors, YawmiColors.dark);
     });
 
-    testWidgets('reduced motion caps durations at the fast fade', (
-      tester,
-    ) async {
+    testWidgets('reduced motion caps durations at the fast fade', (tester) async {
       late Duration resolved;
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
           child: Builder(
             builder: (context) {
-              resolved = YawmiMotion.standard.resolve(
-                context,
-                const Duration(milliseconds: 320),
-              );
+              resolved = YawmiMotion.standard.resolve(context, const Duration(milliseconds: 320));
               return const SizedBox();
             },
           ),
@@ -198,14 +191,8 @@ void main() {
 
   test('numeric styles use tabular figures', () {
     final type = YawmiType.build(ink: Palette.ink);
-    expect(
-      type.numeralXl.fontFeatures,
-      contains(const FontFeature.tabularFigures()),
-    );
-    expect(
-      type.numeric().fontFeatures,
-      contains(const FontFeature.tabularFigures()),
-    );
+    expect(type.numeralXl.fontFeatures, contains(const FontFeature.tabularFigures()));
+    expect(type.numeric().fontFeatures, contains(const FontFeature.tabularFigures()));
   });
 
   test('lerp between light and dark is total', () {

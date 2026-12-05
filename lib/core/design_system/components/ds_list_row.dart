@@ -29,10 +29,7 @@ class DsListRow extends StatelessWidget {
     this.onDelete,
     this.deleteKey,
     this.deleteLabel = DsStrings.delete,
-  }) : assert(
-         onDelete == null || deleteKey != null,
-         'Swipe-to-delete needs a stable deleteKey',
-       );
+  }) : assert(onDelete == null || deleteKey != null, 'Swipe-to-delete needs a stable deleteKey');
 
   final String title;
   final String? subtitle;
@@ -85,10 +82,7 @@ class DsListRow extends StatelessWidget {
             ),
             child: Row(
               children: [
-                if (lead != null) ...[
-                  ExcludeSemantics(child: lead),
-                  SizedBox(width: ds.space.x3),
-                ],
+                if (lead != null) ...[ExcludeSemantics(child: lead), SizedBox(width: ds.space.x3)],
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -96,10 +90,7 @@ class DsListRow extends StatelessWidget {
                     children: [
                       Text(title, style: ds.type.bodyL),
                       if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: ds.type.caption.copyWith(color: c.inkMuted),
-                        ),
+                        Text(subtitle!, style: ds.type.caption.copyWith(color: c.inkMuted)),
                     ],
                   ),
                 ),
@@ -107,10 +98,7 @@ class DsListRow extends StatelessWidget {
                   SizedBox(width: ds.space.x3),
                   Text(trailingText!, style: ds.type.numeric(ds.type.label)),
                 ],
-                if (trailing != null) ...[
-                  SizedBox(width: ds.space.x2),
-                  trailing!,
-                ],
+                if (trailing != null) ...[SizedBox(width: ds.space.x2), trailing!],
               ],
             ),
           ),

@@ -48,24 +48,23 @@ abstract final class WidgetSnapshotBuilder {
     DateTime from,
     DateTime until,
     DayLog? day,
-  ) =>
-      WidgetFrame(
-        date: date,
-        from: from,
-        until: until,
-        prayers: [
-          for (final p in Prayer.values)
-            WidgetPrayer(prayer: p, at: times[p], done: day != null && _logged(day, p)),
-        ],
-        quranPages: day?.quranPages ?? 0,
-        gym: day?.gym ?? false,
-      );
+  ) => WidgetFrame(
+    date: date,
+    from: from,
+    until: until,
+    prayers: [
+      for (final p in Prayer.values)
+        WidgetPrayer(prayer: p, at: times[p], done: day != null && _logged(day, p)),
+    ],
+    quranPages: day?.quranPages ?? 0,
+    gym: day?.gym ?? false,
+  );
 
   static bool _logged(DayLog d, Prayer p) => switch (p) {
-        Prayer.fajr => d.fajr,
-        Prayer.dhuhr => d.dhuhr,
-        Prayer.asr => d.asr,
-        Prayer.maghrib => d.maghrib,
-        Prayer.isha => d.isha,
-      };
+    Prayer.fajr => d.fajr,
+    Prayer.dhuhr => d.dhuhr,
+    Prayer.asr => d.asr,
+    Prayer.maghrib => d.maghrib,
+    Prayer.isha => d.isha,
+  };
 }

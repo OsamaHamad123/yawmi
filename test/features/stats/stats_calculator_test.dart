@@ -11,22 +11,21 @@ DayLog _day(
   String? wakeAt,
   int focus = 0,
   int english = 0,
-}) =>
-    DayLog(
-      userId: 'u',
-      date: date,
-      fajr: prayers > 0,
-      dhuhr: prayers > 1,
-      asr: prayers > 2,
-      maghrib: prayers > 3,
-      isha: prayers > 4,
-      quranPages: quran,
-      gym: gym,
-      sleepAt: sleepAt,
-      wakeAt: wakeAt,
-      focusSessions: focus,
-      englishMinutes: english,
-    );
+}) => DayLog(
+  userId: 'u',
+  date: date,
+  fajr: prayers > 0,
+  dhuhr: prayers > 1,
+  asr: prayers > 2,
+  maghrib: prayers > 3,
+  isha: prayers > 4,
+  quranPages: quran,
+  gym: gym,
+  sleepAt: sleepAt,
+  wakeAt: wakeAt,
+  focusSessions: focus,
+  englishMinutes: english,
+);
 
 void main() {
   // 2026-12-10 is a Thursday; the calendar week started Sunday 2026-12-06.
@@ -100,50 +99,41 @@ void main() {
 
   group('streaks', () {
     test('all-prayers streak counts consecutive days ending today', () {
-      final st = StatsCalculator.streaks(
-        [
-          _day(ago(0), prayers: 5),
-          _day(ago(1), prayers: 5),
-          _day(ago(2), prayers: 5),
-          _day(ago(3), prayers: 4), // breaks
-          _day(ago(4), prayers: 5),
-        ],
-        today: today,
-      );
+      final st = StatsCalculator.streaks([
+        _day(ago(0), prayers: 5),
+        _day(ago(1), prayers: 5),
+        _day(ago(2), prayers: 5),
+        _day(ago(3), prayers: 4), // breaks
+        _day(ago(4), prayers: 5),
+      ], today: today);
       expect(st.allPrayers, 3);
     });
 
     test('unfinished today does not break the streak', () {
-      final st = StatsCalculator.streaks(
-        [
-          _day(ago(0), prayers: 2),
-          _day(ago(1), prayers: 5, quran: 2),
-          _day(ago(2), prayers: 5, quran: 1),
-        ],
-        today: today,
-      );
+      final st = StatsCalculator.streaks([
+        _day(ago(0), prayers: 2),
+        _day(ago(1), prayers: 5, quran: 2),
+        _day(ago(2), prayers: 5, quran: 1),
+      ], today: today);
       expect(st.allPrayers, 2);
       expect(st.quran, 2);
     });
 
     test('a missing day breaks the streak', () {
-      final st = StatsCalculator.streaks(
-        [_day(ago(0), quran: 1), _day(ago(2), quran: 1)],
-        today: today,
-      );
+      final st = StatsCalculator.streaks([
+        _day(ago(0), quran: 1),
+        _day(ago(2), quran: 1),
+      ], today: today);
       expect(st.quran, 1);
     });
 
     test('gym count this week starts on Sunday', () {
-      final st = StatsCalculator.streaks(
-        [
-          _day(DateTime(2026, 12, 5), gym: true), // Saturday, last week
-          _day(DateTime(2026, 12, 6), gym: true), // Sunday
-          _day(DateTime(2026, 12, 8), gym: true),
-          _day(today, gym: true),
-        ],
-        today: today,
-      );
+      final st = StatsCalculator.streaks([
+        _day(DateTime(2026, 12, 5), gym: true), // Saturday, last week
+        _day(DateTime(2026, 12, 6), gym: true), // Sunday
+        _day(DateTime(2026, 12, 8), gym: true),
+        _day(today, gym: true),
+      ], today: today);
       expect(st.gymThisWeek, 3);
     });
 

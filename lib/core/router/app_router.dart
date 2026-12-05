@@ -39,9 +39,9 @@ String? resolveRedirect({
   final link = DeepLinks.parse(uri);
   final String? target = switch (link) {
     QuickLogLink(:final request) => () {
-        onQuickLog?.call(request);
-        return Routes.today;
-      }(),
+      onQuickLog?.call(request);
+      return Routes.today;
+    }(),
     OpenLocation(:final location) => location,
     null => null,
   };
@@ -95,43 +95,40 @@ GoRouter buildRouter({
       // Placeholders so `/log/...` paths match; the redirect always rewrites
       // them to Today before they build.
       GoRoute(path: '/log/:kind', redirect: (_, _) => Routes.today),
-      if (kDebugMode)
-        GoRoute(path: Routes.devGallery, builder: (_, _) => const GalleryPage()),
+      if (kDebugMode) GoRoute(path: Routes.devGallery, builder: (_, _) => const GalleryPage()),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => HomeShell(
-          shell: shell,
-          quickLog: quickLog,
-          pendingQuickLog: pendingQuickLog,
-        ),
+        builder: (_, _, shell) =>
+            HomeShell(shell: shell, quickLog: quickLog, pendingQuickLog: pendingQuickLog),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.today, builder: (_, _) => const TodayPage()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.week, builder: (_, _) => const WeekPage()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.money, builder: (_, _) => const MoneyPage()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.progress,
-              builder: (_, _) => const ProgressPage(),
-              routes: [
-                GoRoute(
-                  path: 'roadmap',
-                  builder: (_, _) => const RoadmapPage(),
-                  routes: [
-                    GoRoute(
-                      path: 'area/:id',
-                      builder: (_, state) =>
-                          RoadmapAreaPage(areaId: state.pathParameters['id']!),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.today, builder: (_, _) => const TodayPage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.week, builder: (_, _) => const WeekPage())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.money, builder: (_, _) => const MoneyPage())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.progress,
+                builder: (_, _) => const ProgressPage(),
+                routes: [
+                  GoRoute(
+                    path: 'roadmap',
+                    builder: (_, _) => const RoadmapPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'area/:id',
+                        builder: (_, state) => RoadmapAreaPage(areaId: state.pathParameters['id']!),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     ],

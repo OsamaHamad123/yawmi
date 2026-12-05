@@ -10,10 +10,8 @@ class SignInPage extends StatelessWidget {
   const SignInPage({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-        create: (_) => AuthCubit(sl()),
-        child: const _SignInView(),
-      );
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => AuthCubit(sl()), child: const _SignInView());
 }
 
 class _SignInView extends StatefulWidget {
@@ -34,9 +32,7 @@ class _SignInViewState extends State<_SignInView> {
     super.dispose();
   }
 
-  void _submit() => context
-      .read<AuthCubit>()
-      .submit(email: _email.text, password: _password.text);
+  void _submit() => context.read<AuthCubit>().submit(email: _email.text, password: _password.text);
 
   @override
   Widget build(BuildContext context) {
@@ -63,8 +59,9 @@ class _SignInViewState extends State<_SignInView> {
                     Text(
                       S.signInSubtitle,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 28),
                     TextField(

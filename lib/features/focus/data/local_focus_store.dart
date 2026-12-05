@@ -17,8 +17,7 @@ class LocalFocusStore implements FocusStore {
   FocusSession? load() => FocusSession.fromJson(_store.get(_box, sessionKey));
 
   @override
-  Future<void> save(FocusSession session) =>
-      _store.put(_box, sessionKey, session.toJson());
+  Future<void> save(FocusSession session) => _store.put(_box, sessionKey, session.toJson());
 
   @override
   Future<void> clear() => _store.delete(_box, sessionKey);
@@ -30,10 +29,9 @@ class LocalFocusStore implements FocusStore {
   }
 
   @override
-  Future<void> addDistraction(String line) =>
-      _store.put(_box, distractionsKey, {
-        'lines': [...distractions(), line],
-      });
+  Future<void> addDistraction(String line) => _store.put(_box, distractionsKey, {
+    'lines': [...distractions(), line],
+  });
 
   @override
   Future<void> clearDistractions() => _store.delete(_box, distractionsKey);

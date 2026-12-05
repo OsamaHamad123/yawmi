@@ -165,8 +165,7 @@ class MonthMoney extends Equatable {
   }
 
   /// True when amounts in both currencies exist but no rate is set.
-  bool get needsRate =>
-      rate == null && (spend.usd != 0 || income.usd != 0);
+  bool get needsRate => rate == null && (spend.usd != 0 || income.usd != 0);
 
   @override
   List<Object?> get props => [
@@ -225,10 +224,7 @@ abstract final class MonthMoneyCalculator {
         continue;
       }
       spend = spend.add(e.amount, e.currency);
-      cats[e.category] = (cats[e.category] ?? const CurrencyAmounts()).add(
-        e.amount,
-        e.currency,
-      );
+      cats[e.category] = (cats[e.category] ?? const CurrencyAmounts()).add(e.amount, e.currency);
       if (e.category == ExpenseCategory.food) {
         foodDays.add(DateTime(e.date.year, e.date.month, e.date.day));
       }
@@ -248,13 +244,7 @@ abstract final class MonthMoneyCalculator {
       income: earned,
       categories: categories,
       rate: rate,
-      runway: runway(
-        spend: spend,
-        income: earned,
-        limits: limits,
-        rate: rate,
-        today: today,
-      ),
+      runway: runway(spend: spend, income: earned, limits: limits, rate: rate, today: today),
       workSpend: work,
       eatingOutDays: foodDays.length,
       envelopes: AllocationMath.totals(monthIncome),
@@ -277,7 +267,9 @@ abstract final class MonthMoneyCalculator {
           category: c,
           amounts: spent[c] ?? const CurrencyAmounts(),
           spentEgp: _barValue(spent[c] ?? const CurrencyAmounts(), rate),
-          weight: maxValue == 0 ? 0 : _barValue(spent[c] ?? const CurrencyAmounts(), rate) / maxValue,
+          weight: maxValue == 0
+              ? 0
+              : _barValue(spent[c] ?? const CurrencyAmounts(), rate) / maxValue,
           limit: limits[c],
         ),
     ];

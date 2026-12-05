@@ -67,7 +67,11 @@ void main() {
     ];
     for (final finder in mustBeVisible) {
       expect(finder, findsOneWidget);
-      expect(tester.getRect(finder).bottom, lessThanOrEqualTo(phone.height), reason: '$finder is below the fold');
+      expect(
+        tester.getRect(finder).bottom,
+        lessThanOrEqualTo(phone.height),
+        reason: '$finder is below the fold',
+      );
     }
     // Fajr (start) is on the right in RTL.
     expect(

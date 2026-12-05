@@ -70,18 +70,13 @@ void main() {
   setUp(() {
     money = _MockMoney();
     when(() => money.userId).thenReturn('u');
-    when(() => money.saveExpense(any(), wasWork: any(named: 'wasWork')))
-        .thenAnswer((_) async {});
+    when(() => money.saveExpense(any(), wasWork: any(named: 'wasWork'))).thenAnswer((_) async {});
     when(() => money.deleteExpense(any())).thenAnswer((_) async {});
-    repo = FakeMoneyPlanRepository(
-      receivables: [z3, friend],
-      recurring: [gym, claude],
-    );
+    repo = FakeMoneyPlanRepository(receivables: [z3, friend], recurring: [gym, claude]);
     reminders = FakeReceivableReminders();
   });
 
-  MoneyPlanCubit build() =>
-      MoneyPlanCubit(repo, money, reminders: reminders, today: () => today);
+  MoneyPlanCubit build() => MoneyPlanCubit(repo, money, reminders: reminders, today: () => today);
 
   blocTest<MoneyPlanCubit, MoneyPlanState>(
     'load: open receivables (dated first), subscriptions by day, only due ones asked',
@@ -104,9 +99,7 @@ void main() {
       await c.load();
       final done = await c.confirmDue(claude);
       expect(c.state.due, isEmpty);
-      final logged =
-          verify(() => money.saveExpense(captureAny())).captured.single
-              as Expense;
+      final logged = verify(() => money.saveExpense(captureAny())).captured.single as Expense;
       expect(logged.date, DateTime(2026, 12, 5));
       expect(logged.amount, 20);
       expect(logged.currency, Currency.usd);
@@ -129,9 +122,7 @@ void main() {
     },
     verify: (c) {
       expect(c.state.due, isEmpty);
-      verifyNever(
-        () => money.saveExpense(any(), wasWork: any(named: 'wasWork')),
-      );
+      verifyNever(() => money.saveExpense(any(), wasWork: any(named: 'wasWork')));
     },
   );
 
@@ -144,10 +135,7 @@ void main() {
       expect(c.state.receivables.map((r) => r.id), ['f']);
       expect(repo.receivables['z3']!.status, ReceivableStatus.paid);
       expect(repo.receivables['z3']!.paidOn, today);
-      expect(
-        reminders.calls.last.firstWhere((r) => r.id == 'z3').isOpen,
-        isFalse,
-      );
+      expect(reminders.calls.last.firstWhere((r) => r.id == 'z3').isOpen, isFalse);
       await c.saveReceivable(before);
     },
     verify: (c) => expect(c.state.receivables.map((r) => r.id), ['z3', 'f']),

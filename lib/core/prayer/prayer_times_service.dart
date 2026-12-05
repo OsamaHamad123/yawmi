@@ -35,8 +35,7 @@ abstract final class PrayerCities {
     PrayerCity('Dubai', 'دبي', 25.2048, 55.2708),
   ];
 
-  static PrayerCity byId(String? id) =>
-      all.firstWhere((c) => c.id == id, orElse: () => cairo);
+  static PrayerCity byId(String? id) => all.firstWhere((c) => c.id == id, orElse: () => cairo);
 }
 
 /// Computed local times for one day.

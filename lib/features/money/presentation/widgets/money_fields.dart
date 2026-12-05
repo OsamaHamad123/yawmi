@@ -10,11 +10,7 @@ import 'limits_sheet.dart';
 
 /// Amount text field (Latin or Arabic-Indic digits, one decimal point).
 class MoneyAmountField extends StatelessWidget {
-  const MoneyAmountField({
-    super.key,
-    required this.controller,
-    required this.currency,
-  });
+  const MoneyAmountField({super.key, required this.controller, required this.currency});
 
   final TextEditingController controller;
   final Currency currency;
@@ -38,11 +34,7 @@ class MoneyAmountField extends StatelessWidget {
 
 /// EGP / USD chips.
 class CurrencyPicker extends StatelessWidget {
-  const CurrencyPicker({
-    super.key,
-    required this.value,
-    required this.onChanged,
-  });
+  const CurrencyPicker({super.key, required this.value, required this.onChanged});
 
   final Currency value;
   final ValueChanged<Currency> onChanged;
@@ -67,12 +59,7 @@ class CurrencyPicker extends StatelessWidget {
 
 /// A labelled row with a date button ("بلا تاريخ" when null).
 class MoneyDateRow extends StatelessWidget {
-  const MoneyDateRow({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onPick,
-  });
+  const MoneyDateRow({super.key, required this.label, required this.value, required this.onPick});
 
   final String label;
   final DateTime? value;

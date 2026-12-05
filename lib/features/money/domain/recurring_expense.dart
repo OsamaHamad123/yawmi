@@ -31,6 +31,5 @@ abstract class RecurringExpense with _$RecurringExpense {
     @UtcDateTimeConverter() required DateTime createdAt,
   }) = _RecurringExpense;
 
-  factory RecurringExpense.fromJson(Map<String, dynamic> json) =>
-      _$RecurringExpenseFromJson(json);
+  factory RecurringExpense.fromJson(Map<String, dynamic> json) => _$RecurringExpenseFromJson(json);
 }

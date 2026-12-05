@@ -17,16 +17,24 @@ GoRouter _router(QuickLogRegistry registry, PendingQuickLog pending) {
         builder: (_, _, shell) =>
             HomeShell(shell: shell, quickLog: registry, pendingQuickLog: pending),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: Routes.today, builder: (_, _) => page('today'))]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.week, builder: (_, _) => page('week'))]),
-          StatefulShellBranch(routes: [GoRoute(path: Routes.money, builder: (_, _) => page('money'))]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.progress,
-              builder: (_, _) => page('progress'),
-              routes: [GoRoute(path: 'roadmap', builder: (_, _) => page('roadmap'))],
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.today, builder: (_, _) => page('today'))],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.week, builder: (_, _) => page('week'))],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.money, builder: (_, _) => page('money'))],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.progress,
+                builder: (_, _) => page('progress'),
+                routes: [GoRoute(path: 'roadmap', builder: (_, _) => page('roadmap'))],
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -44,11 +52,13 @@ Future<GoRouter> _pump(
   addTearDown(tester.view.reset);
   final router = _router(registry ?? QuickLogRegistry(), pending ?? PendingQuickLog());
   addTearDown(router.dispose);
-  await tester.pumpWidget(MaterialApp.router(
-    routerConfig: router,
-    locale: const Locale('ar'),
-    builder: (_, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
-  ));
+  await tester.pumpWidget(
+    MaterialApp.router(
+      routerConfig: router,
+      locale: const Locale('ar'),
+      builder: (_, child) => Directionality(textDirection: TextDirection.rtl, child: child!),
+    ),
+  );
   await tester.pumpAndSettle();
   return router;
 }

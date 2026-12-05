@@ -21,14 +21,14 @@ class OnboardingProgress extends Equatable {
   final OnboardingTargets targets;
 
   Map<String, dynamic> toJson() => {
-        'step': step.name,
-        'program_start':
-            '${programStart.year.toString().padLeft(4, '0')}-'
-            '${programStart.month.toString().padLeft(2, '0')}-'
-            '${programStart.day.toString().padLeft(2, '0')}',
-        'city': cityId,
-        'targets': targets.toJson(),
-      };
+    'step': step.name,
+    'program_start':
+        '${programStart.year.toString().padLeft(4, '0')}-'
+        '${programStart.month.toString().padLeft(2, '0')}-'
+        '${programStart.day.toString().padLeft(2, '0')}',
+    'city': cityId,
+    'targets': targets.toJson(),
+  };
 
   /// Returns null when the saved data is unreadable (start over instead of crashing).
   static OnboardingProgress? tryFromJson(Map<String, dynamic>? json) {

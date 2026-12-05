@@ -27,8 +27,7 @@ class AllocationSettingsForm extends StatefulWidget {
 
 class _AllocationSettingsFormState extends State<AllocationSettingsForm> {
   late final Map<Envelope, int> _p = {
-    for (final e in AllocationSettings.splittable)
-      e: widget.current.percentOf(e),
+    for (final e in AllocationSettings.splittable) e: widget.current.percentOf(e),
   };
 
   AllocationSettings get _settings => AllocationSettings(Map.of(_p));
@@ -51,15 +50,9 @@ class _AllocationSettingsFormState extends State<AllocationSettingsForm> {
             padding: EdgeInsets.only(bottom: ds.space.x2),
             child: Row(
               children: [
-                DsIcon(
-                  AllocationForm.icon(e),
-                  size: 22,
-                  color: ds.colors.primary,
-                ),
+                DsIcon(AllocationForm.icon(e), size: 22, color: ds.colors.primary),
                 SizedBox(width: ds.space.x2),
-                Expanded(
-                  child: Text(AllocationForm.label(e), style: ds.type.bodyL),
-                ),
+                Expanded(child: Text(AllocationForm.label(e), style: ds.type.bodyL)),
                 // DsStepper expands; give it a fixed width inside the row.
                 SizedBox(
                   width: 176,
@@ -80,9 +73,7 @@ class _AllocationSettingsFormState extends State<AllocationSettingsForm> {
           s.isValid
               ? MoneyStrings.percentRest(s.percentOf(Envelope.vault))
               : MoneyStrings.percentTooMuch,
-          style: ds.type.body.copyWith(
-            color: s.isValid ? ds.colors.inkMuted : ds.colors.warning,
-          ),
+          style: ds.type.body.copyWith(color: s.isValid ? ds.colors.inkMuted : ds.colors.warning),
         ),
         SizedBox(height: ds.space.x3),
         DsButton(

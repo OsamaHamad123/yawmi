@@ -16,12 +16,7 @@ import '../domain/recurring_expense.dart';
 /// column and parks the op (newest per row wins) instead of dead-lettering
 /// it. Once the migration is applied, the next app start replays them.
 class SupabaseMoneyPlanRepository implements MoneyPlanRepository {
-  SupabaseMoneyPlanRepository(
-    this._client,
-    this._store,
-    this._sync,
-    this._auth,
-  );
+  SupabaseMoneyPlanRepository(this._client, this._store, this._sync, this._auth);
 
   final SupabaseClient _client;
   final LocalStore _store;
@@ -33,10 +28,7 @@ class SupabaseMoneyPlanRepository implements MoneyPlanRepository {
   static const _tag = 'id';
 
   @override
-  late final Stream<void> changes = _store.watch(const [
-    receivablesTable,
-    recurringTable,
-  ]);
+  late final Stream<void> changes = _store.watch(const [receivablesTable, recurringTable]);
 
   @override
   String get userId => _auth.userId ?? '';

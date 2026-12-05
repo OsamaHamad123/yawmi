@@ -25,8 +25,7 @@ Future<ReceivableDraft?> showReceivableSheet(
 }) => showDsSheet<ReceivableDraft>(
   context: context,
   title: MoneyStrings.receivableSheetTitle,
-  builder: (_) =>
-      ReceivableForm(existing: existing, today: today ?? Dates.today()),
+  builder: (_) => ReceivableForm(existing: existing, today: today ?? Dates.today()),
 );
 
 class ReceivableForm extends StatefulWidget {
@@ -43,16 +42,13 @@ class _ReceivableFormState extends State<ReceivableForm> {
   late final _amount = TextEditingController(
     text: widget.existing == null ? '' : _plain(widget.existing!.amount),
   );
-  late final _who = TextEditingController(
-    text: widget.existing?.fromWhom ?? '',
-  );
+  late final _who = TextEditingController(text: widget.existing?.fromWhom ?? '');
   late final _note = TextEditingController(text: widget.existing?.note ?? '');
   late Currency _currency = widget.existing?.currency ?? Currency.usd;
   late DateTime? _expected = widget.existing?.expectedOn;
   late DateTime? _followUp = widget.existing?.lastFollowUpOn;
 
-  static String _plain(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+  static String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   @override
   void dispose() {
@@ -62,13 +58,12 @@ class _ReceivableFormState extends State<ReceivableForm> {
     super.dispose();
   }
 
-  Future<DateTime?> _pick(DateTime? initial, {required bool future}) =>
-      showDatePicker(
-        context: context,
-        initialDate: initial ?? widget.today,
-        firstDate: DateTime(2020),
-        lastDate: future ? DateTime(widget.today.year + 5) : widget.today,
-      );
+  Future<DateTime?> _pick(DateTime? initial, {required bool future}) => showDatePicker(
+    context: context,
+    initialDate: initial ?? widget.today,
+    firstDate: DateTime(2020),
+    lastDate: future ? DateTime(widget.today.year + 5) : widget.today,
+  );
 
   void _save() {
     final amount = MoneyAmountField.parse(_amount.text);
@@ -99,10 +94,7 @@ class _ReceivableFormState extends State<ReceivableForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CurrencyPicker(
-          value: _currency,
-          onChanged: (c) => setState(() => _currency = c),
-        ),
+        CurrencyPicker(value: _currency, onChanged: (c) => setState(() => _currency = c)),
         gap,
         MoneyAmountField(controller: _amount, currency: _currency),
         gap,
@@ -144,10 +136,7 @@ class _ReceivableFormState extends State<ReceivableForm> {
         TextField(
           controller: _note,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(
-            hintText: MoneyStrings.note,
-            isDense: true,
-          ),
+          decoration: const InputDecoration(hintText: MoneyStrings.note, isDense: true),
         ),
         SizedBox(height: ds.space.x3),
         DsButton(

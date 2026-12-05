@@ -10,11 +10,7 @@ enum BackupBusy { none, exporting, importing }
 enum BackupMessage { offline, exportFailed, badFile, restoreFailed, restored }
 
 class BackupState extends Equatable {
-  const BackupState({
-    this.busy = BackupBusy.none,
-    this.message,
-    this.restored = 0,
-  });
+  const BackupState({this.busy = BackupBusy.none, this.message, this.restored = 0});
 
   final BackupBusy busy;
 
@@ -57,9 +53,7 @@ class BackupCubit extends Cubit<BackupState> {
       _done(BackupMessage.badFile);
     } on BackupOfflineException catch (e) {
       // The server refusing a row (e.g. a constraint) is not "offline".
-      final transient =
-          e.cause == null ||
-          classifySyncError(e.cause!) == SyncErrorKind.transient;
+      final transient = e.cause == null || classifySyncError(e.cause!) == SyncErrorKind.transient;
       _done(transient ? BackupMessage.offline : BackupMessage.restoreFailed);
     } catch (_) {
       _done(BackupMessage.restoreFailed);

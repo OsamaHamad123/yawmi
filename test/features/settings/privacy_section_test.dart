@@ -33,8 +33,7 @@ class _NoBiometrics implements BiometricGate {
 /// In-memory: Hive file IO never completes inside testWidgets' fake async.
 class _MemStore extends LocalStore {
   final _boxes = <String, Map<String, Map<String, dynamic>>>{};
-  Map<String, Map<String, dynamic>> _b(String box) =>
-      _boxes.putIfAbsent(box, () => {});
+  Map<String, Map<String, dynamic>> _b(String box) => _boxes.putIfAbsent(box, () => {});
 
   @override
   Map<String, dynamic>? get(String box, String key) => _b(box)[key];
@@ -61,12 +60,7 @@ void main() {
       ..registerSingleton<AppLockCubit>(AppLockCubit(store, _NoBiometrics()))
       ..registerFactory<BackupCubit>(() => BackupCubit(_MockBackup()))
       ..registerFactory<DeleteAccountCubit>(
-        () => DeleteAccountCubit(
-          account,
-          _MockAuth(),
-          store,
-          NoopNotificationScheduler(),
-        ),
+        () => DeleteAccountCubit(account, _MockAuth(), store, NoopNotificationScheduler()),
       );
   });
 
@@ -84,36 +78,29 @@ void main() {
         themeMode: dark ? ThemeMode.dark : ThemeMode.light,
         builder: (context, child) =>
             Directionality(textDirection: TextDirection.rtl, child: child!),
-        home: const Scaffold(
-          body: SingleChildScrollView(child: PrivacySection()),
-        ),
+        home: const Scaffold(body: SingleChildScrollView(child: PrivacySection())),
       ),
     );
     await tester.pumpAndSettle();
   }
 
   for (final dark in [false, true]) {
-    testWidgets(
-      'rows render (${dark ? 'dark' : 'light'}), touch targets >= 48dp',
-      (tester) async {
-        await pump(tester, dark: dark);
-        expect(tester.takeException(), isNull);
-        for (final t in [
-          SettingsStrings.appLock,
-          SettingsStrings.backup,
-          SettingsStrings.restore,
-          SettingsStrings.deleteAccount,
-        ]) {
-          expect(find.text(t), findsOneWidget);
-        }
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      },
-    );
+    testWidgets('rows render (${dark ? 'dark' : 'light'}), touch targets >= 48dp', (tester) async {
+      await pump(tester, dark: dark);
+      expect(tester.takeException(), isNull);
+      for (final t in [
+        SettingsStrings.appLock,
+        SettingsStrings.backup,
+        SettingsStrings.restore,
+        SettingsStrings.deleteAccount,
+      ]) {
+        expect(find.text(t), findsOneWidget);
+      }
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    });
   }
 
-  testWidgets('no biometrics: the toggle stays off and says why', (
-    tester,
-  ) async {
+  testWidgets('no biometrics: the toggle stays off and says why', (tester) async {
     await pump(tester, dark: false);
     await tester.tap(find.text(SettingsStrings.appLock));
     await tester.pumpAndSettle();
@@ -127,18 +114,12 @@ void main() {
     await tester.tap(find.text(SettingsStrings.deleteAccount));
     await tester.pumpAndSettle();
 
-    final confirm = find.widgetWithText(
-      DsButton,
-      SettingsStrings.deleteAccountConfirm,
-    );
+    final confirm = find.widgetWithText(DsButton, SettingsStrings.deleteAccountConfirm);
     await tester.tap(confirm);
     await tester.pumpAndSettle();
     verifyNever(account.deleteAccount);
 
-    await tester.enterText(
-      find.byType(TextField),
-      SettingsStrings.deleteAccountConfirmWord,
-    );
+    await tester.enterText(find.byType(TextField), SettingsStrings.deleteAccountConfirmWord);
     await tester.pumpAndSettle();
     await tester.tap(confirm);
     await tester.pumpAndSettle();

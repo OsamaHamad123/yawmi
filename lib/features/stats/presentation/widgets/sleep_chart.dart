@@ -93,14 +93,13 @@ class SleepChart extends StatelessWidget {
     final showDots = n <= 7;
 
     LineChartBarData line(double? Function(SleepPoint) pick, Color color) => LineChartBarData(
-          spots: [
-            for (final p in points.reversed)
-              pick(p) == null ? FlSpot.nullSpot : FlSpot(x(p), pick(p)!),
-          ],
-          color: color,
-          barWidth: 3,
-          dotData: FlDotData(show: showDots),
-        );
+      spots: [
+        for (final p in points.reversed) pick(p) == null ? FlSpot.nullSpot : FlSpot(x(p), pick(p)!),
+      ],
+      color: color,
+      barWidth: 3,
+      dotData: FlDotData(show: showDots),
+    );
 
     return LineChartData(
       minX: 0,

@@ -11,11 +11,7 @@ import 'sync_queue.dart';
 /// column exists. It is only sent when it matters: the expense is a work
 /// expense, or it was one before ([wasWork]: an edit back to personal).
 /// Personal expenses get the column default (false) on the server.
-Future<void> enqueueExpenseUpsert(
-  SyncQueue sync,
-  Expense expense, {
-  bool wasWork = false,
-}) async {
+Future<void> enqueueExpenseUpsert(SyncQueue sync, Expense expense, {bool wasWork = false}) async {
   await sync.upsert(_table, expense.toServerRow(), onConflict: 'id');
   if (expense.isWork || wasWork) {
     await sync.upsert(

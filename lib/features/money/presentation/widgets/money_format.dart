@@ -19,9 +19,9 @@ abstract final class MoneyFormat {
   /// "١٢٠ ج.م" / "٥٠ $": number first, then the symbol, for both
   /// currencies (UX §8.2). Wrapped in an RTL isolate so "$" never jumps.
   static String amount(double v, Currency c) => switch (c) {
-        Currency.egp => '${number(v)} ${S.egp}',
-        Currency.usd => '$_rli${number(v)} ${S.usd}$_pdi',
-      };
+    Currency.egp => '${number(v)} ${S.egp}',
+    Currency.usd => '$_rli${number(v)} ${S.usd}$_pdi',
+  };
 
   /// EGP amount rounded to whole pounds (hero numbers, limits, pace).
   static String egp(double v) => '${arNum(_whole.format(v))} ${S.egp}';
@@ -40,42 +40,42 @@ abstract final class MoneyFormat {
   static String shortDate(DateTime d) => arNum('${d.day}/${d.month}');
 
   static String category(ExpenseCategory c) => switch (c) {
-        ExpenseCategory.food => MoneyStrings.catFood,
-        ExpenseCategory.coffee => MoneyStrings.catCoffee,
-        ExpenseCategory.transport => MoneyStrings.catTransport,
-        ExpenseCategory.subs => MoneyStrings.catSubs,
-        ExpenseCategory.wife => MoneyStrings.catWife,
-        ExpenseCategory.clothes => MoneyStrings.catClothes,
-        ExpenseCategory.outing => MoneyStrings.catOuting,
-        ExpenseCategory.tools => MoneyStrings.catTools,
-        ExpenseCategory.other => MoneyStrings.catOther,
-      };
+    ExpenseCategory.food => MoneyStrings.catFood,
+    ExpenseCategory.coffee => MoneyStrings.catCoffee,
+    ExpenseCategory.transport => MoneyStrings.catTransport,
+    ExpenseCategory.subs => MoneyStrings.catSubs,
+    ExpenseCategory.wife => MoneyStrings.catWife,
+    ExpenseCategory.clothes => MoneyStrings.catClothes,
+    ExpenseCategory.outing => MoneyStrings.catOuting,
+    ExpenseCategory.tools => MoneyStrings.catTools,
+    ExpenseCategory.other => MoneyStrings.catOther,
+  };
 
   static IconData categoryIcon(ExpenseCategory c) => switch (c) {
-        ExpenseCategory.food => DsIcons.forkKnife,
-        ExpenseCategory.coffee => DsIcons.coffee,
-        ExpenseCategory.transport => DsIcons.bus,
-        ExpenseCategory.subs => DsIcons.repeat,
-        ExpenseCategory.wife => DsIcons.heart,
-        ExpenseCategory.clothes => DsIcons.tShirt,
-        ExpenseCategory.outing => DsIcons.sun,
-        ExpenseCategory.tools => DsIcons.wrench,
-        ExpenseCategory.other => DsIcons.dotsThree,
-      };
+    ExpenseCategory.food => DsIcons.forkKnife,
+    ExpenseCategory.coffee => DsIcons.coffee,
+    ExpenseCategory.transport => DsIcons.bus,
+    ExpenseCategory.subs => DsIcons.repeat,
+    ExpenseCategory.wife => DsIcons.heart,
+    ExpenseCategory.clothes => DsIcons.tShirt,
+    ExpenseCategory.outing => DsIcons.sun,
+    ExpenseCategory.tools => DsIcons.wrench,
+    ExpenseCategory.other => DsIcons.dotsThree,
+  };
 
   static String source(IncomeSource s) => switch (s) {
-        IncomeSource.friend => MoneyStrings.srcFriend,
-        IncomeSource.ownClient => MoneyStrings.srcOwnClient,
-        IncomeSource.retainer => MoneyStrings.srcRetainer,
-        IncomeSource.hourly => MoneyStrings.srcHourly,
-        IncomeSource.other => MoneyStrings.srcOther,
-      };
+    IncomeSource.friend => MoneyStrings.srcFriend,
+    IncomeSource.ownClient => MoneyStrings.srcOwnClient,
+    IncomeSource.retainer => MoneyStrings.srcRetainer,
+    IncomeSource.hourly => MoneyStrings.srcHourly,
+    IncomeSource.other => MoneyStrings.srcOther,
+  };
 
   static IconData sourceIcon(IncomeSource s) => switch (s) {
-        IncomeSource.friend => DsIcons.user,
-        IncomeSource.ownClient => DsIcons.briefcase,
-        IncomeSource.retainer => DsIcons.repeat,
-        IncomeSource.hourly => DsIcons.timer,
-        IncomeSource.other => DsIcons.coins,
-      };
+    IncomeSource.friend => DsIcons.user,
+    IncomeSource.ownClient => DsIcons.briefcase,
+    IncomeSource.retainer => DsIcons.repeat,
+    IncomeSource.hourly => DsIcons.timer,
+    IncomeSource.other => DsIcons.coins,
+  };
 }

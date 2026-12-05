@@ -34,14 +34,11 @@ abstract class Receivable with _$Receivable {
 
   const Receivable._();
 
-  factory Receivable.fromJson(Map<String, dynamic> json) =>
-      _$ReceivableFromJson(json);
+  factory Receivable.fromJson(Map<String, dynamic> json) => _$ReceivableFromJson(json);
 
   bool get isOpen => status == ReceivableStatus.open;
 
   /// Open and its expected day is before [today].
   bool isOverdue(DateTime today) =>
-      isOpen &&
-      expectedOn != null &&
-      expectedOn!.isBefore(Dates.dateOnly(today));
+      isOpen && expectedOn != null && expectedOn!.isBefore(Dates.dateOnly(today));
 }

@@ -22,10 +22,9 @@ void main() {
 
   test('a handler that never answers times out as "not handled"', () async {
     MainIsolateBridge.listen((_) => Future<bool>.delayed(const Duration(seconds: 5), () => true));
-    final ok = await MainIsolateBridge.send(
-      {'type': 'slow'},
-      timeout: const Duration(milliseconds: 50),
-    );
+    final ok = await MainIsolateBridge.send({
+      'type': 'slow',
+    }, timeout: const Duration(milliseconds: 50));
     expect(ok, isFalse);
   });
 }

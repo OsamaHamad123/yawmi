@@ -13,11 +13,8 @@ class AuthFormState extends Equatable {
   final String? error;
   final String? info;
 
-  AuthFormState copyWith({bool? submitting, String? error, String? info}) => AuthFormState(
-        submitting: submitting ?? this.submitting,
-        error: error,
-        info: info,
-      );
+  AuthFormState copyWith({bool? submitting, String? error, String? info}) =>
+      AuthFormState(submitting: submitting ?? this.submitting, error: error, info: info);
 
   @override
   List<Object?> get props => [submitting, error, info];

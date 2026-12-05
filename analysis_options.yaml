@@ -4,6 +4,10 @@
 # real bugs (dynamic leaking from JSON), which is what matters here.
 include: package:flutter_lints/flutter.yaml
 
+# `dart format` reads this, so the editor, the CLI and CI agree on 100 columns.
+formatter:
+  page_width: 100
+
 analyzer:
   language:
     strict-casts: true

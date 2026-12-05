@@ -44,6 +44,5 @@ abstract final class NotificationIds {
   /// Pending notifications the daily rebuild ([NotificationScheduler.rescheduleAll])
   /// must leave alone: other features own them and the plan does not
   /// recreate them (a running focus session, receivable reminders).
-  static bool keepOnReschedule(int id) =>
-      id == focusRunning || id == focusDone || isReceivable(id);
+  static bool keepOnReschedule(int id) => id == focusRunning || id == focusDone || isReceivable(id);
 }

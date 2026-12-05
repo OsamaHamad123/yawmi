@@ -58,9 +58,7 @@ void main() {
     });
   });
 
-  testWidgets('typing on the keypad updates the amount + live region', (
-    t,
-  ) async {
+  testWidgets('typing on the keypad updates the amount + live region', (t) async {
     final haptics = recordHaptics(t);
     await pumpDs(t, const _Host());
     for (final k in ['١', '٢', '٠']) {
@@ -90,11 +88,7 @@ void main() {
     expect(dot.dx, greaterThan(back.dx));
     expect(one.dy, lessThan(dot.dy));
     expect(
-      t
-          .getSize(
-            find.ancestor(of: find.text('٥'), matching: find.byType(InkWell)),
-          )
-          .height,
+      t.getSize(find.ancestor(of: find.text('٥'), matching: find.byType(InkWell))).height,
       greaterThanOrEqualTo(64),
     );
     await expectLater(t, meetsGuideline(androidTapTargetGuideline));

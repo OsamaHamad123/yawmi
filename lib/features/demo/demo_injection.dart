@@ -27,7 +27,5 @@ void registerDemoOverrides(GetIt sl) {
       () => SyncQueue.withRemote(sl<LocalStore>(), DemoSyncRemote()),
     )
     ..unregister<NotificationScheduler>()
-    ..registerLazySingleton<NotificationScheduler>(
-      NoopNotificationScheduler.new,
-    );
+    ..registerLazySingleton<NotificationScheduler>(NoopNotificationScheduler.new);
 }

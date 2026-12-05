@@ -34,8 +34,7 @@ abstract final class HomeWidgetStrings {
       done >= total ? '${arNum('$total/$total')} ✓' : arNum('$done/$total');
 
   /// "+١ صفحة" or "+١ صفحة · ٣" with today's count.
-  static String quranButton(int pages) =>
-      pages <= 0 ? '+١ صفحة' : '+١ صفحة · ${arNum(pages)}';
+  static String quranButton(int pages) => pages <= 0 ? '+١ صفحة' : '+١ صفحة · ${arNum(pages)}';
 
   /// "جيم" / "جيم ✓".
   static String gymButton({required bool done}) => done ? 'جيم ✓' : 'جيم';

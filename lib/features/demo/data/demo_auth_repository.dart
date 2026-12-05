@@ -16,16 +16,11 @@ class DemoAuthRepository implements AuthRepository {
   Stream<bool> get signedInChanges => const Stream.empty();
 
   @override
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {}
+  Future<void> signIn({required String email, required String password}) async {}
 
   @override
-  Future<SignUpResult> signUp({
-    required String email,
-    required String password,
-  }) async => SignUpResult.signedIn;
+  Future<SignUpResult> signUp({required String email, required String password}) async =>
+      SignUpResult.signedIn;
 
   @override
   Future<void> signOut() async {}

@@ -66,7 +66,10 @@ void main() {
       suggest(DateTime(2026, 12, 10, 22, 10), currentLogged: true, gym: true),
       const NowWindDown(targetHour: 23, targetMinute: 0),
     );
-    expect(suggest(DateTime(2026, 12, 10, 23, 20), currentLogged: true, gym: true), const NowSleep());
+    expect(
+      suggest(DateTime(2026, 12, 10, 23, 20), currentLogged: true, gym: true),
+      const NowSleep(),
+    );
   });
 
   test('after midnight with Isha unlogged, the prayer comes before sleep', () {

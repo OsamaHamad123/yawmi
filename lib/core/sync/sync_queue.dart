@@ -79,7 +79,7 @@ class DeadLetter {
 ///   account's ops are held (not sent, not deleted) until that user is back.
 class SyncQueue {
   SyncQueue(LocalStore store, SupabaseClient client)
-      : this.withRemote(store, SupabaseSyncRemote(client));
+    : this.withRemote(store, SupabaseSyncRemote(client));
 
   SyncQueue.withRemote(
     this._store,
@@ -87,8 +87,8 @@ class SyncQueue {
     DateTime Function()? now,
     Random? random,
     this.maxUnknownAttempts = 20,
-  })  : _now = now ?? DateTime.now,
-        _random = random ?? Random();
+  }) : _now = now ?? DateTime.now,
+       _random = random ?? Random();
 
   final LocalStore _store;
   final SyncRemote _remote;
@@ -136,11 +136,11 @@ class SyncQueue {
   int get deadLetterCount => _store.keys(deadBox).length;
 
   SyncStatus get status => SyncStatus(
-        pending: pendingCount,
-        deadLetters: deadLetterCount,
-        lastError: _retryAt == null ? null : _lastError,
-        retryAt: _retryAt,
-      );
+    pending: pendingCount,
+    deadLetters: deadLetterCount,
+    lastError: _retryAt == null ? null : _lastError,
+    retryAt: _retryAt,
+  );
 
   /// Emits after every enqueue / flush pass / dead-letter change.
   Stream<SyncStatus> get statusChanges => _status.stream;
@@ -169,7 +169,9 @@ class SyncQueue {
   /// ops parked for that column.
   bool isParked(String table, String column, String value, {String? requiresColumn}) {
     final uid = _remote.currentUserId;
-    return _store.values(parkedBox).any(
+    return _store
+        .values(parkedBox)
+        .any(
           (op) =>
               op['table'] == table &&
               _belongsTo(op, uid) &&
@@ -194,14 +196,13 @@ class SyncQueue {
     Map<String, dynamic> row, {
     String? onConflict,
     String? requiresColumn,
-  }) =>
-      _enqueue({
-        'table': table,
-        'action': SyncAction.upsert.name,
-        'row': row,
-        'on_conflict': ?onConflict,
-        'requires_column': ?requiresColumn,
-      });
+  }) => _enqueue({
+    'table': table,
+    'action': SyncAction.upsert.name,
+    'row': row,
+    'on_conflict': ?onConflict,
+    'requires_column': ?requiresColumn,
+  });
 
   /// Queue a delete of rows in [table] matching all of [match].
   ///
@@ -209,16 +210,13 @@ class SyncQueue {
   /// after the migration would bring the deleted row back.
   /// [requiresColumn]: as for [upsert], for rows of a table that may not
   /// exist on the server yet (tag them with one of its columns).
-  Future<void> delete(
-    String table,
-    Map<String, Object> match, {
-    String? requiresColumn,
-  }) => _enqueue({
-    'table': table,
-    'action': SyncAction.delete.name,
-    'match': match,
-    'requires_column': ?requiresColumn,
-  });
+  Future<void> delete(String table, Map<String, Object> match, {String? requiresColumn}) =>
+      _enqueue({
+        'table': table,
+        'action': SyncAction.delete.name,
+        'match': match,
+        'requires_column': ?requiresColumn,
+      });
 
   Future<void> _enqueue(Map<String, dynamic> op) async {
     final seq = _nextSeq();
@@ -401,13 +399,12 @@ class SyncQueue {
 
   List<MapEntry<String, Map<String, dynamic>>> _ordered() {
     // Legacy ops (before v2) have no seq: they go first, in key order.
-    return _store.entries(queueBox).entries.toList()
-      ..sort((a, b) {
-        final sa = a.value['seq'] as int? ?? -1;
-        final sb = b.value['seq'] as int? ?? -1;
-        final bySeq = sa.compareTo(sb);
-        return bySeq != 0 ? bySeq : a.key.compareTo(b.key);
-      });
+    return _store.entries(queueBox).entries.toList()..sort((a, b) {
+      final sa = a.value['seq'] as int? ?? -1;
+      final sb = b.value['seq'] as int? ?? -1;
+      final bySeq = sa.compareTo(sb);
+      return bySeq != 0 ? bySeq : a.key.compareTo(b.key);
+    });
   }
 
   static bool _belongsTo(Map<String, dynamic> op, String? uid) {
@@ -440,8 +437,7 @@ class SyncQueue {
       }
       return switch (kind) {
         SyncErrorKind.permanent => _Rejected(kind, error),
-        SyncErrorKind.unknown
-            when (op['attempts'] as int? ?? 0) + 1 >= maxUnknownAttempts =>
+        SyncErrorKind.unknown when (op['attempts'] as int? ?? 0) + 1 >= maxUnknownAttempts =>
           _Rejected(kind, error),
         _ => _Retry(error),
       };
@@ -457,10 +453,7 @@ class SyncQueue {
         onConflict: op['on_conflict'] as String?,
       );
     } else {
-      await _remote.delete(
-        table,
-        _withUser(Map<String, Object>.from(op['match'] as Map), uid),
-      );
+      await _remote.delete(table, _withUser(Map<String, Object>.from(op['match'] as Map), uid));
     }
   }
 
@@ -516,8 +509,15 @@ class SyncQueue {
     await _store.delete(deadBox, id);
     await _enqueue({
       for (final e in op.entries)
-        if (!const {'reason', 'error', 'failed_at', 'attempts', 'last_error', 'seq', 'uid'}
-            .contains(e.key))
+        if (!const {
+          'reason',
+          'error',
+          'failed_at',
+          'attempts',
+          'last_error',
+          'seq',
+          'uid',
+        }.contains(e.key))
           e.key: e.value,
     });
   }

@@ -23,10 +23,14 @@ class AccountSection extends StatelessWidget {
     return BlocBuilder<SyncSectionCubit, SyncSectionState>(
       builder: (context, sync) {
         final (String text, IconData icon, Color color) = sync.deadLetters.isNotEmpty
-            ? (SettingsStrings.failedWrites(sync.deadLetters.length), DsIcons.warningCircle, c.warning)
+            ? (
+                SettingsStrings.failedWrites(sync.deadLetters.length),
+                DsIcons.warningCircle,
+                c.warning,
+              )
             : sync.pending > 0
-                ? (SettingsStrings.pendingWrites(sync.pending), DsIcons.cloudArrowUp, c.inkMuted)
-                : (SettingsStrings.synced, DsIcons.cloudCheck, c.success);
+            ? (SettingsStrings.pendingWrites(sync.pending), DsIcons.cloudArrowUp, c.inkMuted)
+            : (SettingsStrings.synced, DsIcons.cloudCheck, c.success);
         return SettingsGroup(
           title: SettingsStrings.accountSection,
           children: [
@@ -61,17 +65,17 @@ class ProgramSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SettingsGroup(
-        title: SettingsStrings.programSection,
-        children: [
-          SettingsRow(
-            title: SettingsStrings.programStart,
-            icon: DsIcons.flag,
-            // MaterialLocalizations already knows Arabic month names.
-            value: arNum(MaterialLocalizations.of(context).formatMediumDate(programStart)),
-            onTap: () => _pick(context),
-          ),
-        ],
-      );
+    title: SettingsStrings.programSection,
+    children: [
+      SettingsRow(
+        title: SettingsStrings.programStart,
+        icon: DsIcons.flag,
+        // MaterialLocalizations already knows Arabic month names.
+        value: arNum(MaterialLocalizations.of(context).formatMediumDate(programStart)),
+        onTap: () => _pick(context),
+      ),
+    ],
+  );
 }
 
 class PrayerSection extends StatelessWidget {
@@ -105,21 +109,21 @@ class PrayerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SettingsGroup(
-        title: SettingsStrings.prayerSection,
-        children: [
-          SettingsRow(
-            title: SettingsStrings.city,
-            icon: DsIcons.mapPin,
-            value: PrayerCities.byId(cityId).nameAr,
-            onTap: () => _pickCity(context),
-          ),
-          const SettingsRow(
-            title: SettingsStrings.method,
-            icon: DsIcons.mosque,
-            value: SettingsStrings.methodName,
-          ),
-        ],
-      );
+    title: SettingsStrings.prayerSection,
+    children: [
+      SettingsRow(
+        title: SettingsStrings.city,
+        icon: DsIcons.mapPin,
+        value: PrayerCities.byId(cityId).nameAr,
+        onTap: () => _pickCity(context),
+      ),
+      const SettingsRow(
+        title: SettingsStrings.method,
+        icon: DsIcons.mosque,
+        value: SettingsStrings.methodName,
+      ),
+    ],
+  );
 }
 
 class MoneySection extends StatelessWidget {
@@ -152,7 +156,9 @@ class MoneySection extends StatelessWidget {
         SettingsRow(
           title: SettingsStrings.usdRate,
           icon: DsIcons.currencyDollar,
-          value: rate == null ? SettingsStrings.noRate : SettingsStrings.rateValue(MoneyFormat.number(rate)),
+          value: rate == null
+              ? SettingsStrings.noRate
+              : SettingsStrings.rateValue(MoneyFormat.number(rate)),
           onTap: () => _rate(context),
         ),
         SettingsRow(
@@ -173,17 +179,17 @@ class AppearanceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SettingsGroup(
-        title: SettingsStrings.appearanceSection,
-        children: [
-          DsToggleTile(
-            title: SettingsStrings.haptics,
-            subtitle: SettingsStrings.hapticsHint,
-            icon: DsIcons.lightning,
-            value: haptics,
-            onChanged: (on) => context.read<SettingsCubit>().setHaptics(on: on),
-          ),
-        ],
-      );
+    title: SettingsStrings.appearanceSection,
+    children: [
+      DsToggleTile(
+        title: SettingsStrings.haptics,
+        subtitle: SettingsStrings.hapticsHint,
+        icon: DsIcons.lightning,
+        value: haptics,
+        onChanged: (on) => context.read<SettingsCubit>().setHaptics(on: on),
+      ),
+    ],
+  );
 }
 
 class AboutSection extends StatelessWidget {
@@ -191,14 +197,14 @@ class AboutSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SettingsGroup(
-        title: SettingsStrings.aboutSection,
-        children: [
-          SettingsRow(
-            title: SettingsStrings.appName,
-            subtitle: SettingsStrings.aboutLine,
-            icon: DsIcons.plant,
-            value: '${SettingsStrings.versionLabel} ${SettingsStrings.appVersion}',
-          ),
-        ],
-      );
+    title: SettingsStrings.aboutSection,
+    children: [
+      SettingsRow(
+        title: SettingsStrings.appName,
+        subtitle: SettingsStrings.aboutLine,
+        icon: DsIcons.plant,
+        value: '${SettingsStrings.versionLabel} ${SettingsStrings.appVersion}',
+      ),
+    ],
+  );
 }

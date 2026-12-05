@@ -38,10 +38,7 @@ void main() {
       );
       final card = t.getRect(find.byType(DsCard));
       final stripe = t.getRect(
-        find.descendant(
-          of: find.byType(DsCard),
-          matching: find.byType(ColoredBox),
-        ),
+        find.descendant(of: find.byType(DsCard), matching: find.byType(ColoredBox)),
       );
       expect(stripe.right, card.right);
       expect(stripe.width, 4);
@@ -49,19 +46,10 @@ void main() {
   });
 
   group('DsChip', () {
-    testWidgets('toggles with a selection haptic and exposes selected', (
-      t,
-    ) async {
+    testWidgets('toggles with a selection haptic and exposes selected', (t) async {
       final haptics = recordHaptics(t);
       bool? got;
-      await pumpDs(
-        t,
-        DsChip(
-          label: 'أكل',
-          icon: DsIcons.forkKnife,
-          onSelected: (v) => got = v,
-        ),
-      );
+      await pumpDs(t, DsChip(label: 'أكل', icon: DsIcons.forkKnife, onSelected: (v) => got = v));
       await t.tap(find.text('أكل'));
       expect(got, isTrue);
       expect(haptics, ['HapticFeedbackType.selectionClick']);
@@ -79,34 +67,19 @@ void main() {
       await expectLater(t, meetsGuideline(androidTapTargetGuideline));
     });
 
-    testWidgets('selected without icon shows a check (not color only)', (
-      t,
-    ) async {
+    testWidgets('selected without icon shows a check (not color only)', (t) async {
       await pumpDs(t, DsChip(label: 'خلص', selected: true, onSelected: (_) {}));
       final icon = t.widget<Icon>(find.byType(Icon));
       expect(icon.icon, DsIconsBold.check);
-      expect(
-        t.getSemantics(find.byType(DsChip)),
-        isSemantics(isSelected: true),
-      );
+      expect(t.getSemantics(find.byType(DsChip)), isSemantics(isSelected: true));
     });
 
     testWidgets('area variant shows a dot; large is 56dp', (t) async {
-      await pumpDs(
-        t,
-        DsChip(
-          label: 'الدين',
-          areaId: 'religion',
-          large: true,
-          onSelected: (_) {},
-        ),
-      );
+      await pumpDs(t, DsChip(label: 'الدين', areaId: 'religion', large: true, onSelected: (_) {}));
       expect(t.getSize(find.byType(DsChip)).height, 56);
     });
 
-    testWidgets('disabled ignores onSelected but calls onDisabledTap', (
-      t,
-    ) async {
+    testWidgets('disabled ignores onSelected but calls onDisabledTap', (t) async {
       var selected = 0;
       var explained = 0;
       await pumpDs(

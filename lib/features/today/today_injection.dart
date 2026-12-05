@@ -22,9 +22,7 @@ void registerTodayFeature(GetIt sl) {
     sl.registerLazySingleton<DayClock>(DayClock.new, dispose: (c) => c.dispose());
   }
   sl
-    ..registerLazySingleton<DayRepository>(
-      () => SupabaseDayRepository(sl(), sl(), sl(), sl()),
-    )
+    ..registerLazySingleton<DayRepository>(() => SupabaseDayRepository(sl(), sl(), sl(), sl()))
     ..registerLazySingleton<ExpenseRepository>(
       () => SupabaseExpenseRepository(sl(), sl(), sl(), sl()),
     )
@@ -48,9 +46,8 @@ void registerTodayFeature(GetIt sl) {
             : null,
         shutdown: sl(),
         // Resolved per call: the week feature registers after this one.
-        mainTaskIdeas: (date) => sl.isRegistered<OpenWeekTitles>()
-            ? sl<OpenWeekTitles>().openTitles(date)
-            : const [],
+        mainTaskIdeas: (date) =>
+            sl.isRegistered<OpenWeekTitles>() ? sl<OpenWeekTitles>().openTitles(date) : const [],
         // F5: the khatma position follows the Quran stepper.
         onQuranPages: (delta) async {
           if (sl.isRegistered<QuranPositionTracker>()) {

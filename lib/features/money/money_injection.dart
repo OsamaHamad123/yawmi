@@ -25,19 +25,13 @@ void registerMoneyFeature(GetIt sl) {
       () => SupabaseMoneyPlanRepository(sl(), sl(), sl(), sl()),
     )
     ..registerLazySingleton<BudgetLimitsStore>(() => BudgetLimitsStore(sl()))
-    ..registerLazySingleton<AllocationSettingsStore>(
-      () => AllocationSettingsStore(sl()),
-    )
+    ..registerLazySingleton<AllocationSettingsStore>(() => AllocationSettingsStore(sl()))
     // The notifications scheduler owns plugin + time-zone init; resolved
     // lazily because that feature registers after this one.
     ..registerLazySingleton<ReceivableReminders>(
-      () => LocalReceivableReminders(
-        ensureReady: () => sl<NotificationScheduler>().init(),
-      ),
+      () => LocalReceivableReminders(ensureReady: () => sl<NotificationScheduler>().init()),
     )
-    ..registerFactory(
-      () => MoneyCubit(sl(), profiles: sl(), limits: sl(), allocation: sl()),
-    )
+    ..registerFactory(() => MoneyCubit(sl(), profiles: sl(), limits: sl(), allocation: sl()))
     ..registerFactory(() => MoneyPlanCubit(sl(), sl(), reminders: sl()));
   if (sl.isRegistered<QuickLogRegistry>()) {
     sl<QuickLogRegistry>().register(QuickLogKind.income, openIncomeQuickLog);

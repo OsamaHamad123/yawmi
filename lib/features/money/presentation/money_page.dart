@@ -65,11 +65,7 @@ class MoneyView extends StatelessWidget {
     var split = false;
     final settings = cubit.allocationSettings;
     if (!settings.isOff) {
-      final choice = await showAllocationSheet(
-        context,
-        income: income,
-        settings: settings,
-      );
+      final choice = await showAllocationSheet(context, income: income, settings: settings);
       if (choice is AllocationConfirmed) {
         await cubit.setAllocation(income, choice.parts);
         split = true;
@@ -79,9 +75,7 @@ class MoneyView extends StatelessWidget {
     final amount = MoneyFormat.amount(income.amount, income.currency);
     showDsUndoSnackBar(
       context,
-      message: split
-          ? MoneyStrings.incomeAndSplitSaved(amount)
-          : MoneyStrings.incomeSaved(amount),
+      message: split ? MoneyStrings.incomeAndSplitSaved(amount) : MoneyStrings.incomeSaved(amount),
       // Deleting the row removes its split too (same row).
       onUndo: () => unawaited(cubit.deleteIncome(income)),
     );
@@ -105,21 +99,14 @@ class MoneyView extends StatelessWidget {
     if (!context.mounted) return;
     showDsUndoSnackBar(
       context,
-      message: parts == null
-          ? MoneyStrings.allocationCleared
-          : MoneyStrings.allocationSaved,
-      onUndo: () => unawaited(
-        cubit.setAllocation(updated, before.isEmpty ? null : before),
-      ),
+      message: parts == null ? MoneyStrings.allocationCleared : MoneyStrings.allocationSaved,
+      onUndo: () => unawaited(cubit.setAllocation(updated, before.isEmpty ? null : before)),
     );
   }
 
   Future<void> _editPercents(BuildContext context) async {
     final cubit = context.read<MoneyCubit>();
-    final s = await showAllocationSettingsSheet(
-      context,
-      current: cubit.allocationSettings,
-    );
+    final s = await showAllocationSettingsSheet(context, current: cubit.allocationSettings);
     if (s == null) return;
     await cubit.setAllocationSettings(s);
     if (context.mounted) {
@@ -137,9 +124,8 @@ class MoneyView extends StatelessWidget {
     showDsUndoSnackBar(
       context,
       message: isWork ? MoneyStrings.markedWork : MoneyStrings.markedPersonal,
-      onUndo: () => unawaited(
-        cubit.setWork(expense.copyWith(isWork: isWork), isWork: expense.isWork),
-      ),
+      onUndo: () =>
+          unawaited(cubit.setWork(expense.copyWith(isWork: isWork), isWork: expense.isWork)),
     );
   }
 

@@ -15,12 +15,7 @@ import 'digits.dart';
 /// The dialect is the app's (Levantine/Egyptian-friendly): "وحدة" / "واحد"
 /// for one, the colloquial dual ("صفحتين", not "صفحتان").
 class ArNoun {
-  const ArNoun({
-    required this.one,
-    required this.two,
-    required this.few,
-    this.feminine = true,
-  });
+  const ArNoun({required this.one, required this.two, required this.few, this.feminine = true});
 
   /// Singular: "صفحة".
   final String one;
@@ -58,10 +53,5 @@ abstract final class ArNouns {
   static const minute = ArNoun(one: 'دقيقة', two: 'دقيقتين', few: 'دقايق');
   static const hour = ArNoun(one: 'ساعة', two: 'ساعتين', few: 'ساعات');
   static const prayer = ArNoun(one: 'صلاة', two: 'صلاتين', few: 'صلوات');
-  static const expense = ArNoun(
-    one: 'مصروف',
-    two: 'مصروفين',
-    few: 'مصاريف',
-    feminine: false,
-  );
+  static const expense = ArNoun(one: 'مصروف', two: 'مصروفين', few: 'مصاريف', feminine: false);
 }

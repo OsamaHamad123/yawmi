@@ -51,15 +51,8 @@ abstract final class PrayerTiming {
   /// Window of [p] on [times].date; [nextFajr] is the next day's Fajr.
   static PrayerWindow window(Prayer p, DayPrayerTimes times, DateTime nextFajr) {
     final i = Prayer.values.indexOf(p);
-    final end = i == Prayer.values.length - 1
-        ? nextFajr
-        : times[Prayer.values[i + 1]];
-    return PrayerWindow(
-      date: Dates.dateOnly(times.date),
-      prayer: p,
-      start: times[p],
-      end: end,
-    );
+    final end = i == Prayer.values.length - 1 ? nextFajr : times[Prayer.values[i + 1]];
+    return PrayerWindow(date: Dates.dateOnly(times.date), prayer: p, start: times[p], end: end);
   }
 
   /// "Late" = logged once the window had already closed.

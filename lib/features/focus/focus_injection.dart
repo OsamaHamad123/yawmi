@@ -33,9 +33,7 @@ void registerFocusFeature(GetIt sl) {
           return today.dayOn(date).focusSessions;
         },
         sessionsOn: (date) => sl<DayRepository>().cachedDay(date).focusSessions,
-        weekOf: (now) =>
-            ProgramCalendar(sl<ProfileRepository>().current().programStart)
-                .week(now),
+        weekOf: (now) => ProgramCalendar(sl<ProfileRepository>().current().programStart).week(now),
       ),
       dispose: (c) => c.close(),
     );
@@ -44,9 +42,6 @@ void registerFocusFeature(GetIt sl) {
   // (the counter sheet on a long-press of the Today tile still corrects
   // the count by hand).
   if (sl.isRegistered<QuickLogRegistry>()) {
-    sl<QuickLogRegistry>().register(
-      QuickLogKind.focus,
-      (context, _) => openFocusPage(context),
-    );
+    sl<QuickLogRegistry>().register(QuickLogKind.focus, (context, _) => openFocusPage(context));
   }
 }

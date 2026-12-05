@@ -27,10 +27,7 @@ void main() {
     });
 
     testWidgets('large is 56dp', (t) async {
-      await pumpDs(
-        t,
-        DsButton(label: 'صلّيت', onPressed: () {}, size: DsButtonSize.large),
-      );
+      await pumpDs(t, DsButton(label: 'صلّيت', onPressed: () {}, size: DsButtonSize.large));
       expect(t.getSize(find.byType(DsButton)).height, 56);
     });
 
@@ -84,9 +81,7 @@ void main() {
   });
 
   group('DsIconButton', () {
-    testWidgets('label + tooltip, 48dp target even when drawn smaller', (
-      t,
-    ) async {
+    testWidgets('label + tooltip, 48dp target even when drawn smaller', (t) async {
       var taps = 0;
       await pumpDs(
         t,
@@ -108,12 +103,7 @@ void main() {
 
   group('DsIcon', () {
     testWidgets('only directional icons mirror in RTL', (t) async {
-      await pumpDs(
-        t,
-        const Row(
-          children: [DsIcon(DsIcons.check), DsIcon(DsIcons.caretRight)],
-        ),
-      );
+      await pumpDs(t, const Row(children: [DsIcon(DsIcons.check), DsIcon(DsIcons.caretRight)]));
       final icons = t.widgetList<Icon>(find.byType(Icon)).toList();
       expect(icons.first.icon!.matchTextDirection, isFalse);
       expect(icons.last.icon!.matchTextDirection, isTrue);

@@ -14,11 +14,8 @@ class AllocationSettingsStore {
 
   AllocationSettings read() {
     final raw = _store.get(_box, key);
-    return raw == null
-        ? AllocationSettings.defaults
-        : AllocationSettings.fromJson(raw);
+    return raw == null ? AllocationSettings.defaults : AllocationSettings.fromJson(raw);
   }
 
-  Future<void> write(AllocationSettings settings) =>
-      _store.put(_box, key, settings.toJson());
+  Future<void> write(AllocationSettings settings) => _store.put(_box, key, settings.toJson());
 }

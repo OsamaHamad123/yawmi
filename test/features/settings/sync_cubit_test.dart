@@ -52,15 +52,15 @@ void main() {
   });
 
   Future<void> seedDeadLetter() => store.put(SyncQueue.deadBox, 'op_000000000001', {
-        'table': 'expenses',
-        'action': 'upsert',
-        'row': {'id': 'e1'},
-        'seq': 1,
-        'uid': 'u1',
-        'reason': 'constraint',
-        'error': 'check violation',
-        'failed_at': DateTime.utc(2026, 12, 5).toIso8601String(),
-      });
+    'table': 'expenses',
+    'action': 'upsert',
+    'row': {'id': 'e1'},
+    'seq': 1,
+    'uid': 'u1',
+    'reason': 'constraint',
+    'error': 'check violation',
+    'failed_at': DateTime.utc(2026, 12, 5).toIso8601String(),
+  });
 
   test('shows pending writes and dead letters', () async {
     await store.put(SyncQueue.queueBox, 'op_000000000002', {

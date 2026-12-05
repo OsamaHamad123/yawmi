@@ -15,18 +15,15 @@ Future<void> showDeleteAccountSheet(BuildContext context) => showDsSheet<void>(
   // Closed only by its buttons: a swipe must not hide a running delete.
   isDismissible: false,
   enableDrag: false,
-  builder: (_) => BlocProvider(
-    create: (_) => sl<DeleteAccountCubit>(),
-    child: const DeleteAccountForm(),
-  ),
+  builder: (_) =>
+      BlocProvider(create: (_) => sl<DeleteAccountCubit>(), child: const DeleteAccountForm()),
 );
 
 class DeleteAccountForm extends StatefulWidget {
   const DeleteAccountForm({super.key});
 
   /// Exact match after trimming (no case in Arabic).
-  static bool confirmed(String typed) =>
-      typed.trim() == SettingsStrings.deleteAccountConfirmWord;
+  static bool confirmed(String typed) => typed.trim() == SettingsStrings.deleteAccountConfirmWord;
 
   @override
   State<DeleteAccountForm> createState() => _DeleteAccountFormState();
@@ -74,16 +71,11 @@ class _DeleteAccountFormState extends State<DeleteAccountForm> {
               controller: _typed,
               enabled: !busy,
               textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                hintText: SettingsStrings.deleteAccountTypeHint,
-              ),
+              decoration: const InputDecoration(hintText: SettingsStrings.deleteAccountTypeHint),
             ),
             if (error != null) ...[
               SizedBox(height: ds.space.x2),
-              Text(
-                error,
-                style: ds.type.caption.copyWith(color: ds.colors.error),
-              ),
+              Text(error, style: ds.type.caption.copyWith(color: ds.colors.error)),
             ],
             SizedBox(height: ds.space.x5),
             DsButton(

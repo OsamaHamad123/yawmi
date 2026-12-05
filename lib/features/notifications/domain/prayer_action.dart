@@ -34,12 +34,12 @@ class PrayerMark extends Equatable {
 
   /// Applies the mark to a day log (idempotent).
   DayLog applyTo(DayLog day) => switch (prayer) {
-        Prayer.fajr => day.copyWith(fajr: true),
-        Prayer.dhuhr => day.copyWith(dhuhr: true),
-        Prayer.asr => day.copyWith(asr: true),
-        Prayer.maghrib => day.copyWith(maghrib: true),
-        Prayer.isha => day.copyWith(isha: true),
-      };
+    Prayer.fajr => day.copyWith(fajr: true),
+    Prayer.dhuhr => day.copyWith(dhuhr: true),
+    Prayer.asr => day.copyWith(asr: true),
+    Prayer.maghrib => day.copyWith(maghrib: true),
+    Prayer.isha => day.copyWith(isha: true),
+  };
 
   @override
   List<Object?> get props => [date, prayer];
@@ -53,8 +53,7 @@ abstract final class PrayerAction {
   static const _prefix = 'prayer';
 
   /// `prayer|2026-12-05|fajr`
-  static String payload(PrayerMark mark) =>
-      '$_prefix|${Dates.key(mark.date)}|${mark.prayer.name}';
+  static String payload(PrayerMark mark) => '$_prefix|${Dates.key(mark.date)}|${mark.prayer.name}';
 
   static PrayerMark? parse(String? payload) {
     final parts = payload?.split('|');

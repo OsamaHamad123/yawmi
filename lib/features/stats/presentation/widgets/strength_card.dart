@@ -14,11 +14,11 @@ class StrengthCard extends StatelessWidget {
   final Map<StatsHabit, HabitStrength> habits;
 
   static String name(StatsHabit h) => switch (h) {
-        StatsHabit.prayers => StatsStrings.habitPrayers,
-        StatsHabit.quran => StatsStrings.habitQuran,
-        StatsHabit.focus => StatsStrings.habitFocus,
-        StatsHabit.english => StatsStrings.habitEnglish,
-      };
+    StatsHabit.prayers => StatsStrings.habitPrayers,
+    StatsHabit.quran => StatsStrings.habitQuran,
+    StatsHabit.focus => StatsStrings.habitFocus,
+    StatsHabit.english => StatsStrings.habitEnglish,
+  };
 
   @override
   Widget build(BuildContext context) {

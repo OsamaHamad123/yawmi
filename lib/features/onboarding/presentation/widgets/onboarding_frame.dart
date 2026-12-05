@@ -50,7 +50,9 @@ class OnboardingFrame extends StatelessWidget {
                             icon: const Icon(Icons.arrow_back),
                           ),
                   ),
-                  Expanded(child: Center(child: _Dots(state: state))),
+                  Expanded(
+                    child: Center(child: _Dots(state: state)),
+                  ),
                   SizedBox(
                     width: 72,
                     child: onSkip == null

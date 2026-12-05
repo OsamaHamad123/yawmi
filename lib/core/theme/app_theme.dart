@@ -21,11 +21,8 @@ abstract final class AppTheme {
   );
 
   /// Dark theme.
-  static ThemeData dark() => _build(
-    colors: YawmiColors.dark,
-    elevation: YawmiElevation.dark,
-    brightness: Brightness.dark,
-  );
+  static ThemeData dark() =>
+      _build(colors: YawmiColors.dark, elevation: YawmiElevation.dark, brightness: Brightness.dark);
 
   static ColorScheme _scheme(YawmiColors c, Brightness b) {
     final dark = b == Brightness.dark;
@@ -70,12 +67,10 @@ abstract final class AppTheme {
   }
 
   static TextTheme _textTheme(YawmiType t, YawmiColors c) {
-    TextStyle d(double size, FontWeight w, double h) => YawmiFonts.displayStyle(
-      TextStyle(fontSize: size, fontWeight: w, height: h, color: c.ink),
-    );
-    TextStyle u(double size, FontWeight w, double h) => YawmiFonts.uiStyle(
-      TextStyle(fontSize: size, fontWeight: w, height: h, color: c.ink),
-    );
+    TextStyle d(double size, FontWeight w, double h) =>
+        YawmiFonts.displayStyle(TextStyle(fontSize: size, fontWeight: w, height: h, color: c.ink));
+    TextStyle u(double size, FontWeight w, double h) =>
+        YawmiFonts.uiStyle(TextStyle(fontSize: size, fontWeight: w, height: h, color: c.ink));
     return TextTheme(
       displayLarge: t.numeralXl,
       displayMedium: t.display,
@@ -108,14 +103,9 @@ abstract final class AppTheme {
     final scheme = _scheme(c, brightness);
     final text = _textTheme(type, c);
     final minSize = Size(space.minTouch, space.minTouch);
-    final buttonShape = RoundedRectangleBorder(
-      borderRadius: radii.buttonBorder,
-    );
+    final buttonShape = RoundedRectangleBorder(borderRadius: radii.buttonBorder);
     final buttonText = text.labelLarge;
-    final buttonPadding = EdgeInsetsDirectional.symmetric(
-      horizontal: space.x5,
-      vertical: space.x3,
-    );
+    final buttonPadding = EdgeInsetsDirectional.symmetric(horizontal: space.x5, vertical: space.x3);
 
     return ThemeData(
       useMaterial3: true,
@@ -181,9 +171,7 @@ abstract final class AppTheme {
           textStyle: buttonText,
         ),
       ),
-      iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: minSize),
-      ),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: minSize)),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: c.primary,
         foregroundColor: c.onPrimary,
@@ -196,16 +184,10 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surface2,
-        contentPadding: EdgeInsetsDirectional.symmetric(
-          horizontal: space.x4,
-          vertical: space.x3,
-        ),
+        contentPadding: EdgeInsetsDirectional.symmetric(horizontal: space.x4, vertical: space.x3),
         hintStyle: text.bodyLarge?.copyWith(color: c.inkMuted),
         labelStyle: text.bodyMedium?.copyWith(color: c.inkMuted),
-        border: OutlineInputBorder(
-          borderRadius: radii.fieldBorder,
-          borderSide: BorderSide.none,
-        ),
+        border: OutlineInputBorder(borderRadius: radii.fieldBorder, borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
           borderRadius: radii.fieldBorder,
           borderSide: BorderSide.none,
@@ -231,18 +213,13 @@ abstract final class AppTheme {
         labelStyle: text.labelMedium,
         side: BorderSide(color: c.line),
         shape: RoundedRectangleBorder(borderRadius: radii.chipBorder),
-        padding: EdgeInsetsDirectional.symmetric(
-          horizontal: space.x2,
-          vertical: space.x1,
-        ),
+        padding: EdgeInsetsDirectional.symmetric(horizontal: space.x2, vertical: space.x1),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           minimumSize: minSize,
           selectedBackgroundColor: c.primarySoft,
-          selectedForegroundColor: brightness == Brightness.dark
-              ? c.ink
-              : c.primaryDeep,
+          selectedForegroundColor: brightness == Brightness.dark ? c.ink : c.primaryDeep,
           side: BorderSide(color: c.line),
           textStyle: text.labelMedium,
           shape: buttonShape,
@@ -256,14 +233,11 @@ abstract final class AppTheme {
           (s) => s.contains(WidgetState.selected) ? c.primary : c.surface2,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (s) =>
-              s.contains(WidgetState.selected) ? Colors.transparent : c.outline,
+          (s) => s.contains(WidgetState.selected) ? Colors.transparent : c.outline,
         ),
       ),
       checkboxTheme: CheckboxThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radii.xs),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radii.xs)),
         side: BorderSide(color: c.outline, width: 1.5),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -285,9 +259,7 @@ abstract final class AppTheme {
         elevation: 0,
         height: 72,
         iconTheme: WidgetStateProperty.resolveWith(
-          (s) => IconThemeData(
-            color: s.contains(WidgetState.selected) ? c.primary : c.inkMuted,
-          ),
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.primary : c.inkMuted),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => text.labelMedium?.copyWith(
@@ -306,9 +278,7 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radii.sheet),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radii.sheet)),
         titleTextStyle: text.headlineSmall,
         contentTextStyle: text.bodyLarge,
       ),
@@ -316,9 +286,7 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.ink,
         contentTextStyle: text.bodyMedium?.copyWith(color: c.bg),
-        actionTextColor: brightness == Brightness.dark
-            ? Palette.indigo
-            : Palette.indigoLight,
+        actionTextColor: brightness == Brightness.dark ? Palette.indigo : Palette.indigoLight,
         shape: RoundedRectangleBorder(borderRadius: radii.buttonBorder),
       ),
       listTileTheme: ListTileThemeData(
@@ -330,10 +298,7 @@ abstract final class AppTheme {
       ),
       dividerTheme: DividerThemeData(color: c.line, space: 1, thickness: 1),
       tooltipTheme: TooltipThemeData(
-        decoration: BoxDecoration(
-          color: c.ink,
-          borderRadius: BorderRadius.circular(radii.xs),
-        ),
+        decoration: BoxDecoration(color: c.ink, borderRadius: BorderRadius.circular(radii.xs)),
         textStyle: text.labelSmall?.copyWith(color: c.bg),
       ),
       iconTheme: IconThemeData(color: c.ink),

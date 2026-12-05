@@ -22,15 +22,9 @@ class FocusDoneView extends StatelessWidget {
       padding: EdgeInsetsDirectional.all(ds.space.screen),
       children: [
         SizedBox(height: ds.space.x6),
-        Center(
-          child: DsIcon(DsIconsFill.checkCircle, size: 72, color: c.primary),
-        ),
+        Center(child: DsIcon(DsIconsFill.checkCircle, size: 72, color: c.primary)),
         SizedBox(height: ds.space.x4),
-        Text(
-          FocusStrings.doneTitle,
-          textAlign: TextAlign.center,
-          style: ds.type.headline,
-        ),
+        Text(FocusStrings.doneTitle, textAlign: TextAlign.center, style: ds.type.headline),
         SizedBox(height: ds.space.x2),
         Text(
           FocusStrings.doneBody(state.sessionsToday),

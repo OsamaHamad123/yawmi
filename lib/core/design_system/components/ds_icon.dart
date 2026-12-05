@@ -10,13 +10,7 @@ import 'ds_icons.dart';
 /// in Arabic. Decorative by default; pass [semanticLabel] when the icon
 /// alone carries meaning.
 class DsIcon extends StatelessWidget {
-  const DsIcon(
-    this.icon, {
-    super.key,
-    this.size,
-    this.color,
-    this.semanticLabel,
-  });
+  const DsIcon(this.icon, {super.key, this.size, this.color, this.semanticLabel});
 
   final IconData icon;
   final double? size;
@@ -54,11 +48,7 @@ class DsDuotoneIcon extends StatelessWidget {
         children: [
           Opacity(
             opacity: secondaryOpacity,
-            child: Icon(
-              icon.secondary,
-              size: size,
-              color: secondaryColor ?? color,
-            ),
+            child: Icon(icon.secondary, size: size, color: secondaryColor ?? color),
           ),
           Icon(icon.primary, size: size, color: color),
         ],

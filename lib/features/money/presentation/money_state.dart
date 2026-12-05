@@ -40,13 +40,5 @@ class MoneyState extends Equatable {
   final AllocationSettings allocation;
 
   @override
-  List<Object?> get props => [
-    status,
-    month,
-    expenses,
-    income,
-    limits,
-    suggestedLimits,
-    allocation,
-  ];
+  List<Object?> get props => [status, month, expenses, income, limits, suggestedLimits, allocation];
 }

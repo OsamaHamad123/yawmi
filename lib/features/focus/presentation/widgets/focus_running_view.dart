@@ -23,19 +23,14 @@ class FocusRunningView extends StatelessWidget {
     final session = s.session!;
     final paused = s.phase == FocusPhase.paused;
     final cubit = context.read<FocusCubit>();
-    final ringSize = (MediaQuery.sizeOf(context).width * 0.66).clamp(
-      180.0,
-      280.0,
-    );
+    final ringSize = (MediaQuery.sizeOf(context).width * 0.66).clamp(180.0, 280.0);
     return ListView(
       padding: EdgeInsetsDirectional.all(ds.space.screen),
       children: [
         Text(
           session.goal.isEmpty ? FocusStrings.noGoal : session.goal,
           textAlign: TextAlign.center,
-          style: ds.type.title.copyWith(
-            color: session.goal.isEmpty ? c.inkMuted : c.ink,
-          ),
+          style: ds.type.title.copyWith(color: session.goal.isEmpty ? c.inkMuted : c.ink),
         ),
         SizedBox(height: ds.space.x6),
         Center(
@@ -45,9 +40,7 @@ class FocusRunningView extends StatelessWidget {
             strokeWidth: 12,
             color: paused ? c.inkMuted : c.primary,
             semanticLabel: FocusStrings.title,
-            semanticValue: FocusStrings.remainingSemantics(
-              s.remaining.inMinutes + 1,
-            ),
+            semanticValue: FocusStrings.remainingSemantics(s.remaining.inMinutes + 1),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -59,9 +52,7 @@ class FocusRunningView extends StatelessWidget {
                 Text(
                   paused
                       ? FocusStrings.paused
-                      : FocusStrings.endsAt(
-                          FocusStrings.clock(session.endsAt!),
-                        ),
+                      : FocusStrings.endsAt(FocusStrings.clock(session.endsAt!)),
                   style: ds.type.caption.copyWith(color: c.inkMuted),
                 ),
               ],

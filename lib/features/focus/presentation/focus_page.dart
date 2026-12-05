@@ -14,11 +14,10 @@ import 'widgets/focus_setup_view.dart';
 
 /// Opens the timer as a full-screen page (plain MaterialPageRoute on the
 /// root navigator, like the check-in: no router entry needed).
-Future<void> openFocusPage(BuildContext context, {FocusCubit? cubit}) =>
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(MaterialPageRoute<void>(builder: (_) => FocusPage(cubit: cubit)));
+Future<void> openFocusPage(BuildContext context, {FocusCubit? cubit}) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(MaterialPageRoute<void>(builder: (_) => FocusPage(cubit: cubit)));
 
 /// جلسة تركيز: setup (length from the plan + goal) → countdown with the
 /// distraction button → done (counted on Today) + the distraction list.
@@ -67,8 +66,7 @@ class _FocusPageState extends State<FocusPage> {
               ? const DsLoading()
               : switch (s.phase) {
                   FocusPhase.setup => FocusSetupView(state: s),
-                  FocusPhase.running ||
-                  FocusPhase.paused => FocusRunningView(state: s),
+                  FocusPhase.running || FocusPhase.paused => FocusRunningView(state: s),
                   FocusPhase.done => FocusDoneView(state: s),
                 },
         ),

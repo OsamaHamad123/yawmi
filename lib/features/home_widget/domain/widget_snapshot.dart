@@ -16,12 +16,12 @@ class WidgetPrayer extends Equatable {
       WidgetPrayer(prayer: prayer, at: at, done: done ?? this.done);
 
   Map<String, Object?> toJson() => {
-        'id': prayer.name,
-        'label': label(prayer),
-        'time': HomeWidgetStrings.clock(at),
-        'at': at.millisecondsSinceEpoch,
-        'done': done,
-      };
+    'id': prayer.name,
+    'label': label(prayer),
+    'time': HomeWidgetStrings.clock(at),
+    'at': at.millisecondsSinceEpoch,
+    'done': done,
+  };
 
   static WidgetPrayer? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -36,12 +36,12 @@ class WidgetPrayer extends Equatable {
   }
 
   static String label(Prayer p) => switch (p) {
-        Prayer.fajr => HomeWidgetStrings.fajr,
-        Prayer.dhuhr => HomeWidgetStrings.dhuhr,
-        Prayer.asr => HomeWidgetStrings.asr,
-        Prayer.maghrib => HomeWidgetStrings.maghrib,
-        Prayer.isha => HomeWidgetStrings.isha,
-      };
+    Prayer.fajr => HomeWidgetStrings.fajr,
+    Prayer.dhuhr => HomeWidgetStrings.dhuhr,
+    Prayer.asr => HomeWidgetStrings.asr,
+    Prayer.maghrib => HomeWidgetStrings.maghrib,
+    Prayer.isha => HomeWidgetStrings.isha,
+  };
 
   @override
   List<Object?> get props => [prayer, at, done];
@@ -73,31 +73,29 @@ class WidgetFrame extends Equatable {
   int get doneCount => prayers.where((p) => p.done).length;
 
   WidgetFrame markPrayer(Prayer prayer) => WidgetFrame(
-        date: date,
-        from: from,
-        until: until,
-        prayers: [
-          for (final p in prayers) p.prayer == prayer ? p.copyWith(done: true) : p,
-        ],
-        quranPages: quranPages,
-        gym: gym,
-      );
+    date: date,
+    from: from,
+    until: until,
+    prayers: [for (final p in prayers) p.prayer == prayer ? p.copyWith(done: true) : p],
+    quranPages: quranPages,
+    gym: gym,
+  );
 
   /// Raw fields plus the display strings Kotlin renders as-is (Arabic,
   /// Arabic-Indic digits), so the Android side never formats numbers.
   Map<String, Object?> toJson() => {
-        'date': Dates.key(date),
-        'from': from.millisecondsSinceEpoch,
-        'until': until.millisecondsSinceEpoch,
-        'title': HomeWidgetStrings.title(date.weekday),
-        'doneLabel': HomeWidgetStrings.prayersDone(doneCount, prayers.length),
-        'allDone': doneCount == prayers.length,
-        'quranPages': quranPages,
-        'quranLabel': HomeWidgetStrings.quranButton(quranPages),
-        'gym': gym,
-        'gymLabel': HomeWidgetStrings.gymButton(done: gym),
-        'prayers': [for (final p in prayers) p.toJson()],
-      };
+    'date': Dates.key(date),
+    'from': from.millisecondsSinceEpoch,
+    'until': until.millisecondsSinceEpoch,
+    'title': HomeWidgetStrings.title(date.weekday),
+    'doneLabel': HomeWidgetStrings.prayersDone(doneCount, prayers.length),
+    'allDone': doneCount == prayers.length,
+    'quranPages': quranPages,
+    'quranLabel': HomeWidgetStrings.quranButton(quranPages),
+    'gym': gym,
+    'gymLabel': HomeWidgetStrings.gymButton(done: gym),
+    'prayers': [for (final p in prayers) p.toJson()],
+  };
 
   static WidgetFrame? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -145,9 +143,7 @@ class WidgetSnapshot extends Equatable {
     final key = Dates.key(date);
     return WidgetSnapshot(
       signedIn: signedIn,
-      frames: [
-        for (final f in frames) Dates.key(f.date) == key ? f.markPrayer(prayer) : f,
-      ],
+      frames: [for (final f in frames) Dates.key(f.date) == key ? f.markPrayer(prayer) : f],
     );
   }
 
@@ -156,16 +152,15 @@ class WidgetSnapshot extends Equatable {
   List<DateTime> changeTimes(DateTime now) {
     final out = <DateTime>{
       for (final f in frames) ...[f.from, f.until, for (final p in f.prayers) p.at],
-    }.where((t) => t.isAfter(now)).toList()
-      ..sort();
+    }.where((t) => t.isAfter(now)).toList()..sort();
     return out;
   }
 
   Map<String, Object?> toJson() => {
-        'v': version,
-        'signedIn': signedIn,
-        'frames': [for (final f in frames) f.toJson()],
-      };
+    'v': version,
+    'signedIn': signedIn,
+    'frames': [for (final f in frames) f.toJson()],
+  };
 
   /// Null if [json] is missing, malformed or from another [version].
   static WidgetSnapshot? fromJson(Object? json) {

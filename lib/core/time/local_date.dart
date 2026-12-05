@@ -53,8 +53,7 @@ final class LocalDate implements Comparable<LocalDate> {
   DateTime toDateTime() => DateTime(year, month, day);
 
   /// `2026-12-06`: the format of Postgres `date` columns and cache keys.
-  String get key =>
-      '${year.toString().padLeft(4, '0')}-${_two(month)}-${_two(day)}';
+  String get key => '${year.toString().padLeft(4, '0')}-${_two(month)}-${_two(day)}';
 
   bool isBefore(LocalDate other) => compareTo(other) < 0;
   bool isAfter(LocalDate other) => compareTo(other) > 0;

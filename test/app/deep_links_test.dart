@@ -36,12 +36,21 @@ void main() {
       parse('daab://log/prayer/Maghrib'),
       const QuickLogLink(QuickLogRequest(QuickLogKind.prayer, prayer: Prayer.maghrib)),
     );
-    expect(parse('daab://log/prayer?name=next'), const QuickLogLink(QuickLogRequest(QuickLogKind.prayer)));
-    expect(parse('daab://log/prayer?name=zzz'), const QuickLogLink(QuickLogRequest(QuickLogKind.prayer)));
+    expect(
+      parse('daab://log/prayer?name=next'),
+      const QuickLogLink(QuickLogRequest(QuickLogKind.prayer)),
+    );
+    expect(
+      parse('daab://log/prayer?name=zzz'),
+      const QuickLogLink(QuickLogRequest(QuickLogKind.prayer)),
+    );
   });
 
   test('name is ignored for non-prayer kinds', () {
-    expect(parse('daab://log/expense?name=asr'), const QuickLogLink(QuickLogRequest(QuickLogKind.expense)));
+    expect(
+      parse('daab://log/expense?name=asr'),
+      const QuickLogLink(QuickLogRequest(QuickLogKind.expense)),
+    );
   });
 
   test('legacy yawmi:// scheme and path form', () {

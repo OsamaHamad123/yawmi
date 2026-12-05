@@ -10,18 +10,15 @@ import '../today_state.dart';
 /// K2: the English plan's daily blocks as 3 yes/no rows (replaces the
 /// minutes stepper). Each tap saves at once; "تمام" only closes.
 /// Edits [on] (default: the date on screen).
-Future<void> showEnglishChecksSheet(
-  BuildContext context,
-  TodayCubit cubit, {
-  DateTime? on,
-}) => showDsSheet<void>(
-  context: context,
-  title: EnglishStrings.sheetTitle,
-  builder: (_) => BlocProvider.value(
-    value: cubit,
-    child: EnglishChecksSheet(on: on),
-  ),
-);
+Future<void> showEnglishChecksSheet(BuildContext context, TodayCubit cubit, {DateTime? on}) =>
+    showDsSheet<void>(
+      context: context,
+      title: EnglishStrings.sheetTitle,
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: EnglishChecksSheet(on: on),
+      ),
+    );
 
 class EnglishChecksSheet extends StatelessWidget {
   const EnglishChecksSheet({super.key, this.on});

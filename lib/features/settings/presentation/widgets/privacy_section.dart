@@ -18,8 +18,7 @@ class PrivacySection extends StatelessWidget {
 
   /// Hidden (not crashing) when its features aren't registered, e.g. in
   /// tests that pump the settings page without DI, or the demo build.
-  static bool get available =>
-      sl.isRegistered<AppLockCubit>() && sl.isRegistered<BackupCubit>();
+  static bool get available => sl.isRegistered<AppLockCubit>() && sl.isRegistered<BackupCubit>();
 
   @override
   Widget build(BuildContext context) => !available
@@ -65,10 +64,7 @@ class _PrivacyRows extends StatelessWidget {
         final cubit = context.read<BackupCubit>();
         final idle = backup.busy == BackupBusy.none;
         Widget trailing(BackupBusy mine) => backup.busy == mine
-            ? const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
             : DsIcon(DsIcons.caretRight, size: 16, color: ds.colors.inkMuted);
         return SettingsGroup(
           title: SettingsStrings.privacySection,
@@ -99,11 +95,7 @@ class _PrivacyRows extends StatelessWidget {
               subtitle: SettingsStrings.deleteAccountHint,
               leadingIcon: DsIcons.trash,
               onTap: () => unawaited(showDeleteAccountSheet(context)),
-              trailing: DsIcon(
-                DsIcons.caretRight,
-                size: 16,
-                color: ds.colors.inkMuted,
-              ),
+              trailing: DsIcon(DsIcons.caretRight, size: 16, color: ds.colors.inkMuted),
             ),
           ],
         );

@@ -125,10 +125,7 @@ class _TodayBody extends StatelessWidget {
             },
           ),
           SizedBox(height: ds.space.x2),
-          if (!s.live) ...[
-            PastDayBanner(date: s.date, onBack: cubit.goToToday),
-            gap,
-          ],
+          if (!s.live) ...[PastDayBanner(date: s.date, onBack: cubit.goToToday), gap],
           // D3 welcome back / comeback week, D2 milestone: live day only.
           if (s.live) ...[ComebackCard(date: s.date), const MilestoneCard()],
           if (s.suggestion case final suggestion?) ...[

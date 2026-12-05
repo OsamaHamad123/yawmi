@@ -17,14 +17,12 @@ typedef RecurringDraft = ({
 });
 
 /// Add / edit a fixed monthly expense (J7).
-Future<RecurringDraft?> showRecurringSheet(
-  BuildContext context, {
-  RecurringExpense? existing,
-}) => showDsSheet<RecurringDraft>(
-  context: context,
-  title: MoneyStrings.subSheetTitle,
-  builder: (_) => RecurringForm(existing: existing),
-);
+Future<RecurringDraft?> showRecurringSheet(BuildContext context, {RecurringExpense? existing}) =>
+    showDsSheet<RecurringDraft>(
+      context: context,
+      title: MoneyStrings.subSheetTitle,
+      builder: (_) => RecurringForm(existing: existing),
+    );
 
 class RecurringForm extends StatefulWidget {
   const RecurringForm({super.key, this.existing});
@@ -41,13 +39,11 @@ class _RecurringFormState extends State<RecurringForm> {
     text: widget.existing == null ? '' : _plain(widget.existing!.amount),
   );
   late Currency _currency = widget.existing?.currency ?? Currency.egp;
-  late ExpenseCategory _category =
-      widget.existing?.category ?? ExpenseCategory.subs;
+  late ExpenseCategory _category = widget.existing?.category ?? ExpenseCategory.subs;
   late int _day = widget.existing?.dayOfMonth ?? 1;
   late bool _work = widget.existing?.isWork ?? false;
 
-  static String _plain(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+  static String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   @override
   void dispose() {
@@ -92,10 +88,7 @@ class _RecurringFormState extends State<RecurringForm> {
           decoration: const InputDecoration(hintText: MoneyStrings.name),
         ),
         gap,
-        CurrencyPicker(
-          value: _currency,
-          onChanged: (c) => setState(() => _currency = c),
-        ),
+        CurrencyPicker(value: _currency, onChanged: (c) => setState(() => _currency = c)),
         gap,
         MoneyAmountField(controller: _amount, currency: _currency),
         gap,

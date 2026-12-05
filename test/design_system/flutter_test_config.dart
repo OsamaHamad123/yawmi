@@ -10,9 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final current = goldenFileComparator;
   if (current is LocalFileComparator) {
-    goldenFileComparator = _TolerantComparator(
-      current.basedir.resolve('golden_test.dart'),
-    );
+    goldenFileComparator = _TolerantComparator(current.basedir.resolve('golden_test.dart'));
   }
   await testMain();
 }

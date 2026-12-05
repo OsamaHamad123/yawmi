@@ -77,7 +77,11 @@ void main() {
       await repo.saveDay(base());
       await repo.saveDay(base().copyWith(latePrayers: ['fajr']));
       await settle();
-      expect(remote.sentRows.last, {'user_id': 'u1', 'date': '2026-12-10', 'late_prayers': ['fajr']});
+      expect(remote.sentRows.last, {
+        'user_id': 'u1',
+        'date': '2026-12-10',
+        'late_prayers': ['fajr'],
+      });
       expect(repo.cachedDay(date).latePrayers, ['fajr']);
     });
 

@@ -94,17 +94,12 @@ class DsStepper extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _RollingNumber(
-                    text: text,
-                    style: compact ? ds.type.headline : ds.type.numeralXl,
-                  ),
+                  _RollingNumber(text: text, style: compact ? ds.type.headline : ds.type.numeralXl),
                   if (unit != null)
                     Text(
                       unit!,
                       textAlign: TextAlign.center,
-                      style: ds.type.caption.copyWith(
-                        color: ds.colors.inkMuted,
-                      ),
+                      style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
                     ),
                 ],
               ),
@@ -139,10 +134,7 @@ class _RollingNumber extends StatelessWidget {
         if (reduce) return fade;
         return SlideTransition(
           // ~8dp at the numeral size.
-          position: Tween(
-            begin: const Offset(0, 0.2),
-            end: Offset.zero,
-          ).animate(anim),
+          position: Tween(begin: const Offset(0, 0.2), end: Offset.zero).animate(anim),
           child: fade,
         );
       },

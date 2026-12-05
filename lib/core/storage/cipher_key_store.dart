@@ -38,8 +38,7 @@ class SecureCipherKeyStore implements CipherKeyStore {
   }
 
   @override
-  Future<void> write(List<int> key) =>
-      _storage.write(key: _name, value: base64Encode(key));
+  Future<void> write(List<int> key) => _storage.write(key: _name, value: base64Encode(key));
 }
 
 /// In memory, for tests and for the demo build (whose cache is throwaway).

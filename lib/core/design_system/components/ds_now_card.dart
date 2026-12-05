@@ -49,10 +49,7 @@ class DsNowCard extends StatelessWidget {
               child: Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(
-                  color: c.accent,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
               ),
             ),
             SizedBox(width: ds.space.x3),
@@ -60,16 +57,11 @@ class DsNowCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(title, style: ds.type.title),
-                  ),
+                  Semantics(header: true, child: Text(title, style: ds.type.title)),
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      style: ds.type
-                          .numeric(ds.type.body)
-                          .copyWith(color: c.inkMuted),
+                      style: ds.type.numeric(ds.type.body).copyWith(color: c.inkMuted),
                     ),
                 ],
               ),

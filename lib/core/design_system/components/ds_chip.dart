@@ -54,9 +54,7 @@ class DsChip extends StatelessWidget {
     final ds = context.ds;
     final c = ds.colors;
     final area = areaId == null ? null : c.area(areaId);
-    final bg = selected
-        ? (area?.withValues(alpha: 0.12) ?? c.primarySoft)
-        : c.surface;
+    final bg = selected ? (area?.withValues(alpha: 0.12) ?? c.primarySoft) : c.surface;
     final border = selected ? (area ?? c.primary) : c.line;
     final iconColor = area ?? c.primary;
 
@@ -71,11 +69,7 @@ class DsChip extends StatelessWidget {
         height: 10,
         decoration: BoxDecoration(color: a, shape: BoxShape.circle),
       ),
-      (null, null, true) => DsIcon(
-        DsIconsBold.check,
-        size: 16,
-        color: c.primary,
-      ),
+      (null, null, true) => DsIcon(DsIconsBold.check, size: 16, color: c.primary),
       _ => null,
     };
 

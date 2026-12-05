@@ -70,10 +70,7 @@ class _FocusSetupViewState extends State<FocusSetupView> {
           onChanged: cubit.setGoal,
         ),
         SizedBox(height: ds.space.x3),
-        Text(
-          FocusStrings.protocol,
-          style: ds.type.caption.copyWith(color: c.inkMuted),
-        ),
+        Text(FocusStrings.protocol, style: ds.type.caption.copyWith(color: c.inkMuted)),
         SizedBox(height: ds.space.x5),
         DsButton(
           key: const ValueKey('focus-start'),

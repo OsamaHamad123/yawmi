@@ -48,11 +48,8 @@ abstract class Income with _$Income {
     bool keepLocalAllocation = false,
   }) {
     final hasLocal = cached != null && cached[allocationColumn] != null;
-    final keep =
-        hasLocal && (keepLocalAllocation || !row.containsKey(allocationColumn));
-    return Income.fromJson(
-      keep ? {...row, allocationColumn: cached[allocationColumn]} : row,
-    );
+    final keep = hasLocal && (keepLocalAllocation || !row.containsKey(allocationColumn));
+    return Income.fromJson(keep ? {...row, allocationColumn: cached[allocationColumn]} : row);
   }
 
   /// The row without [allocation]: what every server version accepts.

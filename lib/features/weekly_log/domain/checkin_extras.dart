@@ -59,8 +59,7 @@ class CheckinExtras extends Equatable {
     return _copy(counters: {...counters, areaId: area});
   }
 
-  CheckinExtras withNote(String areaId, String note) =>
-      _copy(notes: {...notes, areaId: note});
+  CheckinExtras withNote(String areaId, String note) => _copy(notes: {...notes, areaId: note});
 
   CheckinExtras withWeight(double? v) => _body(weightKg: v, waistCm: waistCm, energy: energy);
 

@@ -15,13 +15,11 @@ class MemoryFocusStore implements FocusStore {
   final lines = <String>[];
 
   @override
-  FocusSession? load() => raw == null
-      ? null
-      : FocusSession.fromJson(jsonDecode(raw!) as Map<String, dynamic>);
+  FocusSession? load() =>
+      raw == null ? null : FocusSession.fromJson(jsonDecode(raw!) as Map<String, dynamic>);
 
   @override
-  Future<void> save(FocusSession session) async =>
-      raw = jsonEncode(session.toJson());
+  Future<void> save(FocusSession session) async => raw = jsonEncode(session.toJson());
 
   @override
   Future<void> clear() async => raw = null;
@@ -63,8 +61,7 @@ class _IdleTimer implements Timer {
 /// Everything a FocusCubit needs, with a hand-moved clock and a fake
 /// `days.focus_sessions` (what TodayCubit.addFocus would write).
 class FocusFixture {
-  FocusFixture({DateTime? now, this.week = 5})
-    : now = now ?? DateTime(2027, 1, 4, 9);
+  FocusFixture({DateTime? now, this.week = 5}) : now = now ?? DateTime(2027, 1, 4, 9);
 
   DateTime now;
   int week;

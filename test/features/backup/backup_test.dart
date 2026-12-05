@@ -34,11 +34,7 @@ class _FakeServer {
     return all.sublist(from, (to + 1).clamp(0, all.length));
   }
 
-  Future<void> upsert(
-    String table,
-    List<Map<String, dynamic>> batch,
-    String onConflict,
-  ) async {
+  Future<void> upsert(String table, List<Map<String, dynamic>> batch, String onConflict) async {
     final cols = onConflict.split(',');
     final list = rows.putIfAbsent(table, () => []);
     for (final r in batch) {
@@ -59,8 +55,7 @@ void main() {
       }, DateTime.utc(2026, 12, 5, 10));
       final withExtra = (jsonDecode(raw) as Map<String, dynamic>)
         ..['tables'] = {
-          ...(jsonDecode(raw) as Map<String, dynamic>)['tables']
-              as Map<String, dynamic>,
+          ...(jsonDecode(raw) as Map<String, dynamic>)['tables'] as Map<String, dynamic>,
           'from_the_future': [<String, dynamic>{}],
         };
       final file = BackupFormat.decode(jsonEncode(withExtra));
@@ -70,10 +65,7 @@ void main() {
     });
 
     test('refuses other files and newer versions', () {
-      expect(
-        () => BackupFormat.decode('nope'),
-        throwsA(isA<BackupFormatException>()),
-      );
+      expect(() => BackupFormat.decode('nope'), throwsA(isA<BackupFormatException>()));
       expect(
         () => BackupFormat.decode('{"app":"other","version":1,"tables":{}}'),
         throwsA(isA<BackupFormatException>()),
@@ -83,9 +75,7 @@ void main() {
         throwsA(isA<BackupFormatException>()),
       );
       expect(
-        () => BackupFormat.decode(
-          '{"app":"daab","version":1,"tables":{"days":[1]}}',
-        ),
+        () => BackupFormat.decode('{"app":"daab","version":1,"tables":{"days":[1]}}'),
         throwsA(isA<BackupFormatException>()),
       );
     });
@@ -105,9 +95,7 @@ void main() {
     Uint8List? picked;
     late Directory tmp;
 
-    setUpAll(
-      () async => tmp = await Directory.systemTemp.createTemp('yawmi_backup'),
-    );
+    setUpAll(() async => tmp = await Directory.systemTemp.createTemp('yawmi_backup'));
     tearDownAll(() => tmp.deleteSync(recursive: true));
 
     SupabaseBackupService build() => SupabaseBackupService(
@@ -133,11 +121,7 @@ void main() {
       // More than one page of days, plus another user's row that must not leak.
       server.rows['days'] = [
         for (var i = 0; i < SupabaseBackupService.pageSize + 5; i++)
-          {
-            'user_id': 'u1',
-            'date': 'd${i.toString().padLeft(5, '0')}',
-            'quran_pages': i,
-          },
+          {'user_id': 'u1', 'date': 'd${i.toString().padLeft(5, '0')}', 'quran_pages': i},
         {'user_id': 'someone-else', 'date': 'x'},
       ];
       server.rows['expenses'] = [
@@ -146,10 +130,7 @@ void main() {
 
       await build().exportBackup();
       final file = BackupFormat.decode(await shared!.readAsString());
-      expect(
-        file.tables['days'],
-        hasLength(SupabaseBackupService.pageSize + 5),
-      );
+      expect(file.tables['days'], hasLength(SupabaseBackupService.pageSize + 5));
       expect(file.tables['expenses']!.single['id'], 'e1');
       expect(file.tables['tasks'], isEmpty);
 
@@ -161,13 +142,8 @@ void main() {
       expect(first, SupabaseBackupService.pageSize + 6);
       expect(second, first);
       final u2Days = server.rows['days']!.where((r) => r['user_id'] == 'u2');
-      expect(
-        u2Days,
-        hasLength(SupabaseBackupService.pageSize + 5),
-      ); // no duplicates
-      final e1 = server.rows['expenses']!
-          .where((r) => r['user_id'] == 'u2')
-          .single;
+      expect(u2Days, hasLength(SupabaseBackupService.pageSize + 5)); // no duplicates
+      final e1 = server.rows['expenses']!.where((r) => r['user_id'] == 'u2').single;
       expect(e1.containsKey('updated_at'), isFalse);
     });
 
@@ -204,19 +180,14 @@ void main() {
       final service = SupabaseBackupService(
         SupabaseClient('http://localhost', 'test-key'),
         auth,
-        fetchPage: (table, uid, orderBy, from, to) =>
-            throw const SocketException('offline'),
+        fetchPage: (table, uid, orderBy, from, to) => throw const SocketException('offline'),
         share: (f) async => shared = f,
       );
-      await expectLater(
-        service.exportBackup(),
-        throwsA(isA<BackupOfflineException>()),
-      );
+      await expectLater(service.exportBackup(), throwsA(isA<BackupOfflineException>()));
       expect(shared, isNull);
     });
 
-    test('a table whose migration is not applied yet is backed up empty',
-        () async {
+    test('a table whose migration is not applied yet is backed up empty', () async {
       final service = SupabaseBackupService(
         SupabaseClient('http://localhost', 'test-key'),
         auth,
@@ -235,18 +206,12 @@ void main() {
       expect(file.tables.keys, containsAll(['area_counters', 'body_checkins']));
     });
 
-    test(
-      'cancelled picker returns null; a wrong file is refused before any write',
-      () async {
-        expect(await build().importBackup(), isNull);
-        picked = Uint8List.fromList(utf8.encode('{"hello": 1}'));
-        await expectLater(
-          build().importBackup(),
-          throwsA(isA<BackupFormatException>()),
-        );
-        expect(server.rows, isEmpty);
-      },
-    );
+    test('cancelled picker returns null; a wrong file is refused before any write', () async {
+      expect(await build().importBackup(), isNull);
+      picked = Uint8List.fromList(utf8.encode('{"hello": 1}'));
+      await expectLater(build().importBackup(), throwsA(isA<BackupFormatException>()));
+      expect(server.rows, isEmpty);
+    });
   });
 
   group('BackupCubit', () {
@@ -269,10 +234,7 @@ void main() {
       setUp: () => when(service.importBackup).thenAnswer((_) async => null),
       build: () => BackupCubit(service),
       act: (c) => c.import(),
-      expect: () => [
-        const BackupState(busy: BackupBusy.importing),
-        const BackupState(),
-      ],
+      expect: () => [const BackupState(busy: BackupBusy.importing), const BackupState()],
     );
 
     blocTest<BackupCubit, BackupState>(
@@ -285,9 +247,7 @@ void main() {
           if (call == 2) {
             throw const BackupOfflineException(SocketException('off'));
           }
-          throw const BackupOfflineException(
-            PostgrestException(message: 'fk', code: '23503'),
-          );
+          throw const BackupOfflineException(PostgrestException(message: 'fk', code: '23503'));
         });
       },
       build: () => BackupCubit(service),
@@ -308,8 +268,7 @@ void main() {
 
     blocTest<BackupCubit, BackupState>(
       'export offline',
-      setUp: () =>
-          when(service.exportBackup).thenThrow(const BackupOfflineException()),
+      setUp: () => when(service.exportBackup).thenThrow(const BackupOfflineException()),
       build: () => BackupCubit(service),
       act: (c) => c.export(),
       expect: () => [

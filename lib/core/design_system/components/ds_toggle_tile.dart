@@ -49,11 +49,7 @@ class DsToggleTile extends StatelessWidget {
             child: Row(
               children: [
                 if (icon != null) ...[
-                  DsIcon(
-                    icon!,
-                    size: 24,
-                    color: enabled ? c.primary : c.inkMuted,
-                  ),
+                  DsIcon(icon!, size: 24, color: enabled ? c.primary : c.inkMuted),
                   SizedBox(width: ds.space.x3),
                 ],
                 Expanded(
@@ -63,23 +59,15 @@ class DsToggleTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: ds.type.bodyL.copyWith(
-                          color: enabled ? c.ink : c.inkMuted,
-                        ),
+                        style: ds.type.bodyL.copyWith(color: enabled ? c.ink : c.inkMuted),
                       ),
                       if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: ds.type.caption.copyWith(color: c.inkMuted),
-                        ),
+                        Text(subtitle!, style: ds.type.caption.copyWith(color: c.inkMuted)),
                     ],
                   ),
                 ),
                 SizedBox(width: ds.space.x3),
-                Switch(
-                  value: value,
-                  onChanged: enabled ? (_) => _toggle() : null,
-                ),
+                Switch(value: value, onChanged: enabled ? (_) => _toggle() : null),
               ],
             ),
           ),

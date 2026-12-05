@@ -28,10 +28,7 @@ class SettingsGroup extends StatelessWidget {
           ),
           DsCard(
             padding: EdgeInsetsDirectional.symmetric(vertical: ds.space.x1),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
           ),
         ],
       ),

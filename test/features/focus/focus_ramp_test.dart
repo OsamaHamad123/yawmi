@@ -26,10 +26,7 @@ void main() {
   });
 
   test('sessions per day: 1, 1, 2, 2, 2, 3, 3, then 4', () {
-    expect(
-      [for (var w = 1; w <= 9; w++) FocusRamp.sessionsPerDay(w)],
-      [1, 1, 2, 2, 2, 3, 3, 4, 4],
-    );
+    expect([for (var w = 1; w <= 9; w++) FocusRamp.sessionsPerDay(w)], [1, 1, 2, 2, 2, 3, 3, 4, 4]);
   });
 
   test('editable length is clamped to 5..120', () {

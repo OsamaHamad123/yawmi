@@ -12,12 +12,7 @@ const _collapsed = 5;
 /// This month's expenses, newest first. Swipe (or TalkBack action) deletes;
 /// the page shows the undo toast. Tap opens the details (work toggle).
 class ExpenseList extends StatefulWidget {
-  const ExpenseList({
-    super.key,
-    required this.items,
-    required this.onDelete,
-    this.onTap,
-  });
+  const ExpenseList({super.key, required this.items, required this.onDelete, this.onTap});
 
   final List<Expense> items;
   final ValueChanged<Expense> onDelete;
@@ -159,7 +154,10 @@ class _ListCard extends StatelessWidget {
           if (rows.isEmpty)
             Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
-                ds.space.x4, ds.space.x2, ds.space.x4, ds.space.x2,
+                ds.space.x4,
+                ds.space.x2,
+                ds.space.x4,
+                ds.space.x2,
               ),
               child: Text(empty, style: ds.type.body.copyWith(color: ds.colors.inkMuted)),
             )

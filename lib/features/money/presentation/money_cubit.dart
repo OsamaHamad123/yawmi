@@ -156,17 +156,9 @@ class MoneyCubit extends Cubit<MoneyState> {
 
   /// J4: records how [income] was split ([parts] null = clear). Returns
   /// the updated income.
-  Future<Income> setAllocation(
-    Income income,
-    Map<Envelope, double>? parts,
-  ) async {
-    final json = parts == null || parts.isEmpty
-        ? null
-        : AllocationMath.toJson(parts);
-    final current = _income.firstWhere(
-      (i) => i.id == income.id,
-      orElse: () => income,
-    );
+  Future<Income> setAllocation(Income income, Map<Envelope, double>? parts) async {
+    final json = parts == null || parts.isEmpty ? null : AllocationMath.toJson(parts);
+    final current = _income.firstWhere((i) => i.id == income.id, orElse: () => income);
     final next = current.copyWith(allocation: json);
     _income = [..._income.where((i) => i.id != next.id), next];
     _emit();

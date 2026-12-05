@@ -13,9 +13,9 @@ class CurrencyAmounts extends Equatable {
   final double usd;
 
   CurrencyAmounts add(double amount, Currency currency) => switch (currency) {
-        Currency.egp => CurrencyAmounts(egp: egp + amount, usd: usd),
-        Currency.usd => CurrencyAmounts(egp: egp, usd: usd + amount),
-      };
+    Currency.egp => CurrencyAmounts(egp: egp + amount, usd: usd),
+    Currency.usd => CurrencyAmounts(egp: egp, usd: usd + amount),
+  };
 
   /// Everything in EGP, or null without a rate.
   double? inEgp(double? rate) => rate == null ? null : egp + usd * rate;
@@ -62,8 +62,7 @@ class MoneyOverview extends Equatable {
 /// Pure money math (no Flutter, no IO) so it is trivial to unit test.
 abstract final class MoneyCalculator {
   /// First day of the "last 30 days" window that ends on [today].
-  static DateTime last30Start(DateTime today) =>
-      DateTime(today.year, today.month, today.day - 29);
+  static DateTime last30Start(DateTime today) => DateTime(today.year, today.month, today.day - 29);
 
   static DateTime monthStart(DateTime today) => DateTime(today.year, today.month);
 
@@ -111,14 +110,14 @@ abstract final class MoneyCalculator {
     // can only compare the EGP part honestly (USD amounts still show as text).
     double metric(CurrencyAmounts a) => a.inEgp(rate) ?? a.egp;
     final maxMetric = cats.values.fold<double>(0, (m, a) => metric(a) > m ? metric(a) : m);
-    final byCategory = cats.entries
-        .map((e) => CategoryTotal(
-              e.key,
-              e.value,
-              maxMetric == 0 ? 0 : metric(e.value) / maxMetric,
-            ))
-        .toList()
-      ..sort((a, b) => b.weight.compareTo(a.weight));
+    final byCategory =
+        cats.entries
+            .map(
+              (e) =>
+                  CategoryTotal(e.key, e.value, maxMetric == 0 ? 0 : metric(e.value) / maxMetric),
+            )
+            .toList()
+          ..sort((a, b) => b.weight.compareTo(a.weight));
 
     return MoneyOverview(
       last30: last30,

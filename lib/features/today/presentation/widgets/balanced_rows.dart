@@ -5,12 +5,7 @@ import 'package:flutter/widgets.dart';
 /// فاضي"): 4 → 2+2, 5 → 3+2, 7 → 3+2+2. Each row is as tall as its tallest
 /// child (no fixed heights, so large text grows instead of clipping).
 class BalancedRows extends StatelessWidget {
-  const BalancedRows({
-    super.key,
-    required this.children,
-    required this.columns,
-    this.gap = 8,
-  });
+  const BalancedRows({super.key, required this.children, required this.columns, this.gap = 8});
 
   final List<Widget> children;
   final int columns;

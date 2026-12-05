@@ -188,14 +188,13 @@ abstract final class NowRules {
       final m = _sinceBoundary(now);
       if (m >= t) return const NowSleep();
       if (m >= t - 60) {
-        return NowWindDown(
-          targetHour: i.targets.sleepHour,
-          targetMinute: i.targets.sleepMinute,
-        );
+        return NowWindDown(targetHour: i.targets.sleepHour, targetMinute: i.targets.sleepMinute);
       }
     }
 
-    final allDone = i.liveStatuses.values.every((s) => s != PrayerStatus.due && s != PrayerStatus.missed);
+    final allDone = i.liveStatuses.values.every(
+      (s) => s != PrayerStatus.due && s != PrayerStatus.missed,
+    );
     return NowIdle(next: next, nextAt: nextAt, allDone: allDone);
   }
 

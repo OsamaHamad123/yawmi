@@ -39,18 +39,16 @@ class YawmiMotion extends ThemeExtension<YawmiMotion> {
   }
 
   @override
-  YawmiMotion copyWith({Duration? fast, Duration? base, Duration? slow}) =>
-      YawmiMotion(
-        fast: fast ?? this.fast,
-        base: base ?? this.base,
-        slow: slow ?? this.slow,
-        pulse: pulse,
-        enter: enter,
-        exit: exit,
-        emphasized: emphasized,
-      );
+  YawmiMotion copyWith({Duration? fast, Duration? base, Duration? slow}) => YawmiMotion(
+    fast: fast ?? this.fast,
+    base: base ?? this.base,
+    slow: slow ?? this.slow,
+    pulse: pulse,
+    enter: enter,
+    exit: exit,
+    emphasized: emphasized,
+  );
 
   @override
-  YawmiMotion lerp(YawmiMotion? other, double t) =>
-      other == null || t < 0.5 ? this : other;
+  YawmiMotion lerp(YawmiMotion? other, double t) => other == null || t < 0.5 ? this : other;
 }

@@ -17,12 +17,12 @@ class NotificationsSection extends StatelessWidget {
   final NotificationPrefs prefs;
 
   static String prayerName(Prayer p) => switch (p) {
-        Prayer.fajr => NotificationsStrings.fajr,
-        Prayer.dhuhr => NotificationsStrings.dhuhr,
-        Prayer.asr => NotificationsStrings.asr,
-        Prayer.maghrib => NotificationsStrings.maghrib,
-        Prayer.isha => NotificationsStrings.isha,
-      };
+    Prayer.fajr => NotificationsStrings.fajr,
+    Prayer.dhuhr => NotificationsStrings.dhuhr,
+    Prayer.asr => NotificationsStrings.asr,
+    Prayer.maghrib => NotificationsStrings.maghrib,
+    Prayer.isha => NotificationsStrings.isha,
+  };
 
   static String time(int h, int m) {
     final h12 = h % 12 == 0 ? 12 : h % 12;

@@ -90,12 +90,9 @@ class ReceivablesCard extends StatelessWidget {
               DsListRow(
                 key: ValueKey('receivable-${r.id}'),
                 deleteKey: ValueKey('del-receivable-${r.id}'),
-                leadingIcon: r.isOverdue(today)
-                    ? DsIcons.warningCircle
-                    : DsIcons.handHeart,
+                leadingIcon: r.isOverdue(today) ? DsIcons.warningCircle : DsIcons.handHeart,
                 leadingColor: r.isOverdue(today) ? c.warning : c.success,
-                title:
-                    '${r.fromWhom} · ${MoneyFormat.amount(r.amount, r.currency)}',
+                title: '${r.fromWhom} · ${MoneyFormat.amount(r.amount, r.currency)}',
                 subtitle: _subtitle(r),
                 onTap: () => onEdit(r),
                 onDelete: () => onDelete(r),

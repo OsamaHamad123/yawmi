@@ -59,10 +59,7 @@ class PrayersCard extends StatelessWidget {
               padding: EdgeInsets.only(bottom: ds.space.x2),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 64,
-                    child: Text(names[i], style: ds.type.label),
-                  ),
+                  SizedBox(width: 64, child: Text(names[i], style: ds.type.label)),
                   SizedBox(width: ds.space.x2),
                   Expanded(
                     child: DsProgressBar(

@@ -53,8 +53,7 @@ class LocalReceivableReminders implements ReceivableReminders {
     ),
   );
 
-  bool get _supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   @override
   Future<void> sync(List<Receivable> receivables) async {
@@ -62,18 +61,13 @@ class LocalReceivableReminders implements ReceivableReminders {
     try {
       await ensureReady();
       final android = _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       await android?.createNotificationChannel(_channel);
       for (final p in await _plugin.pendingNotificationRequests()) {
         if (NotificationIds.isReceivable(p.id)) await _plugin.cancel(id: p.id);
       }
       for (final r in ReceivableReminderPlanner.plan(receivables, _now())) {
-        final amount = MoneyFormat.amount(
-          r.receivable.amount,
-          r.receivable.currency,
-        );
+        final amount = MoneyFormat.amount(r.receivable.amount, r.receivable.currency);
         await _plugin.zonedSchedule(
           id: NotificationIds.receivable(r.slot),
           scheduledDate: tz.TZDateTime.from(r.at, tz.local),

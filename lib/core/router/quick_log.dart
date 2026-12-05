@@ -90,10 +90,10 @@ class QuickLogRegistry {
 
   /// Where a kind is logged before its dedicated sheet exists.
   static String fallbackLocation(QuickLogKind kind) => switch (kind) {
-        QuickLogKind.income => Routes.money,
-        QuickLogKind.task => Routes.week,
-        _ => Routes.today,
-      };
+    QuickLogKind.income => Routes.money,
+    QuickLogKind.task => Routes.week,
+    _ => Routes.today,
+  };
 }
 
 /// A quick-log that arrived through a deep link / app shortcut and waits for

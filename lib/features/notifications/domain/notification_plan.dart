@@ -120,20 +120,32 @@ abstract final class NotificationPlanner {
     }
 
     if (prefs.windDown) {
-      var at = DateTime(today.year, today.month, today.day, prefs.windDownHour,
-          prefs.windDownMinute);
+      var at = DateTime(
+        today.year,
+        today.month,
+        today.day,
+        prefs.windDownHour,
+        prefs.windDownMinute,
+      );
       if (!at.isAfter(now)) {
-        at = DateTime(today.year, today.month, today.day + 1, prefs.windDownHour,
-            prefs.windDownMinute);
+        at = DateTime(
+          today.year,
+          today.month,
+          today.day + 1,
+          prefs.windDownHour,
+          prefs.windDownMinute,
+        );
       }
-      out.add(PlannedNotification(
-        id: NotificationIds.windDown,
-        at: at,
-        title: NotificationsStrings.windDownTitle,
-        body: NotificationsStrings.windDownBody,
-        channel: NotificationChannelKind.reminders,
-        repeat: NotificationRepeat.daily,
-      ));
+      out.add(
+        PlannedNotification(
+          id: NotificationIds.windDown,
+          at: at,
+          title: NotificationsStrings.windDownTitle,
+          body: NotificationsStrings.windDownBody,
+          channel: NotificationChannelKind.reminders,
+          repeat: NotificationRepeat.daily,
+        ),
+      );
     }
 
     if (prefs.weeklyReview) {
@@ -142,14 +154,16 @@ abstract final class NotificationPlanner {
       while (at().weekday != DateTime.friday || !at().isAfter(now)) {
         d++;
       }
-      out.add(PlannedNotification(
-        id: NotificationIds.weeklyReview,
-        at: at(),
-        title: NotificationsStrings.weeklyReviewTitle,
-        body: NotificationsStrings.weeklyReviewBody,
-        channel: NotificationChannelKind.reminders,
-        repeat: NotificationRepeat.weekly,
-      ));
+      out.add(
+        PlannedNotification(
+          id: NotificationIds.weeklyReview,
+          at: at(),
+          title: NotificationsStrings.weeklyReviewTitle,
+          body: NotificationsStrings.weeklyReviewBody,
+          channel: NotificationChannelKind.reminders,
+          repeat: NotificationRepeat.weekly,
+        ),
+      );
     }
     return out;
   }
@@ -214,7 +228,9 @@ abstract final class NotificationPlanner {
     } else {
       final missing = missingAt(input, day, at, log);
       if (missing.isEmpty) return null;
-      title = log.isUntouched ? NotificationsStrings.logTitle : NotificationsStrings.logTitlePartial;
+      title = log.isUntouched
+          ? NotificationsStrings.logTitle
+          : NotificationsStrings.logTitlePartial;
       body = NotificationsStrings.missing(missing);
     }
     return PlannedNotification(
@@ -251,12 +267,12 @@ abstract final class NotificationPlanner {
   }
 
   static bool _logged(DayLog d, Prayer p) => switch (p) {
-        Prayer.fajr => d.fajr,
-        Prayer.dhuhr => d.dhuhr,
-        Prayer.asr => d.asr,
-        Prayer.maghrib => d.maghrib,
-        Prayer.isha => d.isha,
-      };
+    Prayer.fajr => d.fajr,
+    Prayer.dhuhr => d.dhuhr,
+    Prayer.asr => d.asr,
+    Prayer.maghrib => d.maghrib,
+    Prayer.isha => d.isha,
+  };
 
   static Iterable<PlannedNotification> _prayers(
     NotificationPlanInput input,
@@ -303,10 +319,10 @@ abstract final class NotificationPlanner {
   }
 
   static String prayerName(Prayer p) => switch (p) {
-        Prayer.fajr => NotificationsStrings.fajr,
-        Prayer.dhuhr => NotificationsStrings.dhuhr,
-        Prayer.asr => NotificationsStrings.asr,
-        Prayer.maghrib => NotificationsStrings.maghrib,
-        Prayer.isha => NotificationsStrings.isha,
-      };
+    Prayer.fajr => NotificationsStrings.fajr,
+    Prayer.dhuhr => NotificationsStrings.dhuhr,
+    Prayer.asr => NotificationsStrings.asr,
+    Prayer.maghrib => NotificationsStrings.maghrib,
+    Prayer.isha => NotificationsStrings.isha,
+  };
 }

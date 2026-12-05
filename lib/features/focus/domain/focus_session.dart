@@ -24,18 +24,15 @@ class FocusSession extends Equatable {
 
   /// A new running session from [now] for [minutes]. It counts on the
   /// logical day it starts on (a 00:30 session is still "last night").
-  factory FocusSession.start({
-    required DateTime now,
-    required int minutes,
-    required String goal,
-  }) => FocusSession(
-    status: FocusSessionStatus.running,
-    minutes: minutes,
-    goal: goal.trim(),
-    startedAt: now,
-    logDate: Dates.logicalDate(now),
-    endsAt: now.add(Duration(minutes: minutes)),
-  );
+  factory FocusSession.start({required DateTime now, required int minutes, required String goal}) =>
+      FocusSession(
+        status: FocusSessionStatus.running,
+        minutes: minutes,
+        goal: goal.trim(),
+        startedAt: now,
+        logDate: Dates.logicalDate(now),
+        endsAt: now.add(Duration(minutes: minutes)),
+      );
 
   final FocusSessionStatus status;
 
@@ -125,9 +122,7 @@ class FocusSession extends Equatable {
     if (json == null) return null;
     try {
       final status = FocusSessionStatus.values.byName(json['status'] as String);
-      final endsAt = json['ends_at'] == null
-          ? null
-          : DateTime.parse(json['ends_at'] as String);
+      final endsAt = json['ends_at'] == null ? null : DateTime.parse(json['ends_at'] as String);
       final ms = json['remaining_ms'] as int?;
       if (status == FocusSessionStatus.running && endsAt == null) return null;
       if (status == FocusSessionStatus.paused && ms == null) return null;
@@ -147,14 +142,5 @@ class FocusSession extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    status,
-    minutes,
-    goal,
-    startedAt,
-    logDate,
-    endsAt,
-    remaining,
-    logged,
-  ];
+  List<Object?> get props => [status, minutes, goal, startedAt, logDate, endsAt, remaining, logged];
 }

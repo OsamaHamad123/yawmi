@@ -25,16 +25,14 @@ abstract final class Dates {
 
   /// The day a late-night action belongs to: before 05:00 → yesterday.
   /// Calendar arithmetic (not `Duration`), so it is right on DST nights.
-  static DateTime logicalDate(DateTime now) =>
-      LocalDate.logical(now).toDateTime();
+  static DateTime logicalDate(DateTime now) => LocalDate.logical(now).toDateTime();
 
   /// [d] moved by [days] calendar days, at local midnight. Use this instead
   /// of `add(Duration(days: n))`, which lands on 23:00/01:00 across DST.
   static DateTime addDays(DateTime d, int days) => DateTime(d.year, d.month, d.day + days);
 
   /// `HH:mm:ss` for Postgres `time` columns.
-  static String timeKey(DateTime t) =>
-      '${_two(t.hour)}:${_two(t.minute)}:00';
+  static String timeKey(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}:00';
 
   /// Parses Postgres `time` (`HH:mm` or `HH:mm:ss`) into hour/minute.
   static ({int hour, int minute})? parseTime(String? value) {

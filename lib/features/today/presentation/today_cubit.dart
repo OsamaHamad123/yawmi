@@ -85,6 +85,7 @@ class TodayCubit extends Cubit<TodayState> {
   /// Told how many pages a day's Quran count moved (+N / −N), so the
   /// khatma position (F5) follows the stepper. Null when not wired.
   final Future<void> Function(int delta)? _onQuranPages;
+
   /// Hijri offset + Ramadan mode (F3/F4), read on every derive so a
   /// Settings change shows on the next tick. Null = feature not wired
   /// (tests): no Hijri line, never Ramadan.
@@ -242,9 +243,8 @@ class TodayCubit extends Cubit<TodayState> {
     );
 
     final ramadanPrefs = _ramadanPrefs?.call();
-    TodayTargets targetsOn(DateTime d) => ramadanPrefs != null && ramadanPrefs.isOn(d)
-        ? RamadanRules.targets(_targets)
-        : _targets;
+    TodayTargets targetsOn(DateTime d) =>
+        ramadanPrefs != null && ramadanPrefs.isOn(d) ? RamadanRules.targets(_targets) : _targets;
 
     NowSuggestion? suggestion;
     var slot = SleepWakeSlot.both;
@@ -279,8 +279,8 @@ class TodayCubit extends Cubit<TodayState> {
           mainTask: logicalDay.mainTask,
         ),
       );
-      final evening = !now.isBefore(todayTimes[Prayer.maghrib]) ||
-          now.hour < Dates.logicalDayStartHour;
+      final evening =
+          !now.isBefore(todayTimes[Prayer.maghrib]) || now.hour < Dates.logicalDayStartHour;
       slot = evening ? SleepWakeSlot.sleep : SleepWakeSlot.wake;
     }
 
@@ -309,14 +309,8 @@ class TodayCubit extends Cubit<TodayState> {
   };
 
   bool _isActive(List<Area> areas, String id, int phase) {
-    final start = areas
-        .where((a) => a.id == id)
-        .map((a) => a.phaseStart)
-        .firstOrNull;
-    return ProgramCalendar.isAreaActive(
-      phase: phase,
-      areaPhaseStart: start ?? _fallbackPhaseStart,
-    );
+    final start = areas.where((a) => a.id == id).map((a) => a.phaseStart).firstOrNull;
+    return ProgramCalendar.isAreaActive(phase: phase, areaPhaseStart: start ?? _fallbackPhaseStart);
   }
 
   /// Called every minute by the page so pills and the NowCard move along
@@ -385,15 +379,14 @@ class TodayCubit extends Cubit<TodayState> {
   };
 
   /// Tap on a pill: logs (on time or late, decided by the clock) / unlogs.
-  Future<void> togglePrayer(Prayer p) =>
-      setPrayer(p, done: !state.logged(p));
+  Future<void> togglePrayer(Prayer p) => setPrayer(p, done: !state.logged(p));
 
   /// Sets [p] on [on] (default: the date on screen). [late] null = decide
   /// from the clock: logged after the next prayer's adhan = late.
   Future<void> setPrayer(Prayer p, {required bool done, bool? late, DateTime? on}) async {
     final date = on ?? state.date;
-    final isLate = done &&
-        (late ?? PrayerTiming.isLate(p, _timesOn(date), _fajrAfter(date), _clock()));
+    final isLate =
+        done && (late ?? PrayerTiming.isLate(p, _timesOn(date), _fajrAfter(date), _clock()));
     // One row edit: unlogging also clears the late mark.
     await _edit(date, (d) => _withLate(_withPrayer(d, p, done), p, isLate));
   }
@@ -408,7 +401,12 @@ class TodayCubit extends Cubit<TodayState> {
     final today = _timesOn(day);
     final tomorrowFajr = _fajrAfter(day);
     final window = prayer == null
-        ? PrayerTiming.current(now: now, yesterday: yesterday, today: today, tomorrowFajr: tomorrowFajr)
+        ? PrayerTiming.current(
+            now: now,
+            yesterday: yesterday,
+            today: today,
+            tomorrowFajr: tomorrowFajr,
+          )
         : PrayerTiming.latest(
             prayer: prayer,
             now: now,
@@ -474,16 +472,15 @@ class TodayCubit extends Cubit<TodayState> {
   /// K2: ticks / unticks one English practice block on [on] (default: the
   /// date on screen). `english_minutes` is no longer written (kept for
   /// history only).
-  Future<void> setEnglishCheck(EnglishCheck check, {required bool done, DateTime? on}) =>
-      _edit(
-        on,
-        (d) => d.copyWith(
-          englishChecks: EnglishCheck.normalize({
-            ...d.englishChecks.where((id) => id != check.id),
-            if (done) check.id,
-          }),
-        ),
-      );
+  Future<void> setEnglishCheck(EnglishCheck check, {required bool done, DateTime? on}) => _edit(
+    on,
+    (d) => d.copyWith(
+      englishChecks: EnglishCheck.normalize({
+        ...d.englishChecks.where((id) => id != check.id),
+        if (done) check.id,
+      }),
+    ),
+  );
 
   Future<void> toggleEnglishCheck(EnglishCheck check, {DateTime? on}) => setEnglishCheck(
     check,
@@ -640,8 +637,7 @@ class TodayCubit extends Cubit<TodayState> {
   Future<void> restoreExpense(Expense expense) async {
     if (Dates.key(expense.date) == Dates.key(state.date) &&
         !state.expenses.any((e) => e.id == expense.id)) {
-      final list = [...state.expenses, expense]
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final list = [...state.expenses, expense]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       emit(state.copyWith(expenses: list));
     }
     await _expenses.restore(expense);

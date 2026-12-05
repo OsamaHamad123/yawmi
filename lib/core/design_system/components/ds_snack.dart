@@ -23,9 +23,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showDsUndoSnackBar(
       // persist: true (stays until tapped), which left "تراجع" on screen
       // across tabs. The undo window is meant to close by itself.
       persist: false,
-      action: onUndo == null
-          ? null
-          : SnackBarAction(label: undoLabel, onPressed: onUndo),
+      action: onUndo == null ? null : SnackBarAction(label: undoLabel, onPressed: onUndo),
     ),
   );
 }
