@@ -16,30 +16,35 @@ import 'money_state.dart';
 class MoneyCubit extends Cubit<MoneyState> {
   /// [today] is injectable so tests don't depend on the real clock.
   ///
-  /// [localChanges] fires after any local write anywhere in the app (it is
-  /// wired to `SyncQueue.statusChanges`: every write is enqueued there). The
-  /// Money tab stays alive in the shell's IndexedStack, so this is how an
-  /// expense logged on Today or from the (+) sheet shows up here without a
-  /// manual refresh. Re-reading the cache is cheap and equal states are
-  /// skipped by the Cubit, so a noisy stream costs nothing visible.
+  ///
+  /// The Money tab stays alive in the shell's IndexedStack, so it listens to
+  /// [MoneyRepository.changes]: an expense logged on Today or from the (+)
+  /// sheet, a pull done by another screen or the sign-out wipe shows up here
+  /// without a manual refresh. Bursts are debounced by [refreshDebounce],
+  /// then the cache is re-read silently (no loading state; equal states are
+  /// skipped by the Cubit).
   MoneyCubit(
     this._repo, {
     // Private named parameter: callers still write `profiles:`.
     this._profiles,
     BudgetLimitsStore? limits,
-    Stream<Object?>? localChanges,
     DateTime Function()? today,
-  })  : _limitsStore = limits,
-        _today = today ?? Dates.today,
-        super(const MoneyState()) {
-    _changes = localChanges?.listen((_) => _reloadCache());
+    Duration refreshDebounce = const Duration(milliseconds: 200),
+  }) : _limitsStore = limits,
+       _today = today ?? Dates.today,
+       super(const MoneyState()) {
+    _changes = _repo.changes.listen((_) {
+      _debounce?.cancel();
+      _debounce = Timer(refreshDebounce, _reloadCache);
+    });
   }
 
   final MoneyRepository _repo;
   final ProfileRepository? _profiles;
   final BudgetLimitsStore? _limitsStore;
   final DateTime Function() _today;
-  StreamSubscription<Object?>? _changes;
+  late final StreamSubscription<void> _changes;
+  Timer? _debounce;
   static const _uuid = Uuid();
 
   List<Expense> _expenses = const [];
@@ -79,17 +84,16 @@ class MoneyCubit extends Cubit<MoneyState> {
     required IncomeSource source,
     required DateTime date,
     String? note,
-  }) =>
-      Income(
-        id: _uuid.v4(),
-        userId: userId,
-        date: Dates.dateOnly(date),
-        createdAt: DateTime.now().toUtc(), // timestamptz: an instant, not wall time
-        amount: amount,
-        currency: currency,
-        source: source,
-        note: (note == null || note.trim().isEmpty) ? null : note.trim(),
-      );
+  }) => Income(
+    id: _uuid.v4(),
+    userId: userId,
+    date: Dates.dateOnly(date),
+    createdAt: DateTime.now().toUtc(), // timestamptz: an instant, not wall time
+    amount: amount,
+    currency: currency,
+    source: source,
+    note: (note == null || note.trim().isEmpty) ? null : note.trim(),
+  );
 
   Future<Income> addIncome({
     required double amount,
@@ -169,31 +173,34 @@ class MoneyCubit extends Cubit<MoneyState> {
     }
 
     final rate = _repo.usdEgpRate;
-    emit(MoneyState(
-      status: MoneyStatus.ready,
-      month: MonthMoneyCalculator.compute(
-        expenses: _expenses,
-        income: _income,
-        today: today,
-        rate: rate,
+    emit(
+      MoneyState(
+        status: MoneyStatus.ready,
+        month: MonthMoneyCalculator.compute(
+          expenses: _expenses,
+          income: _income,
+          today: today,
+          rate: rate,
+          limits: currentLimits,
+        ),
+        expenses: _expenses.where((e) => inMonth(e.date)).toList()
+          ..sort((a, b) => newestFirst(a.date, a.createdAt, b.date, b.createdAt)),
+        income: _income.where((i) => inMonth(i.date)).toList()
+          ..sort((a, b) => newestFirst(a.date, a.createdAt, b.date, b.createdAt)),
         limits: currentLimits,
+        suggestedLimits: MonthMoneyCalculator.suggestLimits(
+          expenses: _expenses,
+          today: today,
+          rate: rate,
+        ),
       ),
-      expenses: _expenses.where((e) => inMonth(e.date)).toList()
-        ..sort((a, b) => newestFirst(a.date, a.createdAt, b.date, b.createdAt)),
-      income: _income.where((i) => inMonth(i.date)).toList()
-        ..sort((a, b) => newestFirst(a.date, a.createdAt, b.date, b.createdAt)),
-      limits: currentLimits,
-      suggestedLimits: MonthMoneyCalculator.suggestLimits(
-        expenses: _expenses,
-        today: today,
-        rate: rate,
-      ),
-    ));
+    );
   }
 
   @override
   Future<void> close() async {
-    await _changes?.cancel();
+    _debounce?.cancel();
+    await _changes.cancel();
     return super.close();
   }
 }

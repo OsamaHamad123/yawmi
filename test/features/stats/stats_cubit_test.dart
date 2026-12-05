@@ -13,17 +13,21 @@ class _MockRepo extends Mock implements StatsRepository {}
 void main() {
   final today = DateTime(2026, 12, 10);
   late _MockRepo repo;
+  late StreamController<void> changes;
 
   setUpAll(() => registerFallbackValue(DateTime(2026)));
 
   setUp(() {
     repo = _MockRepo();
+    changes = StreamController<void>.broadcast();
+    when(() => repo.changes).thenAnswer((_) => changes.stream);
     when(() => repo.cachedDays(any(), any()))
         .thenReturn([DayLog(userId: 'u', date: today, quranPages: 2)]);
-    when(() => repo.refreshDays(any(), any())).thenAnswer(
-      (_) async => [DayLog(userId: 'u', date: today, quranPages: 5)],
-    );
+    when(() => repo.refreshDays(any(), any()))
+        .thenAnswer((_) async => [DayLog(userId: 'u', date: today, quranPages: 5)]);
   });
+
+  tearDown(() => changes.close());
 
   blocTest<StatsCubit, StatsState>(
     'load emits cache first, then refreshed data',
@@ -75,16 +79,28 @@ void main() {
     },
   );
 
-  test('a local write elsewhere re-reads the cache', () async {
-    final changes = StreamController<Object?>();
-    final cubit = StatsCubit(repo, today: () => today, localChanges: changes.stream);
-    await cubit.load();
-    when(() => repo.cachedDays(any(), any()))
-        .thenReturn([DayLog(userId: 'u', date: today, quranPages: 9)]);
-    changes.add(null);
-    await Future<void>.delayed(Duration.zero);
-    expect(cubit.state.summary!.quranTotal, 9);
-    await cubit.close();
-    await changes.close();
-  });
+  blocTest<StatsCubit, StatsState>(
+    'a days change elsewhere (prayer logged on Today) reloads from cache, debounced',
+    build: () =>
+        StatsCubit(repo, today: () => today, refreshDebounce: const Duration(milliseconds: 20)),
+    act: (c) async {
+      await c.load();
+      c.setPeriod(30);
+      when(() => repo.cachedDays(any(), any()))
+          .thenReturn([DayLog(userId: 'u', date: today, quranPages: 9)]);
+      changes
+        ..add(null)
+        ..add(null)
+        ..add(null);
+    },
+    wait: const Duration(milliseconds: 60),
+    skip: 3, // cache, refresh, period 30
+    expect: () => [
+      isA<StatsState>()
+          .having((s) => s.status, 'no spinner', StatsStatus.ready)
+          .having((s) => s.period, 'period kept', 30)
+          .having((s) => s.summary!.quranTotal, 'reloaded', 9),
+    ],
+    verify: (_) => verify(() => repo.refreshDays(any(), any())).called(1),
+  );
 }

@@ -15,6 +15,9 @@ class SupabaseStatsRepository implements StatsRepository {
   static const _box = 'days';
 
   @override
+  late final Stream<void> changes = _store.watch(const [_box]);
+
+  @override
   List<DayLog> cachedDays(DateTime from, DateTime to) {
     final a = Dates.dateOnly(from);
     final b = Dates.dateOnly(to);
@@ -55,8 +58,7 @@ class SupabaseStatsRepository implements StatsRepository {
 
   /// Date keys of `days` rows that still have an unsent write.
   Set<String> _pendingDayKeys() => {
-        for (final op in _store.values('sync_queue'))
-          if (op['table'] == _box && op['row'] is Map)
-            ?(op['row'] as Map)['date'] as String?,
-      };
+    for (final op in _store.values('sync_queue'))
+      if (op['table'] == _box && op['row'] is Map) ?(op['row'] as Map)['date'] as String?,
+  };
 }

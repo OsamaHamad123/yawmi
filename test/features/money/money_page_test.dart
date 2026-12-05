@@ -23,14 +23,16 @@ Future<void> pumpPage(WidgetTester tester, Widget page, {double textScale = 1.3}
     ..physicalSize = const Size(360, 640)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    theme: AppTheme.light(googleFonts: false),
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-      child: Directionality(textDirection: TextDirection.rtl, child: child!),
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light(googleFonts: false),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: Directionality(textDirection: TextDirection.rtl, child: child!),
+      ),
+      home: page,
     ),
-    home: page,
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
@@ -50,7 +52,8 @@ void main() {
   late _MockRepo repo;
   late _MockLimits limits;
 
-  Expense exp(int i, int day, double amount, ExpenseCategory c, {Currency cur = Currency.egp}) => Expense(
+  Expense exp(int i, int day, double amount, ExpenseCategory c, {Currency cur = Currency.egp}) =>
+      Expense(
         id: 'e$i',
         userId: 'u',
         date: DateTime(2026, 12, day),
@@ -87,6 +90,7 @@ void main() {
     repo = _MockRepo();
     limits = _MockLimits();
     when(() => repo.userId).thenReturn('u');
+    when(() => repo.changes).thenAnswer((_) => const Stream.empty());
     when(() => repo.usdEgpRate).thenReturn(null);
     when(() => repo.cachedExpenses(any(), any())).thenReturn(expenses);
     when(() => repo.cachedIncome(any(), any())).thenReturn(income);
@@ -104,8 +108,9 @@ void main() {
     return c;
   }
 
-  testWidgets('small phone, 130% text, RTL: every section renders without overflow',
-      (tester) async {
+  testWidgets('small phone, 130% text, RTL: every section renders without overflow', (
+    tester,
+  ) async {
     final c = await cubit();
     await pumpPage(tester, BlocProvider.value(value: c, child: const MoneyView()));
 
@@ -114,7 +119,7 @@ void main() {
     expect(find.text(MoneyStrings.setRate), findsOneWidget);
     await scrollThrough(tester);
     expect(find.text(MoneyStrings.income), findsOneWidget);
-    await c.close();
+    await tester.runAsync(c.close); // cancel() completes in the real zone
   });
 
   testWidgets('swiping an expense deletes it with undo', (tester) async {
@@ -130,7 +135,7 @@ void main() {
     await tester.tap(find.text(S.undo));
     await tester.pumpAndSettle();
     verify(() => repo.restoreExpense(any())).called(1);
-    await c.close();
+    await tester.runAsync(c.close); // cancel() completes in the real zone
   });
 
   testWidgets('add income: keypad amount, then picking a source saves it', (tester) async {
@@ -159,6 +164,6 @@ void main() {
     expect(saved.currency, Currency.usd);
     expect(saved.source, IncomeSource.hourly);
     expect(c.state.income.length, 2);
-    await c.close();
+    await tester.runAsync(c.close); // cancel() completes in the real zone
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
@@ -60,17 +61,37 @@ class LocalStore {
   /// Keys only (no JSON decoding): cheap counts and existence checks.
   Iterable<String> keys(String box) => _box(box).keys.map((k) => k.toString());
 
-  List<Map<String, dynamic>> values(String box) => _box(box)
-      .values
-      .map((raw) => jsonDecode(raw) as Map<String, dynamic>)
-      .toList();
+  List<Map<String, dynamic>> values(String box) =>
+      _box(box).values.map((raw) => jsonDecode(raw) as Map<String, dynamic>).toList();
 
   Map<String, Map<String, dynamic>> entries(String box) {
     final b = _box(box);
-    return {
-      for (final k in b.keys)
-        k.toString(): jsonDecode(b.get(k)!) as Map<String, dynamic>,
-    };
+    return {for (final k in b.keys) k.toString(): jsonDecode(b.get(k)!) as Map<String, dynamic>};
+  }
+
+  /// Fires (no payload) on every put/delete/clear in any of [boxNames]:
+  /// optimistic writes, server pulls merged into the cache, undo restores
+  /// and the sign-out wipe all go through Hive, so this is the one place
+  /// that sees them all. Bursty (a pull of 100 rows = 100 events): listeners
+  /// should debounce. Boxes that are not opened (test subclasses) are skipped.
+  Stream<void> watch(Iterable<String> boxNames) {
+    final subs = <StreamSubscription<BoxEvent>>[];
+    late final StreamController<void> out;
+    out = StreamController<void>.broadcast(
+      onListen: () {
+        for (final name in boxNames) {
+          final box = _open[name];
+          if (box != null) subs.add(box.watch().listen((_) => out.add(null)));
+        }
+      },
+      onCancel: () async {
+        for (final s in subs) {
+          await s.cancel();
+        }
+        subs.clear();
+      },
+    );
+    return out.stream;
   }
 
   Future<void> put(String box, String key, Map<String, dynamic> value) =>
@@ -98,11 +119,9 @@ class LocalStore {
 
   // Small typed helpers for scalar settings stored in the `settings` box.
   String? getString(String key) => get('settings', key)?['v'] as String?;
-  Future<void> setString(String key, String value) =>
-      put('settings', key, {'v': value});
+  Future<void> setString(String key, String value) => put('settings', key, {'v': value});
   bool? getBool(String key) => get('settings', key)?['v'] as bool?;
-  Future<void> setBool(String key, {required bool value}) =>
-      put('settings', key, {'v': value});
+  Future<void> setBool(String key, {required bool value}) => put('settings', key, {'v': value});
   int? getInt(String key) => get('settings', key)?['v'] as int?;
   Future<void> setInt(String key, int value) => put('settings', key, {'v': value});
 }

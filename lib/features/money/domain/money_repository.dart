@@ -9,6 +9,11 @@ abstract interface class MoneyRepository {
   /// USD → EGP rate from the profile, or null when not set.
   double? get usdEgpRate;
 
+  /// Fires after the cached expenses, income or profile (rate) change:
+  /// a local write anywhere in the app, a server pull, undo, sign-out wipe.
+  /// Bursty: debounce before re-reading.
+  Stream<void> get changes;
+
   List<Expense> cachedExpenses(DateTime from, DateTime to);
 
   /// Pulls the range from Supabase, merges it into the cache and returns the
