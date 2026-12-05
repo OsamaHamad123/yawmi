@@ -1,20 +1,35 @@
 import 'package:get_it/get_it.dart';
 
+import '../../core/router/quick_log.dart';
 import 'data/supabase_reviews_repository.dart';
 import 'data/supabase_tasks_repository.dart';
 import 'domain/cached_open_tasks_counter.dart';
 import 'domain/open_tasks_counter.dart';
 import 'domain/reviews_repository.dart';
 import 'domain/tasks_repository.dart';
+import 'presentation/checkin/checkin_cubit.dart';
 import 'presentation/week_cubit.dart';
+import 'presentation/widgets/quick_add_task.dart';
 
 /// Registers the week feature's repositories and cubits.
-/// RoadmapRepository comes from the roadmap feature (registered right after
-/// this; GetIt resolves lazily so the order does not matter).
+/// RoadmapRepository comes from the roadmap feature and StatsRepository
+/// (read-only `days`) from the stats feature; GetIt resolves lazily so the
+/// registration order does not matter.
 void registerWeekFeature(GetIt sl) {
   sl
     ..registerLazySingleton<TasksRepository>(() => SupabaseTasksRepository(sl(), sl(), sl(), sl()))
-    ..registerLazySingleton<ReviewsRepository>(() => SupabaseReviewsRepository(sl(), sl(), sl()))
+    ..registerLazySingleton<ReviewsRepository>(
+      () => SupabaseReviewsRepository(sl(), sl(), sl(), sl()),
+    )
     ..registerLazySingleton<OpenTasksCounter>(() => CachedOpenTasksCounter(sl(), sl(), sl(), sl()))
-    ..registerFactory<WeekCubit>(() => WeekCubit(sl(), sl(), sl(), sl(), sl()));
+    ..registerFactory<WeekCubit>(() => WeekCubit(sl(), sl(), sl(), sl(), sl(), sl()))
+    ..registerFactory<CheckinCubit>(() => CheckinCubit(sl(), sl(), sl(), sl(), sl()));
+
+  // (+) → "مهمة" opens the add-task sheet right where you are.
+  if (sl.isRegistered<QuickLogRegistry>()) {
+    sl<QuickLogRegistry>().register(
+      QuickLogKind.task,
+      (context, _) => quickAddTask(context, tasks: sl(), profile: sl(), areas: sl()),
+    );
+  }
 }

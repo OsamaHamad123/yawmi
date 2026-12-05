@@ -1,32 +1,38 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/program/area.dart';
 
 /// Result of the add-task sheet.
 typedef NewTask = ({String title, String? areaId});
 
-/// Bottom sheet: a text field + optional area dropdown.
-Future<NewTask?> showAddTaskSheet(BuildContext context, List<Area> areas) =>
-    showModalBottomSheet<NewTask>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _AddTaskSheet(areas: areas),
-    );
+/// DS bottom sheet: a text field + optional area chips (default: none).
+/// Used by the Week tab and the (+) quick-log "مهمة".
+Future<NewTask?> showAddTaskSheet(BuildContext context, List<Area> areas) => showDsSheet<NewTask>(
+  context: context,
+  title: WeekStrings.addTask,
+  builder: (_) => AddTaskForm(areas: areas),
+);
 
-class _AddTaskSheet extends StatefulWidget {
-  const _AddTaskSheet({required this.areas});
+class AddTaskForm extends StatefulWidget {
+  const AddTaskForm({super.key, required this.areas});
 
   final List<Area> areas;
 
   @override
-  State<_AddTaskSheet> createState() => _AddTaskSheetState();
+  State<AddTaskForm> createState() => _AddTaskFormState();
 }
 
-class _AddTaskSheetState extends State<_AddTaskSheet> {
+class _AddTaskFormState extends State<AddTaskForm> {
   final _title = TextEditingController();
   String? _areaId;
+
+  @override
+  void initState() {
+    super.initState();
+    _title.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -41,15 +47,12 @@ class _AddTaskSheetState extends State<_AddTaskSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    // Keep the field above the keyboard.
-    padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
-    child: Column(
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(WeekStrings.addTask, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 12),
         TextField(
           controller: _title,
           autofocus: true,
@@ -57,24 +60,37 @@ class _AddTaskSheetState extends State<_AddTaskSheet> {
           decoration: const InputDecoration(hintText: WeekStrings.taskHint),
           onSubmitted: (_) => _submit(),
         ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String?>(
-          initialValue: _areaId,
-          decoration: const InputDecoration(labelText: WeekStrings.areaOptional),
-          items: [
-            const DropdownMenuItem<String?>(child: Text(WeekStrings.noArea)),
-            for (final a in widget.areas)
-              DropdownMenuItem<String?>(value: a.id, child: Text(a.nameAr)),
-          ],
-          onChanged: (v) => setState(() => _areaId = v),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _submit,
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          child: const Text(S.save),
+        if (widget.areas.isNotEmpty) ...[
+          SizedBox(height: ds.space.x4),
+          Text(WeekStrings.areaOptional, style: ds.type.label.copyWith(color: ds.colors.inkMuted)),
+          SizedBox(height: ds.space.x2),
+          Wrap(
+            spacing: ds.space.x2,
+            runSpacing: ds.space.x2,
+            children: [
+              DsChip(
+                label: WeekStrings.noArea,
+                selected: _areaId == null,
+                onSelected: (_) => setState(() => _areaId = null),
+              ),
+              for (final a in widget.areas)
+                DsChip(
+                  label: a.nameAr,
+                  areaId: a.id,
+                  selected: _areaId == a.id,
+                  onSelected: (on) => setState(() => _areaId = on ? a.id : null),
+                ),
+            ],
+          ),
+        ],
+        SizedBox(height: ds.space.x5),
+        DsButton(
+          label: WeekStrings.add,
+          icon: DsIcons.plus,
+          expand: true,
+          onPressed: _title.text.trim().isEmpty ? null : _submit,
         ),
       ],
-    ),
-  );
+    );
+  }
 }

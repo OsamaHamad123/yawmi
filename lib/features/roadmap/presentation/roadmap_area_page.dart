@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
+import '../../../core/program/area.dart';
 import '../../../core/program/program_calendar.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/state_views.dart';
+import '../domain/item_status.dart';
 import '../domain/roadmap_item.dart';
 import 'roadmap_cubit.dart';
 import 'roadmap_state.dart';
-import 'widgets/period_group.dart';
-import 'widgets/roadmap_item_card.dart';
+import 'widgets/period_section.dart';
+import 'widgets/plan_item_row.dart';
 
-/// One area's full plan: weeks 1–13 timeline, months 4–12, milestones.
+/// One area's plan: 12(+1)-week timeline, months 4–12, milestones.
 class RoadmapAreaPage extends StatelessWidget {
   const RoadmapAreaPage({super.key, required this.areaId});
 
@@ -25,104 +26,179 @@ class RoadmapAreaPage extends StatelessWidget {
       builder: (context, state) {
         final area = state.area(areaId);
         return Scaffold(
-          appBar: AppBar(
-            title: Text(area?.nameAr ?? RoadmapStrings.title),
-            bottom: area == null
-                ? null
-                : PreferredSize(
-                    preferredSize: const Size.fromHeight(4),
-                    child: Container(height: 4, color: AppColors.fromHex(area.color)),
-                  ),
-          ),
+          appBar: AppBar(title: Text(area?.nameAr ?? RoadmapStrings.title)),
           body: state.loading
-              ? const LoadingView()
+              ? const DsLoading()
               : area == null
-              ? const EmptyView(message: RoadmapStrings.areaNotFound)
-              : _AreaPlan(areaId: areaId, state: state),
+              ? const DsEmptyState(message: RoadmapStrings.areaNotFound)
+              : _AreaPlan(area: area, state: state),
         );
       },
     ),
   );
 }
 
-class _AreaPlan extends StatelessWidget {
-  const _AreaPlan({required this.areaId, required this.state});
+enum _Tab { weeks, months, milestones }
 
-  final String areaId;
+class _AreaPlan extends StatefulWidget {
+  const _AreaPlan({required this.area, required this.state});
+
+  final Area area;
   final RoadmapState state;
 
   @override
+  State<_AreaPlan> createState() => _AreaPlanState();
+}
+
+class _AreaPlanState extends State<_AreaPlan> {
+  // After week 12 the months are "now", so open there.
+  late _Tab _tab = ProgramCalendar.monthForWeek(widget.state.week) == null
+      ? _Tab.weeks
+      : _Tab.months;
+
+  @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
+    final state = widget.state;
+    final area = widget.area;
     final cubit = context.read<RoadmapCubit>();
-    final weeks = state.byPeriod(areaId, RoadmapKind.week);
-    final months = state.byPeriod(areaId, RoadmapKind.month);
-    final milestones = state.itemsOf(areaId, RoadmapKind.milestone);
+    final active = state.isActive(area);
+    final summary = state.summaries.firstWhere((s) => s.area.id == area.id);
     final currentMonth = ProgramCalendar.monthForWeek(state.week);
 
-    Widget card(RoadmapItem item, {bool highlighted = false}) => RoadmapItemCard(
+    Widget row(RoadmapItem item) => PlanItemRow(
       key: ValueKey(item.id),
       item: item,
       status: state.statusOf(item.id),
-      highlighted: highlighted,
-      onCycleStatus: () => cubit.cycleStatus(item.id),
+      // Not started yet: readable, not editable.
+      onCycleStatus: active ? () => cubit.cycleStatus(item.id) : null,
     );
 
-    if (weeks.isEmpty && months.isEmpty && milestones.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: cubit.load,
-        child: ListView(
-          children: const [
-            SizedBox(height: 120),
-            EmptyView(message: RoadmapStrings.emptyArea),
-          ],
+    List<Widget> periods(
+      Map<int, List<RoadmapItem>> byPeriod,
+      int? current,
+      String Function(int) label,
+    ) => [
+      for (final e in byPeriod.entries)
+        PeriodSection(
+          key: ValueKey('${_tab.name}-${e.key}'),
+          label: label(e.key),
+          areaId: area.id,
+          timing: current == null
+              ? PeriodTiming.future
+              : e.key < current
+              ? PeriodTiming.past
+              : e.key == current
+              ? PeriodTiming.current
+              : PeriodTiming.future,
+          done: e.value.where((i) => state.statusOf(i.id) == ItemStatus.done).length,
+          total: e.value.length,
+          children: [for (final i in e.value) row(i)],
         ),
-      );
-    }
+    ];
+
+    final content = switch (_tab) {
+      _Tab.weeks => periods(
+        state.byPeriod(area.id, RoadmapKind.week),
+        currentMonth == null ? state.week : 99,
+        S.week,
+      ),
+      _Tab.months => periods(
+        state.byPeriod(area.id, RoadmapKind.month),
+        currentMonth ?? 0,
+        RoadmapStrings.month,
+      ),
+      _Tab.milestones => [
+        if (state.itemsOf(area.id, RoadmapKind.milestone).isNotEmpty)
+          DsCard(
+            areaId: area.id,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              ds.space.x4,
+              ds.space.x2,
+              ds.space.x2,
+              ds.space.x2,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final i in state.itemsOf(area.id, RoadmapKind.milestone)) row(i)],
+            ),
+          ),
+      ],
+    };
 
     return RefreshIndicator(
       onRefresh: cubit.load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          ds.space.screen,
+          ds.space.x2,
+          ds.space.screen,
+          ds.space.x8,
+        ),
         children: [
-          if (weeks.isNotEmpty) ...[
-            const _SectionTitle(RoadmapStrings.weeksSection),
-            for (final e in weeks.entries)
-              PeriodGroup(
-                label: S.week(e.key),
-                current: e.key == state.week,
-                children: [for (final i in e.value) card(i, highlighted: e.key == state.week)],
+          _AreaHeader(summary: summary),
+          if (!active) ...[
+            SizedBox(height: ds.space.x3),
+            DsCard(
+              color: ds.colors.surface2,
+              child: Text(
+                RoadmapStrings.inactiveBanner(area.phaseStart, summary.startWeek),
+                style: ds.type.body,
               ),
+            ),
           ],
-          if (months.isNotEmpty) ...[
-            const _SectionTitle(RoadmapStrings.monthsSection),
-            for (final e in months.entries)
-              PeriodGroup(
-                label: RoadmapStrings.month(e.key),
-                current: e.key == currentMonth,
-                children: [for (final i in e.value) card(i, highlighted: e.key == currentMonth)],
-              ),
-          ],
-          if (milestones.isNotEmpty) ...[
-            const _SectionTitle(RoadmapStrings.milestonesSection),
-            for (final i in milestones) card(i),
-          ],
+          SizedBox(height: ds.space.x4),
+          Wrap(
+            spacing: ds.space.x2,
+            runSpacing: ds.space.x2,
+            children: [
+              for (final (tab, label) in [
+                (_Tab.weeks, RoadmapStrings.tabWeeks),
+                (_Tab.months, RoadmapStrings.tabMonths),
+                (_Tab.milestones, RoadmapStrings.tabMilestones),
+              ])
+                DsChip(
+                  label: label,
+                  selected: _tab == tab,
+                  onSelected: (_) => setState(() => _tab = tab),
+                ),
+            ],
+          ),
+          SizedBox(height: ds.space.x3),
+          if (content.isEmpty)
+            const DsEmptyState(message: RoadmapStrings.emptySection, compact: true)
+          else
+            ...content,
         ],
       ),
     );
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+class _AreaHeader extends StatelessWidget {
+  const _AreaHeader({required this.summary});
 
-  final String text;
+  final AreaSummary summary;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16, bottom: 6),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final color = ds.colors.area(summary.area.id);
+    return DsCard(
+      areaId: summary.area.id,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${S.phase(summary.area.phaseStart)} · ${RoadmapStrings.planTotal(summary.done, summary.total)}',
+            style: ds.type.label,
+          ),
+          if (summary.done > 0) ...[
+            SizedBox(height: ds.space.x2),
+            DsProgressBar(value: summary.ratio, color: color),
+          ],
+        ],
+      ),
+    );
+  }
 }

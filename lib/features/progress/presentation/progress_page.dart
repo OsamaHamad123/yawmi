@@ -1,58 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/router/shell/sync_indicator.dart';
+import '../../roadmap/presentation/roadmap_cubit.dart';
+import '../../roadmap/presentation/roadmap_state.dart';
+import '../../roadmap/presentation/widgets/plan_snapshot_card.dart';
 import '../../stats/presentation/stats_page.dart';
 
 /// "التقدّم" tab: "how am I doing?" = stats + the plan.
 ///
-/// Interim shell page (wave 3 redesigns it per 03-ux §4.7): a link card to
-/// the Roadmap on top, then the existing [StatsPage] embedded as-is (its
-/// own AppBar reads as the section title).
+/// Top: a compact plan snapshot (WS-F) — active areas with this week's
+/// progress, later areas as one line — that opens the Roadmap. Below: the
+/// [StatsPage] embedded as-is (owned by the Money/Stats workstream).
 class ProgressPage extends StatelessWidget {
-  const ProgressPage({super.key, this.stats = const StatsPage()});
+  const ProgressPage({super.key, this.stats = const StatsPage(), this.roadmapCubit});
 
   /// Injectable so widget tests don't need the stats feature's DI.
   final Widget stats;
 
+  /// Injectable for tests; defaults to `sl<RoadmapCubit>()`.
+  final RoadmapCubit Function()? roadmapCubit;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final createCubit =
+        roadmapCubit ?? (sl.isRegistered<RoadmapCubit>() ? sl.get<RoadmapCubit> : null);
     return Scaffold(
       appBar: AppBar(
         title: const Text(S.navProgress),
         actions: [
           if (sl.isRegistered<SyncStatusWatcher>()) SyncIndicator(watcher: sl()),
-          IconButton(
-            tooltip: S.settings,
+          DsIconButton(
+            icon: DsIcons.gear,
+            semanticLabel: S.settings,
             onPressed: () => context.push(Routes.settings),
-            icon: const Icon(Icons.settings_outlined),
           ),
         ],
       ),
       body: Column(
         children: [
-          Card(
-            margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: ListTile(
-              minTileHeight: 64,
-              leading: Icon(Icons.map_outlined, color: theme.colorScheme.primary),
-              title: const Text(S.progressRoadmapTitle),
-              subtitle: const Text(S.progressRoadmapSubtitle),
-              // chevron_right mirrors to ‹ in RTL ("go deeper").
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go(Routes.roadmap),
+          if (createCubit != null)
+            BlocProvider<RoadmapCubit>(
+              create: (_) => createCubit()..load(),
+              child: const _PlanSnapshot(),
             ),
-          ),
           Expanded(
             // The outer AppBar already handled the status-bar inset.
             child: MediaQuery.removePadding(context: context, removeTop: true, child: stats),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PlanSnapshot extends StatelessWidget {
+  const _PlanSnapshot();
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return BlocBuilder<RoadmapCubit, RoadmapState>(
+      builder: (context, state) {
+        // No spinner up here: the stats below are the main content, and
+        // the cache paints this card on the next frame anyway.
+        if (state.loading || state.areas.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            ds.space.screen,
+            ds.space.x1,
+            ds.space.screen,
+            ds.space.x2,
+          ),
+          child: PlanSnapshotCard(state: state, onOpen: () => context.go(Routes.roadmap)),
+        );
+      },
     );
   }
 }

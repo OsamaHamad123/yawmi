@@ -7,10 +7,13 @@ import '../../../core/program/program_calendar.dart';
 import '../../../core/utils/dates.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../roadmap/domain/roadmap_repository.dart';
+import '../../stats/domain/stats_repository.dart';
 import '../domain/reviews_repository.dart';
 import '../domain/task.dart';
 import '../domain/tasks_repository.dart';
+import '../domain/week_log_stats.dart';
 import '../domain/week_plan.dart';
+import '../domain/weekly_checkin.dart';
 import 'week_state.dart';
 
 class WeekCubit extends Cubit<WeekState> {
@@ -19,13 +22,23 @@ class WeekCubit extends Cubit<WeekState> {
     this._areas,
     this._roadmap,
     this._tasks,
-    this._reviews, {
+    this._reviews,
+    this._days, {
     DateTime Function()? today,
+    DateTime Function()? now,
   }) : _today = today ?? Dates.today,
+       _now = now ?? DateTime.now,
        super(const WeekState()) {
     // A status tapped on the Roadmap tab should show here too.
     _progressSub = _roadmap.progressChanges.listen((_) {
       if (!isClosed) emit(state.copyWith(progress: _roadmap.cachedProgress()));
+    });
+    // A task added from the (+) sheet while this tab is alive in the shell.
+    _tasksSub = _tasks.changes.listen((_) {
+      final pos = state.position;
+      if (!isClosed && pos != null) {
+        emit(state.copyWith(tasks: _tasks.cachedForWeek(pos.weekStart)));
+      }
     });
   }
 
@@ -34,8 +47,14 @@ class WeekCubit extends Cubit<WeekState> {
   final RoadmapRepository _roadmap;
   final TasksRepository _tasks;
   final ReviewsRepository _reviews;
+
+  /// Read-only `days` access (owned by Today, cached by Stats): the item
+  /// metrics need the week's logs, nothing else.
+  final StatsRepository _days;
   final DateTime Function() _today;
+  final DateTime Function() _now;
   late final StreamSubscription<void> _progressSub;
+  late final StreamSubscription<void> _tasksSub;
 
   /// Cache-first: paint instantly from Hive, then refresh everything from
   /// Supabase in parallel and repaint. Network errors keep the cached view.
@@ -51,6 +70,7 @@ class WeekCubit extends Cubit<WeekState> {
         _roadmap.refreshProgress(),
         _tasks.refreshForWeek(weekStart),
         _reviews.refresh(weekStart),
+        _days.refreshDays(weekStart, Dates.addDays(weekStart, 6)),
       ]);
       // A refreshed profile may move program_start → different week.
       final fresh = _position();
@@ -58,6 +78,7 @@ class WeekCubit extends Cubit<WeekState> {
         await Future.wait<Object?>([
           _tasks.refreshForWeek(fresh.weekStart),
           _reviews.refresh(fresh.weekStart),
+          _days.refreshDays(fresh.weekStart, Dates.addDays(fresh.weekStart, 6)),
         ]);
       }
     } catch (_) {
@@ -91,12 +112,21 @@ class WeekCubit extends Cubit<WeekState> {
     await _tasks.delete(id);
   }
 
+  /// Undo of [deleteTask]: same id, back in creation order.
+  Future<void> restoreTask(Task task) async {
+    final tasks = [...state.tasks.where((t) => t.id != task.id), task]
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    emit(state.copyWith(tasks: tasks));
+    await _tasks.restore(task);
+  }
+
   WeekPosition _position() =>
       WeekPosition.of(ProgramCalendar(_profile.current().programStart), _today());
 
   WeekState _fromCache() {
     final pos = _position();
-    final active = WeekPlan.activeAreas(_areas.cached(), pos.phase);
+    final all = _areas.cached();
+    final active = WeekPlan.activeAreas(all, pos.phase);
     final items = WeekPlan.itemsForWeek(_roadmap.cachedItems(), pos.week);
     final groups = [
       for (final area in active)
@@ -106,16 +136,24 @@ class WeekCubit extends Cubit<WeekState> {
       loading: false,
       position: pos,
       activeAreas: active,
+      inactiveCount: all.length - active.length,
       groups: groups,
       progress: _roadmap.cachedProgress(),
       tasks: _tasks.cachedForWeek(pos.weekStart),
       review: _reviews.cached(pos.weekStart),
+      stats: WeekLogStats.of(
+        weekStart: pos.weekStart,
+        today: _today(),
+        logs: _days.cachedDays(pos.weekStart, Dates.addDays(pos.weekStart, 6)),
+      ),
+      checkinWindowOpen: CheckinWindow.isOpen(_now()),
     );
   }
 
   @override
   Future<void> close() async {
     await _progressSub.cancel();
+    await _tasksSub.cancel();
     return super.close();
   }
 }

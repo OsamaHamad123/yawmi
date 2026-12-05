@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/router/routes.dart';
+import '../domain/item_metrics.dart';
+import 'checkin/checkin_page.dart';
 import 'week_cubit.dart';
 import 'week_state.dart';
 import 'widgets/area_items_group.dart';
+import 'widgets/checkin_card.dart';
 import 'widgets/free_tasks_section.dart';
 import 'widgets/review_card.dart';
 import 'widgets/week_header.dart';
@@ -19,36 +24,86 @@ class WeekPage extends StatelessWidget {
     create: (_) => sl<WeekCubit>()..load(),
     child: Scaffold(
       appBar: AppBar(title: const Text(WeekStrings.title)),
-      body: BlocBuilder<WeekCubit, WeekState>(
-        builder: (context, state) {
-          final position = state.position;
-          if (state.loading || position == null) return const LoadingView();
-          final cubit = context.read<WeekCubit>();
-          return RefreshIndicator(
-            onRefresh: cubit.load,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
-                WeekHeader(position: position, done: state.doneCount, total: state.totalCount),
-                if (state.review != null) ReviewCard(review: state.review!),
-                if (state.groups.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: EmptyView(message: WeekStrings.noItems),
-                  ),
-                for (final g in state.groups)
-                  AreaItemsGroup(
-                    key: ValueKey(g.area.id),
-                    group: g,
-                    statusOf: state.statusOf,
-                    onCycleStatus: cubit.cycleStatus,
-                  ),
-                FreeTasksSection(state: state),
-              ],
-            ),
-          );
-        },
-      ),
+      body: BlocBuilder<WeekCubit, WeekState>(builder: (context, state) => _WeekBody(state: state)),
     ),
   );
+}
+
+class _WeekBody extends StatelessWidget {
+  const _WeekBody({required this.state});
+
+  final WeekState state;
+
+  /// The check-in is a full-screen flow pushed on the root navigator (no
+  /// GoRoute: the router belongs to the shell workstream). The week is
+  /// reloaded afterwards so the new review shows right away.
+  Future<void> _openCheckin(BuildContext context) async {
+    final cubit = context.read<WeekCubit>();
+    await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const CheckinPage()));
+    await cubit.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final position = state.position;
+    if (state.loading || position == null) return const DsLoading();
+    final ds = context.ds;
+    final cubit = context.read<WeekCubit>();
+    final started = position.hasStarted;
+    // Before the start everything would read "٠ من ٣٥": no metrics, and
+    // the status can't be changed yet (it is a preview).
+    final metrics = started ? state.metrics : const <String, ItemMetric>{};
+    final gap = SizedBox(height: ds.space.x4);
+
+    return RefreshIndicator(
+      onRefresh: cubit.load,
+      child: ListView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          ds.space.screen,
+          ds.space.x2,
+          ds.space.screen,
+          ds.space.x8,
+        ),
+        children: [
+          WeekHeader(position: position, done: state.doneCount, total: state.totalCount),
+          if (state.showCheckinCard) ...[gap, CheckinCard(onStart: () => _openCheckin(context))],
+          if (state.review != null) ...[gap, ReviewCard(review: state.review!)],
+          if (started && state.allDone) ...[
+            gap,
+            Text(WeekStrings.allDone, style: ds.type.body.copyWith(color: ds.colors.success)),
+          ],
+          if (state.groups.isEmpty) ...[
+            gap,
+            const DsEmptyState(message: WeekStrings.noItems, compact: true),
+          ],
+          for (final g in state.groups) ...[
+            gap,
+            AreaItemsGroup(
+              key: ValueKey(g.area.id),
+              group: g,
+              done: state.doneIn(g),
+              statusOf: state.statusOf,
+              metrics: metrics,
+              onCycleStatus: started ? cubit.cycleStatus : null,
+            ),
+          ],
+          if (state.inactiveCount > 0) ...[
+            SizedBox(height: ds.space.x2),
+            DsListRow(
+              title: WeekStrings.laterAreas(state.inactiveCount),
+              leadingIcon: DsIcons.hourglass,
+              leadingColor: ds.colors.inkMuted,
+              trailing: DsIcon(DsIcons.caretRight, color: ds.colors.inkMuted),
+              onTap: () => context.go(Routes.roadmap),
+            ),
+          ],
+          SizedBox(height: ds.space.x6),
+          FreeTasksSection(state: state),
+        ],
+      ),
+    );
+  }
 }

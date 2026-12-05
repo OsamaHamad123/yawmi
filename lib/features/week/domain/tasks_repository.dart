@@ -14,4 +14,11 @@ abstract interface class TasksRepository {
   Future<Task> toggle(Task task);
 
   Future<void> delete(String id);
+
+  /// Puts a deleted [task] back (the undo of [delete]), same id.
+  Future<void> restore(Task task);
+
+  /// Fires after a write from anywhere (e.g. the quick-log (+) sheet), so a
+  /// Week tab that is alive in the shell can repaint from cache.
+  Stream<void> get changes;
 }

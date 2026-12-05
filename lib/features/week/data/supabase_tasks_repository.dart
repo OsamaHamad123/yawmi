@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -19,6 +21,10 @@ class SupabaseTasksRepository implements TasksRepository {
   static const _box = 'tasks';
   static const _table = 'tasks';
   static const _uuid = Uuid();
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => _changes.stream;
 
   @override
   List<Task> cachedForWeek(DateTime weekStart) {
@@ -70,6 +76,7 @@ class SupabaseTasksRepository implements TasksRepository {
     );
     await _store.put(_box, task.id, task.toJson());
     await _sync.upsert(_table, task.toJson(), onConflict: 'id');
+    _changes.add(null);
     return task;
   }
 
@@ -87,6 +94,7 @@ class SupabaseTasksRepository implements TasksRepository {
       'done': json['done'],
       'done_at': json['done_at'],
     }, onConflict: 'id');
+    _changes.add(null);
     return updated;
   }
 
@@ -94,5 +102,13 @@ class SupabaseTasksRepository implements TasksRepository {
   Future<void> delete(String id) async {
     await _store.delete(_box, id);
     await _sync.delete(_table, {'id': id});
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> restore(Task task) async {
+    await _store.put(_box, task.id, task.toJson());
+    await _sync.upsert(_table, task.toJson(), onConflict: 'id');
+    _changes.add(null);
   }
 }

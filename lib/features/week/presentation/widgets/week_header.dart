@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
-import '../../../../core/widgets/state_views.dart';
+import '../../../../core/utils/dates.dart';
 import '../../domain/week_plan.dart';
-import 'progress_ring.dart';
 
-/// "الأسبوع N · المرحلة N" + the X/Y ring (+ a note before the start).
+/// "الأسبوع ٣" + "المرحلة ١ · ٢٠–٢٦ ديسمبر" + the "٣ من ٩" ring.
+/// Before the program starts it reads as a calm preview, not a warning.
 class WeekHeader extends StatelessWidget {
   const WeekHeader({super.key, required this.position, required this.done, required this.total});
 
@@ -15,35 +16,87 @@ class WeekHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
+    final c = ds.colors;
+    final started = position.hasStarted;
     final month = position.month;
-    return SectionCard(
+    final end = Dates.addDays(position.weekStart, 6);
+    return DsCard(
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    started
+                        ? WeekStrings.weekN(position.week)
+                        : WeekStrings.previewWeek(position.week),
+                    style: ds.type.headline,
+                  ),
+                ),
+                SizedBox(height: ds.space.x1),
                 Text(
-                  WeekStrings.header(position.week, position.phase),
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  '${WeekStrings.phaseN(position.phase)} · ${WeekStrings.range(position.weekStart, end)}',
+                  style: ds.type.caption.copyWith(color: c.inkMuted),
                 ),
                 if (month != null) ...[
-                  const SizedBox(height: 4),
-                  Text(WeekStrings.monthNote(month), style: theme.textTheme.bodyMedium),
+                  SizedBox(height: ds.space.x1),
+                  Text(WeekStrings.monthNote(month), style: ds.type.label),
                 ],
-                if (!position.hasStarted) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    WeekStrings.startsOn(position.programStart),
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.secondary),
+                if (!started) ...[
+                  SizedBox(height: ds.space.x3),
+                  Container(
+                    padding: EdgeInsetsDirectional.symmetric(
+                      horizontal: ds.space.x3,
+                      vertical: ds.space.x1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.surface2,
+                      borderRadius: BorderRadius.circular(ds.radii.pill),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DsIcon(DsIcons.calendarBlank, size: 16, color: c.inkMuted),
+                        SizedBox(width: ds.space.x1),
+                        Flexible(
+                          child: Text(
+                            WeekStrings.startsOn(position.programStart),
+                            style: ds.type.label,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  SizedBox(height: ds.space.x2),
+                  Text(WeekStrings.previewNote, style: ds.type.body.copyWith(color: c.inkMuted)),
                 ],
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          ProgressRing(done: done, total: total),
+          if (started && total > 0) ...[
+            SizedBox(width: ds.space.x3),
+            DsProgressRing(
+              value: done / total,
+              size: 76,
+              semanticLabel: WeekStrings.doneOfLabel(done, total),
+              semanticValue: WeekStrings.doneOf(done, total),
+              // Scales down instead of wrapping at large text sizes.
+              child: Padding(
+                padding: EdgeInsetsDirectional.all(ds.space.x3),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    WeekStrings.doneOf(done, total),
+                    style: ds.type.numeric(ds.type.label),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

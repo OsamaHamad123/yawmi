@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yawmi/core/models/day_log.dart';
 import 'package:yawmi/core/program/area.dart';
 import 'package:yawmi/core/program/areas_repository.dart';
 import 'package:yawmi/features/profile/domain/profile.dart';
@@ -8,6 +9,8 @@ import 'package:yawmi/features/profile/domain/profile_repository.dart';
 import 'package:yawmi/features/roadmap/domain/item_status.dart';
 import 'package:yawmi/features/roadmap/domain/roadmap_item.dart';
 import 'package:yawmi/features/roadmap/domain/roadmap_repository.dart';
+import 'package:yawmi/features/stats/domain/stats_repository.dart';
+import 'package:yawmi/features/week/domain/item_metrics.dart';
 import 'package:yawmi/features/week/domain/reviews_repository.dart';
 import 'package:yawmi/features/week/domain/task.dart';
 import 'package:yawmi/features/week/domain/tasks_repository.dart';
@@ -23,6 +26,8 @@ class _Roadmap extends Mock implements RoadmapRepository {}
 class _Tasks extends Mock implements TasksRepository {}
 
 class _Reviews extends Mock implements ReviewsRepository {}
+
+class _Days extends Mock implements StatsRepository {}
 
 final start = DateTime(2026, 12, 6);
 const religion = Area(id: 'religion', nameAr: 'الدين', sort: 1, phaseStart: 1);
@@ -55,6 +60,7 @@ void main() {
   late _Roadmap roadmap;
   late _Tasks tasks;
   late _Reviews reviews;
+  late _Days days;
 
   setUpAll(() {
     registerFallbackValue(ItemStatus.todo);
@@ -68,6 +74,7 @@ void main() {
     roadmap = _Roadmap();
     tasks = _Tasks();
     reviews = _Reviews();
+    days = _Days();
     final p = Profile(userId: 'u', programStart: start);
     when(() => profile.current()).thenReturn(p);
     when(() => profile.refresh()).thenAnswer((_) async => p);
@@ -83,10 +90,21 @@ void main() {
     when(() => tasks.refreshForWeek(any())).thenAnswer((_) async => []);
     when(() => reviews.cached(any())).thenReturn(null);
     when(() => reviews.refresh(any())).thenAnswer((_) async => null);
+    when(() => tasks.changes).thenAnswer((_) => const Stream.empty());
+    when(() => days.cachedDays(any(), any())).thenReturn([]);
+    when(() => days.refreshDays(any(), any())).thenAnswer((_) async => []);
   });
 
-  WeekCubit build(DateTime today) =>
-      WeekCubit(profile, areas, roadmap, tasks, reviews, today: () => today);
+  WeekCubit build(DateTime today, {DateTime? now}) => WeekCubit(
+    profile,
+    areas,
+    roadmap,
+    tasks,
+    reviews,
+    days,
+    today: () => today,
+    now: () => now ?? today.add(const Duration(hours: 10)),
+  );
 
   blocTest<WeekCubit, WeekState>(
     'cache-first load groups week items by active areas only (phase 1 hides english)',
@@ -99,6 +117,7 @@ void main() {
       expect(s.position!.phase, 1);
       expect(s.position!.weekStart, start);
       expect(s.groups.map((g) => g.area.id), ['religion']);
+      expect(s.inactiveCount, 1); // english starts in phase 2
       expect(s.groups.single.items.map((i) => i.id), ['r-w1']);
       expect(s.totalCount, 2); // 1 item + 1 task
       expect(s.doneCount, 1);
@@ -106,7 +125,57 @@ void main() {
       verify(() => roadmap.refreshProgress()).called(1);
       verify(() => tasks.refreshForWeek(start)).called(1);
       verify(() => reviews.refresh(start)).called(1);
+      verify(() => days.refreshDays(start, DateTime(2026, 12, 12))).called(1);
     },
+  );
+
+  blocTest<WeekCubit, WeekState>(
+    "item metrics come from the week's daily logs (seed-coordinate mapping)",
+    setUp: () {
+      const prayers = RoadmapItem(
+        id: 'p',
+        areaId: 'religion',
+        kind: RoadmapKind.week,
+        period: 1,
+        sort: 1,
+        title: 'الصلوات الخمس في الوقت',
+      );
+      when(() => roadmap.cachedItems()).thenReturn([prayers]);
+      when(() => days.cachedDays(any(), any())).thenReturn([
+        DayLog(
+          userId: 'u',
+          date: start,
+          fajr: true,
+          dhuhr: true,
+          asr: true,
+          maghrib: true,
+          isha: true,
+        ),
+        DayLog(userId: 'u', date: DateTime(2026, 12, 7), fajr: true, isha: true),
+      ]);
+    },
+    build: () => build(DateTime(2026, 12, 7)),
+    act: (c) => c.load(),
+    verify: (c) {
+      expect(c.state.metrics['p'], const ItemMetric(ItemMetricKind.prayers, 7, 35));
+    },
+  );
+
+  blocTest<WeekCubit, WeekState>(
+    'check-in card: Friday yes, Tuesday no, hidden once a review exists',
+    build: () => build(DateTime(2026, 12, 11), now: DateTime(2026, 12, 11, 9)),
+    act: (c) => c.load(),
+    verify: (c) {
+      expect(c.state.checkinWindowOpen, isTrue);
+      expect(c.state.showCheckinCard, isTrue);
+    },
+  );
+
+  blocTest<WeekCubit, WeekState>(
+    'check-in card is hidden early in the week',
+    build: () => build(DateTime(2026, 12, 8), now: DateTime(2026, 12, 8, 20)),
+    act: (c) => c.load(),
+    verify: (c) => expect(c.state.showCheckinCard, isFalse),
   );
 
   test('first emit comes from cache before any refresh completes', () async {
@@ -224,6 +293,26 @@ void main() {
       verify: (c) {
         expect(c.state.tasks, isEmpty);
         verify(() => tasks.delete('t1')).called(1);
+      },
+    );
+
+    blocTest<WeekCubit, WeekState>(
+      'restoreTask (undo) puts the same task back',
+      setUp: () {
+        when(() => tasks.delete(any())).thenAnswer((_) async {});
+        when(() => tasks.restore(any())).thenAnswer((_) async {});
+      },
+      build: () => build(DateTime(2026, 12, 8)),
+      act: (c) async {
+        await c.load();
+        final t = c.state.tasks.single;
+        await c.deleteTask(t.id);
+        await c.restoreTask(t);
+      },
+      verify: (c) {
+        expect(c.state.tasks.map((t) => t.id), ['t1']);
+        verify(() => tasks.restore(any(that: isA<Task>().having((t) => t.id, 'id', 't1'))))
+            .called(1);
       },
     );
   });
