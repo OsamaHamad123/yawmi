@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
+import '../../habits/presentation/widgets/custom_habits_stats_card.dart';
+import '../../milestones/presentation/widgets/milestones_list_card.dart';
 import 'stats_cubit.dart';
 import 'stats_state.dart';
 import 'widgets/habit_cards.dart';
@@ -72,6 +74,9 @@ class StatsView extends StatelessWidget {
                   SleepChart(points: summary.sleep),
                   gap,
                   StrengthCard(habits: state.habits),
+                  // B12 / D2: self-contained, nothing until there's data.
+                  const CustomHabitsStatsCard(),
+                  const MilestonesListCard(),
                 ],
               ],
             ),

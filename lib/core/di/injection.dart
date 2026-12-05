@@ -6,9 +6,12 @@ import '../../features/app_lock/app_lock_injection.dart';
 import '../../features/auth/data/supabase_auth_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/backup/backup_injection.dart';
+import '../../features/comeback/comeback_injection.dart';
 import '../../features/export/export_injection.dart';
 import '../../features/focus/focus_injection.dart';
+import '../../features/habits/habits_injection.dart';
 import '../../features/home_widget/home_widget_injection.dart';
+import '../../features/milestones/milestones_injection.dart';
 import '../../features/money/money_injection.dart';
 import '../../features/notifications/notifications_injection.dart';
 import '../../features/onboarding/onboarding_injection.dart';
@@ -62,4 +65,8 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerAccountFeature(sl);
   registerBackupFeature(sl);
   registerAppLockFeature(sl);
+  // WS-T: custom habits (B12), gentle milestones (D2), comeback week (D3).
+  registerHabitsFeature(sl);
+  registerMilestonesFeature(sl);
+  registerComebackFeature(sl);
 }

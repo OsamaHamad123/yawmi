@@ -9,9 +9,12 @@ import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/utils/dates.dart';
+import '../../comeback/presentation/comeback_card.dart';
 import '../../focus/presentation/focus_cubit.dart';
 import '../../focus/presentation/focus_page.dart';
 import '../../focus/presentation/focus_state.dart';
+import '../../habits/presentation/widgets/custom_habit_tiles.dart';
+import '../../milestones/presentation/widgets/milestone_card.dart';
 import '../../notifications/presentation/anti_nag_card.dart';
 import '../../notifications/presentation/anti_nag_cubit.dart';
 import 'sheets/counter_sheet.dart';
@@ -121,6 +124,8 @@ class _TodayBody extends StatelessWidget {
             PastDayBanner(date: s.date, onBack: cubit.goToToday),
             gap,
           ],
+          // D3 welcome back / comeback week, D2 milestone: live day only.
+          if (s.live) ...[ComebackCard(date: s.date), const MilestoneCard()],
           if (s.suggestion case final suggestion?) ...[
             TodayNowCard(
               suggestion: suggestion,
@@ -166,6 +171,8 @@ class _TodayBody extends StatelessWidget {
               ),
             ),
           ),
+          // B12: the user's own yes/no habits (none = nothing shown).
+          CustomHabitTiles(date: s.date),
           gap,
           ExpenseSummary(
             expenses: s.expenses,
