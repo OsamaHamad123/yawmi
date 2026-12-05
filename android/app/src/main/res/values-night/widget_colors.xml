@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget colors (dark). See values/widget_colors.xml. -->
+<resources>
+    <color name="daab_widget_bg">#FF171A23</color>
+    <color name="daab_widget_chip">#FF20242F</color>
+    <color name="daab_widget_outline">#FF454B5A</color>
+    <color name="daab_widget_ink">#FFECEEF3</color>
+    <color name="daab_widget_muted">#FFA2A8B7</color>
+    <color name="daab_widget_primary">#FFA9ADFF</color>
+    <color name="daab_widget_on_primary">#FF0F1117</color>
+    <color name="daab_widget_amber">#FFF2B65A</color>
+</resources>

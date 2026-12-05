@@ -17,6 +17,7 @@
         android:label="دأب"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules">
@@ -68,6 +69,62 @@
         <!-- flutter_local_notifications: delivers notification action taps
              (the prayer "صلّيت ✓" button) to the background Dart handler. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
+        <!-- Home-screen widget, 3 sizes (kotlin/.../widget/DaabWidgets.kt).
+             Exported: the launcher/system must reach them. -->
+        <receiver
+            android:name=".widget.DaabSmallWidget"
+            android:exported="true"
+            android:label="@string/daab_widget_small_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/daab_widget_small_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.DaabMediumWidget"
+            android:exported="true"
+            android:label="@string/daab_widget_medium_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/daab_widget_medium_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.DaabLargeWidget"
+            android:exported="true"
+            android:label="@string/daab_widget_large_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/daab_widget_large_info" />
+        </receiver>
+        <!-- home_widget: widget prayer taps → Dart background callback.
+             Not exported (unlike the plugin's example): only our own
+             PendingIntents may log a prayer. -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
+            </intent-filter>
+        </receiver>
+        <!-- home_widget: redraws at prayer times / new day
+             (HomeWidget.scheduleWidgetUpdates), re-armed after reboot. -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetScheduledUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

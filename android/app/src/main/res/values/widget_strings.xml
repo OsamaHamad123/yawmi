@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static text of the home-screen widget (picker + chrome + TalkBack).
+     Anything with a number is formatted on the Dart side
+     (lib/core/l10n/home_widget_strings.dart) and arrives in the payload. -->
+<resources>
+    <string name="daab_widget_small_label">دأب: الصلاة الجاية</string>
+    <string name="daab_widget_small_description">الصلاة الجاية ووقتها، وزر صلّيت</string>
+    <string name="daab_widget_medium_label">دأب: صلوات اليوم</string>
+    <string name="daab_widget_medium_description">الصلوات الخمس وزر مصروف</string>
+    <string name="daab_widget_large_label">دأب: يومي</string>
+    <string name="daab_widget_large_description">الصلوات، صفحات القرآن، الجيم والمصروف</string>
+
+    <string name="daab_widget_signed_out">ادخل على دأب لتشغيل الويدجت</string>
+    <string name="daab_widget_stale">افتح دأب لتحديث الويدجت</string>
+    <string name="daab_widget_next">الجاية</string>
+    <string name="daab_widget_now">هلأ</string>
+    <string name="daab_widget_expense">مصروف</string>
+
+    <!-- TalkBack. %1$s = prayer name, %2$s = its time (already Arabic digits). -->
+    <string name="daab_widget_a11y_log_prayer">سجّل صلاة %1$s</string>
+    <string name="daab_widget_a11y_prayer_done">%1$s: مسجّلة</string>
+    <string name="daab_widget_a11y_prayer_upcoming">%1$s %2$s</string>
+    <string name="daab_widget_a11y_open">افتح دأب</string>
+
+    <!-- Placeholders the picker preview (previewLayout) shows. -->
+    <string name="daab_widget_preview_prayer">العصر</string>
+    <string name="daab_widget_preview_time">٢:٣٦</string>
+    <string name="daab_widget_preview_title">دأب · السبت</string>
+    <string name="daab_widget_preview_done">٢/٥</string>
+    <string name="daab_widget_preview_quran">+١ صفحة · ٢</string>
+    <string name="daab_widget_preview_gym">جيم</string>
+</resources>

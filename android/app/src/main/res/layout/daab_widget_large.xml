@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large 4x2 (UX 03 §6, the main one): day + next prayer, the five prayers
+     with their times, then +١ صفحة / جيم / مصروف. No money totals on purpose
+     (the home screen is public, UX 03 §6). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/daab_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/daab_widget_bg"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <TextView
+            android:id="@+id/daab_large_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/daab_widget_preview_title"
+            android:textColor="@color/daab_widget_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/daab_large_next"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/daab_widget_preview_done"
+            android:textColor="@color/daab_widget_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/daab_prayer_row"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/daab_quran_button"
+            style="@style/DaabWidgetChip">
+
+            <ImageView
+                style="@style/DaabWidgetChipIcon"
+                android:src="@drawable/ic_daab_widget_book" />
+
+            <TextView
+                android:id="@+id/daab_quran_label"
+                style="@style/DaabWidgetChipText"
+                android:text="@string/daab_widget_preview_quran" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/daab_gym_button"
+            style="@style/DaabWidgetChip">
+
+            <ImageView
+                style="@style/DaabWidgetChipIcon"
+                android:src="@drawable/ic_daab_widget_barbell" />
+
+            <TextView
+                android:id="@+id/daab_gym_label"
+                style="@style/DaabWidgetChipText"
+                android:text="@string/daab_widget_preview_gym" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/daab_expense_button"
+            style="@style/DaabWidgetChip">
+
+            <ImageView
+                style="@style/DaabWidgetChipIcon"
+                android:src="@drawable/ic_daab_widget_money" />
+
+            <TextView
+                style="@style/DaabWidgetChipText"
+                android:text="@string/daab_widget_expense" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
