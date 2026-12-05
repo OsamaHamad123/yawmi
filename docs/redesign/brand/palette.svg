@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Daab colour system: light, dark, and 10 life-area colours. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" font-family="'IBM Plex Sans Arabic', 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif">
+  <title>Daab colour system</title>
+  <rect width="1000" height="760" fill="#FFFFFF"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#14171F">Daab colour system</text>
+  <text x="960" y="52" font-size="22" font-weight="700" fill="#14171F" text-anchor="end">نظام الألوان</text>
+  <rect x="20" y="74" width="960" height="200" rx="20" fill="#F6F4EF"/>
+  <text x="40" y="102" font-size="16" font-weight="600" fill="#14171F">Light</text>
+  <rect x="40" y="116" width="84" height="84" rx="16" fill="#F6F4EF" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="82" y="164" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="40" y="220" font-size="11" fill="#14171F">bg / ورق</text>
+  <text x="40" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#F6F4EF</text>
+  <rect x="132" y="116" width="84" height="84" rx="16" fill="#FFFFFF" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="174" y="164" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="132" y="220" font-size="11" fill="#14171F">surface</text>
+  <text x="132" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#FFFFFF</text>
+  <rect x="224" y="116" width="84" height="84" rx="16" fill="#EEEBE3" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="266" y="164" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="224" y="220" font-size="11" fill="#14171F">surface-2</text>
+  <text x="224" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#EEEBE3</text>
+  <rect x="316" y="116" width="84" height="84" rx="16" fill="#14171F" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="358" y="164" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Aa</text>
+  <text x="316" y="220" font-size="11" fill="#14171F">ink</text>
+  <text x="316" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#14171F</text>
+  <rect x="408" y="116" width="84" height="84" rx="16" fill="#5B6172" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="450" y="164" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Aa</text>
+  <text x="408" y="220" font-size="11" fill="#14171F">muted</text>
+  <text x="408" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#5B6172</text>
+  <rect x="500" y="116" width="84" height="84" rx="16" fill="#3B3F9E" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="542" y="164" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Aa</text>
+  <text x="500" y="220" font-size="11" fill="#14171F">primary / ليل</text>
+  <text x="500" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#3B3F9E</text>
+  <rect x="592" y="116" width="84" height="84" rx="16" fill="#E9A23B" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="634" y="164" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="592" y="220" font-size="11" fill="#14171F">accent / فجر</text>
+  <text x="592" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#E9A23B</text>
+  <rect x="684" y="116" width="84" height="84" rx="16" fill="#1D7A50" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="726" y="164" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Aa</text>
+  <text x="684" y="220" font-size="11" fill="#14171F">success</text>
+  <text x="684" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#1D7A50</text>
+  <rect x="776" y="116" width="84" height="84" rx="16" fill="#A35F00" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="818" y="164" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Aa</text>
+  <text x="776" y="220" font-size="11" fill="#14171F">warning</text>
+  <text x="776" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#A35F00</text>
+  <rect x="868" y="116" width="84" height="84" rx="16" fill="#C0392B" stroke="#000000" stroke-opacity="0.12"/>
+  <text x="910" y="164" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Aa</text>
+  <text x="868" y="220" font-size="11" fill="#14171F">error</text>
+  <text x="868" y="236" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#14171F" fill-opacity="0.75">#C0392B</text>
+  <rect x="20" y="294" width="960" height="200" rx="20" fill="#0F1117"/>
+  <text x="40" y="322" font-size="16" font-weight="600" fill="#ECEEF3">Dark</text>
+  <rect x="40" y="336" width="84" height="84" rx="16" fill="#0F1117" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="82" y="384" font-size="13" font-weight="600" fill="#ECEEF3" text-anchor="middle">Aa</text>
+  <text x="40" y="440" font-size="11" fill="#ECEEF3">bg</text>
+  <text x="40" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#0F1117</text>
+  <rect x="132" y="336" width="84" height="84" rx="16" fill="#171A23" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="174" y="384" font-size="13" font-weight="600" fill="#ECEEF3" text-anchor="middle">Aa</text>
+  <text x="132" y="440" font-size="11" fill="#ECEEF3">surface</text>
+  <text x="132" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#171A23</text>
+  <rect x="224" y="336" width="84" height="84" rx="16" fill="#20242F" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="266" y="384" font-size="13" font-weight="600" fill="#ECEEF3" text-anchor="middle">Aa</text>
+  <text x="224" y="440" font-size="11" fill="#ECEEF3">surface-2</text>
+  <text x="224" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#20242F</text>
+  <rect x="316" y="336" width="84" height="84" rx="16" fill="#ECEEF3" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="358" y="384" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="316" y="440" font-size="11" fill="#ECEEF3">ink</text>
+  <text x="316" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#ECEEF3</text>
+  <rect x="408" y="336" width="84" height="84" rx="16" fill="#A2A8B7" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="450" y="384" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="408" y="440" font-size="11" fill="#ECEEF3">muted</text>
+  <text x="408" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#A2A8B7</text>
+  <rect x="500" y="336" width="84" height="84" rx="16" fill="#A9ADFF" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="542" y="384" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="500" y="440" font-size="11" fill="#ECEEF3">primary</text>
+  <text x="500" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#A9ADFF</text>
+  <rect x="592" y="336" width="84" height="84" rx="16" fill="#F2B65A" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="634" y="384" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="592" y="440" font-size="11" fill="#ECEEF3">accent</text>
+  <text x="592" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#F2B65A</text>
+  <rect x="684" y="336" width="84" height="84" rx="16" fill="#5CCB94" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="726" y="384" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="684" y="440" font-size="11" fill="#ECEEF3">success</text>
+  <text x="684" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#5CCB94</text>
+  <rect x="776" y="336" width="84" height="84" rx="16" fill="#F2B65A" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="818" y="384" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="776" y="440" font-size="11" fill="#ECEEF3">warning</text>
+  <text x="776" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#F2B65A</text>
+  <rect x="868" y="336" width="84" height="84" rx="16" fill="#FF8A7E" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  <text x="910" y="384" font-size="13" font-weight="600" fill="#14171F" text-anchor="middle">Aa</text>
+  <text x="868" y="440" font-size="11" fill="#ECEEF3">error</text>
+  <text x="868" y="456" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#ECEEF3" fill-opacity="0.75">#FF8A7E</text>
+  <text x="40" y="550" font-size="16" font-weight="600" fill="#14171F">Life areas (same hex in both modes, &#8805;3:1 on #FFFFFF and #171A23)</text>
+  <rect x="40" y="566" width="84" height="40" rx="12" fill="#2A9D6F"/>
+  <rect x="40" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="60" cy="632" r="8" fill="#2A9D6F"/>
+  <rect x="74" y="628" width="40" height="8" rx="4" fill="#2A9D6F"/>
+  <text x="124" y="674" font-size="12" fill="#14171F" text-anchor="end">01 الدين</text>
+  <text x="40" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#2A9D6F</text>
+  <rect x="132" y="566" width="84" height="40" rx="12" fill="#1C98B5"/>
+  <rect x="132" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="152" cy="632" r="8" fill="#1C98B5"/>
+  <rect x="166" y="628" width="40" height="8" rx="4" fill="#1C98B5"/>
+  <text x="216" y="674" font-size="12" fill="#14171F" text-anchor="end">02 الصحة</text>
+  <text x="132" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#1C98B5</text>
+  <rect x="224" y="566" width="84" height="40" rx="12" fill="#B07D10"/>
+  <rect x="224" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="244" cy="632" r="8" fill="#B07D10"/>
+  <rect x="258" y="628" width="40" height="8" rx="4" fill="#B07D10"/>
+  <text x="308" y="674" font-size="12" fill="#14171F" text-anchor="end">03 المال</text>
+  <text x="224" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#B07D10</text>
+  <rect x="316" y="566" width="84" height="40" rx="12" fill="#6C63E0"/>
+  <rect x="316" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="336" cy="632" r="8" fill="#6C63E0"/>
+  <rect x="350" y="628" width="40" height="8" rx="4" fill="#6C63E0"/>
+  <text x="400" y="674" font-size="12" fill="#14171F" text-anchor="end">04 الانضباط</text>
+  <text x="316" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#6C63E0</text>
+  <rect x="408" y="566" width="84" height="40" rx="12" fill="#D2652A"/>
+  <rect x="408" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="428" cy="632" r="8" fill="#D2652A"/>
+  <rect x="442" y="628" width="40" height="8" rx="4" fill="#D2652A"/>
+  <text x="492" y="674" font-size="12" fill="#14171F" text-anchor="end">05 البزنس</text>
+  <text x="408" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#D2652A</text>
+  <rect x="500" y="566" width="84" height="40" rx="12" fill="#3A82E8"/>
+  <rect x="500" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="520" cy="632" r="8" fill="#3A82E8"/>
+  <rect x="534" y="628" width="40" height="8" rx="4" fill="#3A82E8"/>
+  <text x="584" y="674" font-size="12" fill="#14171F" text-anchor="end">06 الإنجليزي</text>
+  <text x="500" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#3A82E8</text>
+  <rect x="592" y="566" width="84" height="40" rx="12" fill="#8E5AD6"/>
+  <rect x="592" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="612" cy="632" r="8" fill="#8E5AD6"/>
+  <rect x="626" y="628" width="40" height="8" rx="4" fill="#8E5AD6"/>
+  <text x="676" y="674" font-size="12" fill="#14171F" text-anchor="end">07 التقنية</text>
+  <text x="592" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#8E5AD6</text>
+  <rect x="684" y="566" width="84" height="40" rx="12" fill="#D6537F"/>
+  <rect x="684" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="704" cy="632" r="8" fill="#D6537F"/>
+  <rect x="718" y="628" width="40" height="8" rx="4" fill="#D6537F"/>
+  <text x="768" y="674" font-size="12" fill="#14171F" text-anchor="end">08 الشخصية</text>
+  <text x="684" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#D6537F</text>
+  <rect x="776" y="566" width="84" height="40" rx="12" fill="#66942B"/>
+  <rect x="776" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="796" cy="632" r="8" fill="#66942B"/>
+  <rect x="810" y="628" width="40" height="8" rx="4" fill="#66942B"/>
+  <text x="860" y="674" font-size="12" fill="#14171F" text-anchor="end">09 العلاقات</text>
+  <text x="776" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#66942B</text>
+  <rect x="868" y="566" width="84" height="40" rx="12" fill="#E04B4B"/>
+  <rect x="868" y="612" width="84" height="40" rx="12" fill="#171A23"/>
+  <circle cx="888" cy="632" r="8" fill="#E04B4B"/>
+  <rect x="902" y="628" width="40" height="8" rx="4" fill="#E04B4B"/>
+  <text x="952" y="674" font-size="12" fill="#14171F" text-anchor="end">10 المحتوى</text>
+  <text x="868" y="692" font-size="11" font-family="'IBM Plex Mono', Consolas, monospace" fill="#5B6172">#E04B4B</text>
+</svg>

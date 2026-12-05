@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Brand direction c-sprout: horizontal lockup (RTL: mark on the right, Arabic wordmark, then Latin name). Latin text uses a webfont fallback stack; outline it before final export. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="240" viewBox="0 0 420 120">
+  <title>Daab lockup - c-sprout</title>
+  <rect width="420" height="120" fill="#F6F4EF"/>
+  <g transform="translate(300 10) scale(0.926)">
+    <rect width="108" height="108" rx="26" fill="#2C2F7E"/>
+    <g>
+    <path d="M38 73 L70 73" fill="none" stroke="#F6F4EF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M54 73 L54 52" fill="none" stroke="#F6F4EF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M54 58 Q38 58 35 43 Q50 42 54 58 Z" fill="#F6F4EF"/>
+    <path d="M54 48 Q56 30 75 30 Q74 48 54 48 Z" fill="#E9A23B"/>
+  </g>
+  </g>
+  <g>
+    <path d="M256 50 L270 64 Q274 68 274 71 Q274 78 267 78 L250 78" stroke="#14171F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M230 38 L230 78" stroke="#14171F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="230" cy="28" r="5.5" fill="#E9A23B"/>
+    <path d="M208 62 L208 71 Q208 78 201 78 L168 78 Q161 78 161 71 L161 66" stroke="#14171F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="185" cy="95" r="5" fill="#14171F"/>
+  </g>
+  <line x1="142" y1="34" x2="142" y2="92" stroke="#14171F" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round"/>
+  <text x="128" y="73" text-anchor="end" font-family="Alexandria, 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="1" fill="#14171F">Daab</text>
+</svg>
