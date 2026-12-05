@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Safe to apply at any time: until then the app keeps
+-- APPLIED 2026-12-05 (Supabase MCP apply_migration). Before that, the app kept
 -- custom habits and their checks on the device. Every write to these two
 -- tables is tagged `requiresColumn` (see SupabaseCustomHabitsRepository), so
 -- the SyncQueue parks it while the server answers "table not found"

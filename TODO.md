@@ -58,12 +58,12 @@ stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 - [ ] Release workflow on tag `v*`: sign from GitHub secrets (base64 keystore), `versionCode = run_number`, `--obfuscate --split-debug-info`, upload AAB to Play internal track.
 - [ ] Nightly emulator integration test (startup budget for Today; sign-in → log → offline → online).
 - [x] Play policy: in-app account deletion (Settings → احذف حسابي, RPC `delete_my_account`).
-- [ ] **Apply** `supabase/migrations/20261207000400_delete_account.sql`, then test it with a throwaway account (steps in the file).
+- [x] Applied `supabase/migrations/20261207000400_delete_account.sql`, then test it with a throwaway account (steps in the file).
 - [ ] Play policy: account-deletion web link, privacy policy URL, Data safety form, crash reporting (declared).
 
 ## Privacy & demo (WS-Q)
 - [x] N1 JSON backup (share sheet) + restore (idempotent upsert) in Settings.
-- [ ] Backup: add WS-P's `receivables`, `recurring_expenses`, `income_allocations` to `BackupFormat.tables` once their migration is applied (conflict key + stable order column).
+- [x] Backup: add WS-P's `receivables`, `recurring_expenses`, `income_allocations` to `BackupFormat.tables` once their migration is applied (conflict key + stable order column).
 - [x] A9 demo mode (`--dart-define=DEMO=true`, `docs/demo-mode.md`). README screenshots still to take with it.
 - [x] A10 optional biometric app lock (cold start + 5 min in background).
 - [ ] **Needs a real device:** app lock prompt on Android 9 and on 8 or lower (local_auth asks for an AppCompat `LaunchTheme` there; ours is `Theme.Light.NoTitleBar`), Hive key in the Keystore survives app update, and the plain→encrypted migration on a phone that has v2.0 data with pending writes.
@@ -75,5 +75,5 @@ stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 - Notifications are inexact (no exact-alarm permission): may fire a few minutes late.
 
 ## Friday check-in extras (WS-U)
-- [ ] **Apply** `supabase/migrations/20261208000400_checkin_extras.sql` (K1 area counters, K5 wins, G3 body). Until then the writes stay parked on the device and replay on the next start after applying.
+- [x] Applied `supabase/migrations/20261208000400_checkin_extras.sql` (K1 area counters, K5 wins, G3 body). Until then the writes stay parked on the device and replay on the next start after applying.
 - [ ] Demo mode: seed a few wins / counters / body rows so the archive screens and the Stats body card show up in screenshots.

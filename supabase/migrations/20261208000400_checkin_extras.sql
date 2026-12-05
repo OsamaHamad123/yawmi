@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Safe to apply at any time: until then the app keeps these rows on the device
+-- APPLIED 2026-12-05 (Supabase MCP apply_migration). Before that, the app kept these rows on the device
 -- and the SyncQueue parks every write to these three tables (each op is
 -- tagged `requiresColumn`, and "table not found" PGRST205 / 42P01 counts as
 -- a missing column). The next app start after applying replays them.
