@@ -8,6 +8,7 @@ library;
 import 'digits.dart';
 
 export 'digits.dart';
+export 'focus_strings.dart';
 export 'home_widget_strings.dart';
 export 'money_strings.dart';
 export 'notifications_strings.dart';
@@ -38,7 +39,7 @@ abstract final class S {
   static const qlPrayer = 'صلّيت';
   static const qlQuran = '+١ صفحة';
   static const qlGym = 'جيم';
-  static const qlFocus = '+١ تركيز';
+  static const qlFocus = 'تركيز';
   static const qlEnglish = 'إنجليزي';
   static const qlIncome = 'دخل';
   static const qlTask = 'مهمة';

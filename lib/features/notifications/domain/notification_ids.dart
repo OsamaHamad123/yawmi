@@ -20,4 +20,13 @@ abstract final class NotificationIds {
 
   /// Weekly repeating Friday review.
   static const weeklyReview = 5000;
+
+  /// Focus timer (features/focus): the ongoing countdown and the end alarm.
+  /// Owned by the focus feature, not by the daily plan.
+  static const focusRunning = 6000;
+  static const focusDone = 6001;
+
+  /// Pending notifications the daily rebuild ([NotificationScheduler.rescheduleAll])
+  /// must leave alone: they are not part of the plan it recreates.
+  static bool keepOnReschedule(int id) => id == focusRunning || id == focusDone;
 }

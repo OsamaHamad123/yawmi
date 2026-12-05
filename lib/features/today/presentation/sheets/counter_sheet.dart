@@ -10,8 +10,7 @@ import '../today_state.dart';
 /// What a counter sheet edits.
 enum CounterKind {
   quran(TodayStrings.quranSheetTitle, TodayStrings.quran, [1, 2, 5, 10], 1),
-  focus(TodayStrings.focusSheetTitle, TodayStrings.focus, [1, 2, 3, 4], 1),
-  english(TodayStrings.englishSheetTitle, TodayStrings.english, [5, 10, 15, 30], TodayCubit.englishStep);
+  focus(TodayStrings.focusSheetTitle, TodayStrings.focus, [1, 2, 3, 4], 1);
 
   const CounterKind(this.title, this.label, this.jumps, this.step);
   final String title;
@@ -22,17 +21,16 @@ enum CounterKind {
   int valueOf(DayLog d) => switch (this) {
     quran => d.quranPages,
     focus => d.focusSessions,
-    english => d.englishMinutes,
   };
 
   String unit(int n) => switch (this) {
     quran => TodayStrings.pagesUnit(n),
     focus => TodayStrings.sessionsUnit(n),
-    english => TodayStrings.minutesShort,
   };
 }
 
-/// Counter sheet (UX §4.3.2): big − n + stepper, quick jumps, "تمام".
+/// Counter sheet (UX §4.3.2; English moved to yes/no checks, see
+/// english_checks_sheet.dart): big − n + stepper, quick jumps, "تمام".
 /// Every change saves at once; "تمام" only closes. Edits the date on screen.
 Future<void> showCounterSheet(BuildContext context, TodayCubit cubit, CounterKind kind) =>
     showDsSheet<void>(
@@ -49,7 +47,6 @@ class CounterSheet extends StatelessWidget {
   void _set(TodayCubit cubit, int value) => switch (kind) {
     CounterKind.quran => cubit.setQuran(value),
     CounterKind.focus => cubit.setFocus(value),
-    CounterKind.english => cubit.setEnglish(value),
   };
 
   @override

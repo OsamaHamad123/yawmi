@@ -29,7 +29,10 @@ VoidCallback registerTodayQuickLogs(QuickLogRegistry registry, TodayCubit Functi
     registry.register(QuickLogKind.quran, (context, _) => actions().addQuran(context)),
     registry.register(QuickLogKind.gym, (context, _) => actions().logGym(context)),
     registry.register(QuickLogKind.focus, (context, _) => actions().addFocus(context)),
-    registry.register(QuickLogKind.english, (context, _) => actions().addEnglish(context)),
+    registry.register(QuickLogKind.english, (context, _) {
+      final a = actions();
+      return a.openEnglish(context, on: a.cubit.liveDate);
+    }),
     registry.register(QuickLogKind.sleep, (context, _) => actions().sleepNow(context)),
   ];
   return () {

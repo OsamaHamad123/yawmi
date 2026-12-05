@@ -229,12 +229,26 @@ class LocalNotificationScheduler implements NotificationScheduler {
 
       // Pending only: a prayer notification already on screen (not acted on
       // yet) must survive the daily rebuild.
-      await _plugin.cancelAllPendingNotifications();
+      await _cancelPlanned();
       for (final n in plan) {
         await _schedule(n);
       }
     } catch (e) {
       debugPrint('Notifications reschedule failed: $e');
+    }
+  }
+
+  /// Cancels the pending notifications of the plan, but not the ones other
+  /// features own (the focus timer's end alarm, see
+  /// [NotificationIds.keepOnReschedule]): `cancelAllPendingNotifications`
+  /// would silently drop a running session's alarm.
+  Future<void> _cancelPlanned() async {
+    final pending = await _plugin.pendingNotificationRequests();
+    if (!pending.any((p) => NotificationIds.keepOnReschedule(p.id))) {
+      return _plugin.cancelAllPendingNotifications();
+    }
+    for (final p in pending) {
+      if (!NotificationIds.keepOnReschedule(p.id)) await _plugin.cancel(id: p.id);
     }
   }
 

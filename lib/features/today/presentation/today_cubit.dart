@@ -16,6 +16,7 @@ import '../../../core/utils/dates.dart';
 import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../domain/day_repository.dart';
+import '../domain/english_check.dart';
 import '../domain/expense_repository.dart';
 import '../domain/now_suggestion.dart';
 import '../domain/prayer_status.dart';
@@ -75,7 +76,6 @@ class TodayCubit extends Cubit<TodayState> {
   /// Before the areas cache is filled, assume both start in phase 2
   /// (matches the seeded plan) rather than showing them too early.
   static const _fallbackPhaseStart = 2;
-  static const englishStep = 5;
 
   DateTime get _today => Dates.dateOnly(_clock());
 
@@ -423,18 +423,25 @@ class TodayCubit extends Cubit<TodayState> {
     await addFocus(-1);
   }
 
-  Future<void> setEnglish(int minutes, {DateTime? on}) =>
-      _edit(on, (d) => d.copyWith(englishMinutes: math.max(0, minutes)));
+  /// K2: ticks / unticks one English practice block on [on] (default: the
+  /// date on screen). `english_minutes` is no longer written (kept for
+  /// history only).
+  Future<void> setEnglishCheck(EnglishCheck check, {required bool done, DateTime? on}) =>
+      _edit(
+        on,
+        (d) => d.copyWith(
+          englishChecks: EnglishCheck.normalize({
+            ...d.englishChecks.where((id) => id != check.id),
+            if (done) check.id,
+          }),
+        ),
+      );
 
-  Future<void> addEnglish(int delta, {DateTime? on}) =>
-      _edit(on, (d) => d.copyWith(englishMinutes: math.max(0, d.englishMinutes + delta)));
-
-  Future<void> incrementEnglish() => addEnglish(englishStep);
-
-  Future<void> decrementEnglish() async {
-    if (state.day.englishMinutes <= 0) return;
-    await addEnglish(-englishStep);
-  }
+  Future<void> toggleEnglishCheck(EnglishCheck check, {DateTime? on}) => setEnglishCheck(
+    check,
+    done: !dayOn(on ?? state.date).englishChecks.contains(check.id),
+    on: on,
+  );
 
   /// Time pickers edit the date currently on screen.
   Future<void> setSleepAt(int hour, int minute) =>

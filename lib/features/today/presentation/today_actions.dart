@@ -8,6 +8,7 @@ import '../../../core/models/expense.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
 import 'sheets/counter_sheet.dart';
+import 'sheets/english_checks_sheet.dart';
 import 'sheets/expense_sheet.dart';
 import 'sheets/prayer_sheet.dart';
 import 'sheets/time_sheet.dart';
@@ -67,16 +68,9 @@ class TodayActions {
     );
   }
 
-  Future<void> addEnglish(BuildContext context) async {
-    final on = cubit.liveDate;
-    await cubit.addEnglish(TodayCubit.englishStep, on: on);
-    if (!context.mounted) return;
-    _toast(
-      context,
-      TodayStrings.englishNow(cubit.dayOn(on).englishMinutes),
-      onUndo: () => unawaited(cubit.addEnglish(-TodayCubit.englishStep, on: on)),
-    );
-  }
+  /// K2 checks sheet; ticks on [on] (default: the date on screen).
+  Future<void> openEnglish(BuildContext context, {DateTime? on}) =>
+      showEnglishChecksSheet(context, cubit, on: on);
 
   Future<void> logGym(BuildContext context) async {
     final on = cubit.liveDate;

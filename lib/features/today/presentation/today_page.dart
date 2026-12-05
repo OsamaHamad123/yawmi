@@ -6,7 +6,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
+import '../../focus/presentation/focus_cubit.dart';
+import '../../focus/presentation/focus_page.dart';
+import '../../focus/presentation/focus_state.dart';
 import 'sheets/counter_sheet.dart';
 import 'today_actions.dart';
 import 'today_cubit.dart';
@@ -117,23 +121,25 @@ class _TodayBody extends StatelessWidget {
               onLongPress: (p) => a.openPrayer(context, p),
             ),
           gap,
-          HabitGrid(
-            state: s,
-            actions: HabitActions(
-              onQuranTap: cubit.incrementQuran,
-              onQuranMinus: cubit.decrementQuran,
-              onQuranSheet: () => a.openCounter(context, CounterKind.quran),
-              onGymTap: cubit.toggleGym,
-              onWakeTap: () => a.wakeNow(context),
-              onWakeSheet: () => a.openTime(context, sleep: false),
-              onSleepTap: () => a.sleepNow(context),
-              onSleepSheet: () => a.openTime(context, sleep: true),
-              onFocusTap: cubit.incrementFocus,
-              onFocusMinus: cubit.decrementFocus,
-              onFocusSheet: () => a.openCounter(context, CounterKind.focus),
-              onEnglishTap: cubit.incrementEnglish,
-              onEnglishMinus: cubit.decrementEnglish,
-              onEnglishSheet: () => a.openCounter(context, CounterKind.english),
+          _FocusAware(
+            builder: (focusLive) => HabitGrid(
+              state: s,
+              focusLive: focusLive,
+              actions: HabitActions(
+                onQuranTap: cubit.incrementQuran,
+                onQuranMinus: cubit.decrementQuran,
+                onQuranSheet: () => a.openCounter(context, CounterKind.quran),
+                onGymTap: cubit.toggleGym,
+                onWakeTap: () => a.wakeNow(context),
+                onWakeSheet: () => a.openTime(context, sleep: false),
+                onSleepTap: () => a.sleepNow(context),
+                onSleepSheet: () => a.openTime(context, sleep: true),
+                // E1: the tile opens the timer; long-press still edits the count.
+                onFocusTap: () => openFocusPage(context),
+                onFocusMinus: cubit.decrementFocus,
+                onFocusSheet: () => a.openCounter(context, CounterKind.focus),
+                onEnglishTap: () => a.openEnglish(context),
+              ),
             ),
           ),
           gap,
@@ -145,6 +151,31 @@ class _TodayBody extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Feeds the focus tile the live session ("باقي ١٢ د") from the app-wide
+/// [FocusCubit], rebuilding only when the shown minute changes. Without a
+/// registered focus feature (some tests) the tile just shows the count.
+class _FocusAware extends StatelessWidget {
+  const _FocusAware({required this.builder});
+
+  final Widget Function(String? focusLive) builder;
+
+  static String? _label(FocusState f) => switch (f.phase) {
+    FocusPhase.running => FocusStrings.tileRunning((f.remaining.inSeconds / 60).ceil()),
+    FocusPhase.paused => FocusStrings.tilePaused,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    if (!sl.isRegistered<FocusCubit>()) return builder(null);
+    return BlocBuilder<FocusCubit, FocusState>(
+      bloc: sl<FocusCubit>(),
+      buildWhen: (a, b) => _label(a) != _label(b),
+      builder: (_, f) => builder(_label(f)),
     );
   }
 }
