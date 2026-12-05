@@ -41,6 +41,18 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Deep links: daab://today, daab://log/expense,
+                 daab://log/prayer?name=asr … parsed in lib/core/router/deep_links.dart. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="daab"/>
+            </intent-filter>
+            <!-- Long-press launcher shortcuts (res/xml/shortcuts.xml). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts"/>
         </activity>
         <!-- flutter_local_notifications: shows scheduled notifications and
              reschedules them after boot / app update. -->

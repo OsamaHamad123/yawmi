@@ -1,0 +1,107 @@
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+import '../prayer/prayer_times_service.dart';
+import 'routes.dart';
+
+/// Things the central (+) sheet, app shortcuts and `daab://log/...` deep
+/// links can log. [slug] is the deep-link path segment.
+enum QuickLogKind {
+  expense('expense'),
+  prayer('prayer'),
+  quran('quran'),
+  gym('gym'),
+  focus('focus'),
+  english('english'),
+  income('income'),
+  task('task'),
+  sleep('sleep');
+
+  const QuickLogKind(this.slug);
+  final String slug;
+
+  static QuickLogKind? bySlug(String? slug) {
+    for (final k in values) {
+      if (k.slug == slug) return k;
+    }
+    return null;
+  }
+}
+
+/// One "log this" intent. [prayer] is only used by [QuickLogKind.prayer];
+/// null there means "the prayer that is due now" (the handler decides).
+class QuickLogRequest extends Equatable {
+  const QuickLogRequest(this.kind, {this.prayer});
+
+  final QuickLogKind kind;
+  final Prayer? prayer;
+
+  @override
+  List<Object?> get props => [kind, prayer];
+
+  @override
+  String toString() => 'QuickLogRequest(${kind.slug}${prayer == null ? '' : ', ${prayer!.name}'})';
+}
+
+/// Opens the UI for a [QuickLogRequest]. [context] is the shell's context:
+/// it has the GoRouter, root Navigator and ScaffoldMessenger, but none of
+/// the feature pages' BlocProviders, so a handler must bring its own cubit
+/// (e.g. `sl<TodayCubit>()`) or talk to a repository directly.
+typedef QuickLogHandler = FutureOr<void> Function(BuildContext context, QuickLogRequest request);
+
+/// The extension point wave-3 screens plug into.
+///
+/// ```dart
+/// // e.g. in registerTodayFeature(sl) or a page's initState:
+/// sl<QuickLogRegistry>().register(QuickLogKind.expense, (context, _) => showExpenseSheet(context));
+/// ```
+///
+/// Until a kind has a handler, [open] falls back to switching to the tab
+/// where that thing is logged today (Today / Money / Week).
+class QuickLogRegistry {
+  final _handlers = <QuickLogKind, QuickLogHandler>{};
+
+  /// Registers [handler] for [kind] (replacing any previous one). Returns a
+  /// callback that unregisters it, if it is still the current handler.
+  VoidCallback register(QuickLogKind kind, QuickLogHandler handler) {
+    _handlers[kind] = handler;
+    return () {
+      if (identical(_handlers[kind], handler)) _handlers.remove(kind);
+    };
+  }
+
+  bool hasHandler(QuickLogKind kind) => _handlers.containsKey(kind);
+
+  Future<void> open(BuildContext context, QuickLogRequest request) async {
+    final handler = _handlers[request.kind];
+    if (handler != null) {
+      await handler(context, request);
+      return;
+    }
+    if (context.mounted) context.go(fallbackLocation(request.kind));
+  }
+
+  /// Where a kind is logged before its dedicated sheet exists.
+  static String fallbackLocation(QuickLogKind kind) => switch (kind) {
+        QuickLogKind.income => Routes.money,
+        QuickLogKind.task => Routes.week,
+        _ => Routes.today,
+      };
+}
+
+/// A quick-log that arrived through a deep link / app shortcut and waits for
+/// the shell to be on screen (it may arrive before sign-in or onboarding).
+/// The router's redirect sets it; [HomeShell] consumes it.
+class PendingQuickLog extends ValueNotifier<QuickLogRequest?> {
+  PendingQuickLog() : super(null);
+
+  /// Returns the pending request and clears it.
+  QuickLogRequest? take() {
+    final r = value;
+    value = null;
+    return r;
+  }
+}

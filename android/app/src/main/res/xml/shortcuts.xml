@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static launcher shortcuts (long-press the app icon). Each one opens a
+     daab:// deep link that go_router turns into a quick-log request
+     (lib/core/router/deep_links.dart). targetPackage is the applicationId,
+     which stays com.osamahamad.yawmi for existing installs. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="log_expense"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_expense_short"
+        android:shortcutLongLabel="@string/shortcut_expense_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="daab://log/expense"
+            android:targetPackage="com.osamahamad.yawmi"
+            android:targetClass="com.osamahamad.yawmi.MainActivity"/>
+    </shortcut>
+    <shortcut
+        android:shortcutId="log_prayer"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_prayer_short"
+        android:shortcutLongLabel="@string/shortcut_prayer_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="daab://log/prayer"
+            android:targetPackage="com.osamahamad.yawmi"
+            android:targetClass="com.osamahamad.yawmi.MainActivity"/>
+    </shortcut>
+</shortcuts>

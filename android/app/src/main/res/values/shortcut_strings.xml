@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Labels for res/xml/shortcuts.xml (Android requires string resources
+     there, not literals). -->
+<resources>
+    <string name="shortcut_expense_short">سجّل مصروف</string>
+    <string name="shortcut_expense_long">سجّل مصروف</string>
+    <string name="shortcut_prayer_short">سجّلت صلاة</string>
+    <string name="shortcut_prayer_long">سجّلت صلاة</string>
+</resources>

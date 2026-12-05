@@ -6,6 +6,7 @@ import '../../features/auth/domain/auth_repository.dart';
 import '../../features/export/export_injection.dart';
 import '../../features/money/money_injection.dart';
 import '../../features/notifications/notifications_injection.dart';
+import '../../features/onboarding/onboarding_injection.dart';
 import '../../features/profile/data/supabase_profile_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/roadmap/roadmap_injection.dart';
@@ -15,6 +16,8 @@ import '../../features/today/today_injection.dart';
 import '../../features/week/week_injection.dart';
 import '../prayer/prayer_times_service.dart';
 import '../program/areas_repository.dart';
+import '../router/quick_log.dart';
+import '../router/shell/sync_indicator.dart';
 import '../storage/local_store.dart';
 import '../sync/sync_queue.dart';
 
@@ -33,7 +36,11 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
     ..registerLazySingleton<ProfileRepository>(
       () => SupabaseProfileRepository(sl(), sl(), sl()),
     )
-    ..registerLazySingleton<AreasRepository>(() => SupabaseAreasRepository(sl(), sl()));
+    ..registerLazySingleton<AreasRepository>(() => SupabaseAreasRepository(sl(), sl()))
+    // App shell: the (+) / deep-link extension point and the sync badge feed.
+    ..registerLazySingleton<QuickLogRegistry>(QuickLogRegistry.new)
+    ..registerLazySingleton<PendingQuickLog>(PendingQuickLog.new)
+    ..registerLazySingleton<SyncStatusWatcher>(() => SyncStatusWatcher(sl()));
 
   registerTodayFeature(sl);
   registerWeekFeature(sl);
@@ -43,4 +50,5 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerSettingsFeature(sl);
   registerNotificationsFeature(sl);
   registerExportFeature(sl);
+  registerOnboardingFeature(sl);
 }

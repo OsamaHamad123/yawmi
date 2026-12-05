@@ -63,7 +63,8 @@ Future<void> _warmUp() async {
     sl<AreasRepository>().refresh(),
   ]);
   await notifications.rescheduleAll();
-  await notifications.requestPermissionIfNeverAsked();
+  // No permission prompt here any more: the onboarding asks, after
+  // explaining why (pre-permission screen). Settings covers "later".
 }
 
 class _MissingEnvApp extends StatelessWidget {

@@ -1,0 +1,109 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../l10n/strings_ar.dart';
+import '../quick_log.dart';
+
+/// Opens the (+) sheet. A tile closes the sheet, then hands its request to
+/// [registry] with the *caller's* context (the shell), so a handler can open
+/// its own sheet without stacking it on top of this one.
+Future<void> showQuickLogSheet(BuildContext context, QuickLogRegistry registry) async {
+  final request = await showModalBottomSheet<QuickLogRequest>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (_) => const QuickLogSheet(),
+  );
+  if (request != null && context.mounted) await registry.open(context, request);
+}
+
+/// Placeholder grid (03-ux §4.3.5). Wave 3 owns what each tile opens via
+/// [QuickLogRegistry.register]; this widget only picks the request.
+class QuickLogSheet extends StatelessWidget {
+  const QuickLogSheet({super.key});
+
+  static const tiles = <(QuickLogKind, IconData, String)>[
+    (QuickLogKind.expense, Icons.payments_outlined, S.qlExpense),
+    (QuickLogKind.prayer, Icons.mosque_outlined, S.qlPrayer),
+    (QuickLogKind.quran, Icons.menu_book_outlined, S.qlQuran),
+    (QuickLogKind.gym, Icons.fitness_center_outlined, S.qlGym),
+    (QuickLogKind.focus, Icons.center_focus_strong_outlined, S.qlFocus),
+    (QuickLogKind.english, Icons.record_voice_over_outlined, S.qlEnglish),
+    (QuickLogKind.income, Icons.savings_outlined, S.qlIncome),
+    (QuickLogKind.task, Icons.task_alt_outlined, S.qlTask),
+    (QuickLogKind.sleep, Icons.bedtime_outlined, S.qlSleep),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // Scrolls rather than overflowing on short/landscape screens or with
+    // large text.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(S.quickLogTitle, style: theme.textTheme.titleLarge),
+          ),
+          GridView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              mainAxisExtent: 96,
+            ),
+            children: [
+              for (final (kind, icon, label) in tiles)
+                _Tile(
+                  key: ValueKey('quick-log-${kind.slug}'),
+                  icon: icon,
+                  label: label,
+                  onTap: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    Navigator.of(context).pop(QuickLogRequest(kind));
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({super.key, required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 28, color: scheme.primary),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center, maxLines: 2),
+          ],
+        ),
+      ),
+    );
+  }
+}
