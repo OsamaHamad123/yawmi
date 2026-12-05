@@ -13,8 +13,10 @@ void main() {
     ]);
     expect(csv.startsWith('\ufeff'), isTrue);
     final lines = csv.substring(1).split('\r\n').where((l) => l.isNotEmpty).toList();
-    expect(lines[0],
-        'date,fajr,dhuhr,asr,maghrib,isha,quran_pages,gym,sleep_at,wake_at,focus_sessions,english_minutes,note');
+    expect(
+      lines[0],
+      'date,fajr,dhuhr,asr,maghrib,isha,quran_pages,gym,sleep_at,wake_at,focus_sessions,english_minutes,note',
+    );
     expect(lines[1], '2026-12-06,1,0,0,0,0,0,1,23:30:00,,0,0,');
     // A comma inside an Arabic note must be quoted.
     expect(lines[2], '2026-12-07,0,0,0,0,0,3,0,,,0,0,"يوم حلو, الحمد لله"');
@@ -24,8 +26,12 @@ void main() {
     final created = DateTime(2026, 12, 6, 10);
     final e = CsvBuilder.expenses([
       Expense(
-        id: '1', userId: 'u', date: DateTime(2026, 12, 6), createdAt: created,
-        amount: 45.5, category: ExpenseCategory.coffee,
+        id: '1',
+        userId: 'u',
+        date: DateTime(2026, 12, 6),
+        createdAt: created,
+        amount: 45.5,
+        category: ExpenseCategory.coffee,
       ),
     ]);
     expect(e, contains('date,amount,currency,category,note,created_at'));
@@ -33,11 +39,62 @@ void main() {
 
     final i = CsvBuilder.income([
       Income(
-        id: '2', userId: 'u', date: DateTime(2026, 12, 6), createdAt: created,
-        amount: 300, source: IncomeSource.ownClient, note: 'موقع',
+        id: '2',
+        userId: 'u',
+        date: DateTime(2026, 12, 6),
+        createdAt: created,
+        amount: 300,
+        source: IncomeSource.ownClient,
+        note: 'موقع',
       ),
     ]);
     expect(i, contains('2026-12-06,300.0,USD,own_client,موقع,'));
+  });
+
+  group('formula injection (OWASP CSV injection)', () {
+    test('escapeText prefixes = + - @ tab CR with a quote, leaves the rest', () {
+      for (final bad in ['=1+1', '+20', '-5', '@SUM(A1)', '\tx', '\rx']) {
+        expect(CsvBuilder.escapeText(bad), "'$bad", reason: bad);
+      }
+      for (final ok in ['', 'قهوة', '5 pounds', "'already", 'a=b']) {
+        expect(CsvBuilder.escapeText(ok), ok, reason: ok);
+      }
+    });
+
+    test('notes are neutralised in every file; negative amounts stay numbers', () {
+      final created = DateTime(2026, 12, 6, 10);
+      const evil = '=HYPERLINK("http://x","click")';
+      final e = CsvBuilder.expenses([
+        Expense(
+          id: '1',
+          userId: 'u',
+          date: DateTime(2026, 12, 6),
+          createdAt: created,
+          amount: -45,
+          category: ExpenseCategory.food,
+          note: evil,
+        ),
+      ]);
+      // Quoted by the CSV encoder because of the inner quotes/comma; the
+      // cell value itself starts with ' so Excel shows it as text.
+      expect(e, contains('2026-12-06,-45.0,EGP,food,"\'=HYPERLINK(""http://x"",""click"")"'));
+
+      final i = CsvBuilder.income([
+        Income(
+          id: '2',
+          userId: 'u',
+          date: DateTime(2026, 12, 6),
+          createdAt: created,
+          amount: 10,
+          source: IncomeSource.friend,
+          note: '@cmd',
+        ),
+      ]);
+      expect(i, contains(",'@cmd,"));
+
+      final d = CsvBuilder.days([DayLog(userId: 'u', date: DateTime(2026, 12, 6), note: '+1 يوم')]);
+      expect(d.trimRight(), endsWith(",'+1 يوم"));
+    });
   });
 
   test('empty lists still produce a header', () {

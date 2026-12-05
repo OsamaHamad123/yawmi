@@ -10,6 +10,10 @@ enum SettingsMessage {
   permissionDenied,
   exportFailed,
   exportUnavailable,
+
+  /// The server couldn't be reached: nothing was exported (a device-only
+  /// file would miss older history). The SnackBar offers a retry.
+  exportOffline,
   signOutFailed,
 }
 
@@ -45,16 +49,15 @@ class SettingsState extends Equatable {
     bool clearMessage = false,
     bool? haptics,
     Map<ExpenseCategory, double>? limits,
-  }) =>
-      SettingsState(
-        profile: profile ?? this.profile,
-        prefs: prefs ?? this.prefs,
-        exporting: exporting ?? this.exporting,
-        signingOut: signingOut ?? this.signingOut,
-        message: clearMessage ? null : (message ?? this.message),
-        haptics: haptics ?? this.haptics,
-        limits: limits ?? this.limits,
-      );
+  }) => SettingsState(
+    profile: profile ?? this.profile,
+    prefs: prefs ?? this.prefs,
+    exporting: exporting ?? this.exporting,
+    signingOut: signingOut ?? this.signingOut,
+    message: clearMessage ? null : (message ?? this.message),
+    haptics: haptics ?? this.haptics,
+    limits: limits ?? this.limits,
+  );
 
   @override
   List<Object?> get props => [profile, prefs, exporting, signingOut, message, haptics, limits];

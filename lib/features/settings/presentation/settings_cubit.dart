@@ -26,13 +26,13 @@ class SettingsCubit extends Cubit<SettingsState> {
     this._exporter,
     this._limits,
   }) : super(
-          SettingsState(
-            profile: _profiles.current(),
-            prefs: NotificationPrefs.fromStore(_store),
-            haptics: readHaptics(_store),
-            limits: _limits?.read() ?? const {},
-          ),
-        );
+         SettingsState(
+           profile: _profiles.current(),
+           prefs: NotificationPrefs.fromStore(_store),
+           haptics: readHaptics(_store),
+           limits: _limits?.read() ?? const {},
+         ),
+       );
 
   /// LocalStore `settings` key of the vibration toggle.
   static const hapticsKey = 'ui.haptics';
@@ -65,8 +65,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     await _scheduler.rescheduleAll();
   }
 
-  Future<void> setUsdRate(double rate) =>
-      _saveProfile(state.profile.copyWith(usdEgpRate: rate));
+  Future<void> setUsdRate(double rate) => _saveProfile(state.profile.copyWith(usdEgpRate: rate));
 
   Future<void> _saveProfile(Profile profile) async {
     // Optimistic: show the new value now; the repo caches + queues the sync.
@@ -98,15 +97,12 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> setPrayer(Prayer p, {required bool on}) =>
       _savePrefs(state.prefs.withPrayer(p, on: on));
-  Future<void> setMorning({required bool on}) =>
-      _savePrefs(state.prefs.copyWith(morning: on));
+  Future<void> setMorning({required bool on}) => _savePrefs(state.prefs.copyWith(morning: on));
   Future<void> setLogReminder({required bool on}) =>
       _savePrefs(state.prefs.copyWith(logReminder: on));
-  Future<void> setWindDown({required bool on}) =>
-      _savePrefs(state.prefs.copyWith(windDown: on));
-  Future<void> setWindDownTime(int hour, int minute) => _savePrefs(
-        state.prefs.copyWith(windDownHour: hour, windDownMinute: minute),
-      );
+  Future<void> setWindDown({required bool on}) => _savePrefs(state.prefs.copyWith(windDown: on));
+  Future<void> setWindDownTime(int hour, int minute) =>
+      _savePrefs(state.prefs.copyWith(windDownHour: hour, windDownMinute: minute));
   Future<void> setWeeklyReview({required bool on}) =>
       _savePrefs(state.prefs.copyWith(weeklyReview: on));
 
@@ -119,9 +115,11 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> requestPermission() async {
     final granted = await _scheduler.requestPermission();
     if (granted) await _scheduler.rescheduleAll();
-    emit(state.copyWith(
-      message: granted ? SettingsMessage.permissionGranted : SettingsMessage.permissionDenied,
-    ));
+    emit(
+      state.copyWith(
+        message: granted ? SettingsMessage.permissionGranted : SettingsMessage.permissionDenied,
+      ),
+    );
   }
 
   // --- Data ------------------------------------------------------------------
@@ -136,6 +134,8 @@ class SettingsCubit extends Cubit<SettingsState> {
     try {
       await exporter.exportAll();
       emit(state.copyWith(exporting: false));
+    } on ExportOfflineException {
+      emit(state.copyWith(exporting: false, message: SettingsMessage.exportOffline));
     } catch (_) {
       emit(state.copyWith(exporting: false, message: SettingsMessage.exportFailed));
     }
