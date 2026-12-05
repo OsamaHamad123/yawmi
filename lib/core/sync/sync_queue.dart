@@ -165,13 +165,15 @@ class SyncQueue {
   int get parkedCount => _store.keys(parkedBox).length;
 
   /// Like [isPending], for parked ops: the row has a local value for a
-  /// column the server does not have yet.
-  bool isParked(String table, String column, String value) {
+  /// column the server does not have yet. [requiresColumn] narrows it to
+  /// ops parked for that column.
+  bool isParked(String table, String column, String value, {String? requiresColumn}) {
     final uid = _remote.currentUserId;
     return _store.values(parkedBox).any(
           (op) =>
               op['table'] == table &&
               _belongsTo(op, uid) &&
+              (requiresColumn == null || op['requires_column'] == requiresColumn) &&
               (op['row'] as Map?)?[column]?.toString() == value,
         );
   }

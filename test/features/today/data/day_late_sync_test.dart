@@ -191,7 +191,7 @@ void main() {
       final server = base().copyWith(latePrayers: ['isha']).toJson();
       expect(DayLog.fromServer(server, cached: cached).latePrayers, ['isha']);
       expect(
-        DayLog.fromServer(server, cached: cached, keepLocalLate: true).latePrayers,
+        DayLog.fromServer(server, cached: cached, keepLocal: {DayLog.lateColumn}).latePrayers,
         ['fajr'],
       );
     });

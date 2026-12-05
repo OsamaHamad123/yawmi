@@ -57,12 +57,16 @@ class SupabaseDayRepository implements DayRepository {
         await _store.delete(_box, key);
         return cachedDay(date);
       }
-      // Keeps local late marks when the server has no late_prayers column
-      // yet, or when our late write is parked waiting for it.
+      // Keeps local values of gated columns (late_prayers, main_task, ...)
+      // when the server has no such column yet, or when our write of it is
+      // parked waiting for the migration.
       final day = DayLog.fromServer(
         row,
         cached: _store.get(_box, key),
-        keepLocalLate: _sync.isParked(_table, 'date', key),
+        keepLocal: {
+          for (final c in DayLog.gatedColumns)
+            if (_sync.isParked(_table, 'date', key, requiresColumn: c)) c,
+        },
       );
       await _store.put(_box, key, day.toJson());
       return day;
@@ -85,26 +89,37 @@ class SupabaseDayRepository implements DayRepository {
     final changes = changedColumns(previous, row)
       ..remove('user_id')
       ..remove('date');
-    final lateChanged = changes.containsKey(DayLog.lateColumn);
-    final late = changes.remove(DayLog.lateColumn);
+    // Gated columns (late_prayers, main_task, main_task_done, energy) each
+    // travel alone: until their migration is applied the server rejects
+    // them as unknown columns, and that must not dead-letter the
+    // prayer/quran/... columns. The queue parks such an op and retries it.
+    final gated = {
+      for (final c in DayLog.gatedColumns)
+        if (changes.containsKey(c)) c: changes.remove(c),
+    };
     final keys = {'user_id': row['user_id'], 'date': key};
-    // A brand-new row is still created even if only "late" changed.
+    // A brand-new row is still created even if only a gated column changed.
     if (changes.isNotEmpty || previous == null) {
       await _sync.upsert(_table, {...keys, ...changes}, onConflict: 'user_id,date');
     }
-    // late_prayers travels alone: until its migration is applied the server
-    // rejects it as an unknown column, and that must not dead-letter the
-    // prayer/quran/... columns. The queue parks it and retries later.
-    if (lateChanged && (previous != null || (late as List).isNotEmpty)) {
-      await _upsertLate(keys, late);
+    for (final MapEntry(key: column, :value) in gated.entries) {
+      // A default value (no late marks, no task, ...) where the old cache had
+      // no such key (new row, or a row cached before the column existed) is
+      // not an edit: sending it could wipe what another device wrote.
+      final hadKey = previous?.containsKey(column) ?? false;
+      if (!hadKey && _isDefault(value)) continue;
+      await _upsertGated(keys, column, value);
     }
   }
 
-  Future<void> _upsertLate(Map<String, dynamic> keys, Object? late) => _sync.upsert(
+  static bool _isDefault(Object? v) => v == null || v == false || (v is List && v.isEmpty);
+
+  Future<void> _upsertGated(Map<String, dynamic> keys, String column, Object? value) =>
+      _sync.upsert(
         _table,
-        {...keys, DayLog.lateColumn: late},
+        {...keys, column: value},
         onConflict: 'user_id,date',
-        requiresColumn: DayLog.lateColumn,
+        requiresColumn: column,
       );
 
   @override
@@ -128,7 +143,11 @@ class SupabaseDayRepository implements DayRepository {
           await saveDay(day.copyWith(latePrayers: merged));
         } else {
           // Not cached (rare): send it, leave the cache to the next pull.
-          await _upsertLate({'user_id': _uid, 'date': dateKey}, DayLog.normalizeLate(names));
+          await _upsertGated(
+            {'user_id': _uid, 'date': dateKey},
+            DayLog.lateColumn,
+            DayLog.normalizeLate(names),
+          );
         }
         migrated++;
       }
