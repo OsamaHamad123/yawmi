@@ -33,9 +33,33 @@ void main() {
         amount: 45.5,
         category: ExpenseCategory.coffee,
       ),
+      Expense(
+        id: '3',
+        userId: 'u',
+        date: DateTime(2026, 12, 7),
+        createdAt: created,
+        amount: 20,
+        currency: Currency.usd,
+        category: ExpenseCategory.tools,
+        note: '=Claude',
+        isWork: true,
+      ),
     ]);
-    expect(e, contains('date,amount,currency,category,note,created_at'));
-    expect(e, contains('2026-12-06,45.5,EGP,coffee,,${created.toIso8601String()}'));
+    expect(
+      e,
+      contains('date,amount,currency,category,note,created_at,is_work'),
+    );
+    expect(
+      e,
+      contains('2026-12-06,45.5,EGP,coffee,,${created.toIso8601String()},0'),
+    );
+    // is_work as 1/0; the note is still formula-escaped.
+    expect(
+      e,
+      contains(
+        "2026-12-07,20.0,USD,tools,'=Claude,${created.toIso8601String()},1",
+      ),
+    );
 
     final i = CsvBuilder.income([
       Income(

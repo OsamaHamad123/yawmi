@@ -349,6 +349,50 @@ void main() {
       q.dispose();
     });
 
+    test(
+      'a missing table (PGRST205) parks a tagged upsert and delete',
+      () async {
+        final q = queue();
+        remote.nextErrors.add(pg('PGRST205'));
+        await q.upsert(
+          'receivables',
+          {'id': 'r1', 'amount': 5},
+          onConflict: 'id',
+          requiresColumn: 'id',
+        );
+        await settle(q);
+        expect(q.parkedCount, 1);
+        expect(q.deadLetterCount, 0);
+        // The delete of the same row replaces the parked upsert (newest wins)
+        // and is itself parked without a request (table known missing).
+        await q.delete('receivables', {'id': 'r1'}, requiresColumn: 'id');
+        await settle(q);
+        expect(q.parkedCount, 1);
+        expect(q.deadLetterCount, 0);
+        expect(remote.calls, ['upsert:receivables:r1']);
+        q.dispose();
+      },
+    );
+
+    test('a delete drops parked upserts of the same row', () async {
+      final q = queue();
+      remote.nextErrors.add(pg('PGRST204'));
+      await q.upsert(
+        'expenses',
+        {'id': 'e1', 'is_work': true},
+        onConflict: 'id',
+        requiresColumn: 'is_work',
+      );
+      await settle(q);
+      expect(q.parkedCount, 1);
+      await q.delete('expenses', {'id': 'e1'});
+      await settle(q);
+      // Replaying the parked upsert later would resurrect the expense.
+      expect(q.parkedCount, 0);
+      expect(remote.calls.last, 'delete:expenses:e1');
+      q.dispose();
+    });
+
     test("another account's parked op is not sent", () async {
       var q = queue();
       remote.nextErrors.add(pg('PGRST204'));

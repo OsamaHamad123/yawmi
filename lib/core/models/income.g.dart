@@ -18,6 +18,9 @@ _Income _$IncomeFromJson(Map<String, dynamic> json) => _Income(
       $enumDecodeNullable(_$CurrencyEnumMap, json['currency']) ?? Currency.usd,
   source: $enumDecode(_$IncomeSourceEnumMap, json['source']),
   note: json['note'] as String?,
+  allocation: (json['allocation'] as Map<String, dynamic>?)?.map(
+    (k, e) => MapEntry(k, (e as num).toDouble()),
+  ),
 );
 
 Map<String, dynamic> _$IncomeToJson(_Income instance) => <String, dynamic>{
@@ -29,6 +32,7 @@ Map<String, dynamic> _$IncomeToJson(_Income instance) => <String, dynamic>{
   'currency': _$CurrencyEnumMap[instance.currency]!,
   'source': _$IncomeSourceEnumMap[instance.source]!,
   'note': instance.note,
+  'allocation': instance.allocation,
 };
 
 const _$CurrencyEnumMap = {Currency.egp: 'EGP', Currency.usd: 'USD'};

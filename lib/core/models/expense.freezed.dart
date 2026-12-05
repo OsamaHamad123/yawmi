@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Expense {
 
- String get id; String get userId;@DateOnlyConverter() DateTime get date;@UtcDateTimeConverter() DateTime get createdAt; double get amount; Currency get currency; ExpenseCategory get category; String? get note;
+ String get id; String get userId;@DateOnlyConverter() DateTime get date;@UtcDateTimeConverter() DateTime get createdAt; double get amount; Currency get currency; ExpenseCategory get category; String? get note;/// A work expense (Claude, a domain, ...): paid from the work envelope,
+/// so it is left out of personal totals, limits and the runway.
+/// Column added by migration 20261207000300.
+ bool get isWork;
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +31,16 @@ $ExpenseCopyWith<Expense> get copyWith => _$ExpenseCopyWithImpl<Expense>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Expense&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.category, category) || other.category == category)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Expense&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.category, category) || other.category == category)&&(identical(other.note, note) || other.note == note)&&(identical(other.isWork, isWork) || other.isWork == isWork));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,userId,date,createdAt,amount,currency,category,note);
+int get hashCode => Object.hash(runtimeType,id,userId,date,createdAt,amount,currency,category,note,isWork);
 
 @override
 String toString() {
-  return 'Expense(id: $id, userId: $userId, date: $date, createdAt: $createdAt, amount: $amount, currency: $currency, category: $category, note: $note)';
+  return 'Expense(id: $id, userId: $userId, date: $date, createdAt: $createdAt, amount: $amount, currency: $currency, category: $category, note: $note, isWork: $isWork)';
 }
 
 
@@ -48,7 +51,7 @@ abstract mixin class $ExpenseCopyWith<$Res>  {
   factory $ExpenseCopyWith(Expense value, $Res Function(Expense) _then) = _$ExpenseCopyWithImpl;
 @useResult
 $Res call({
- String id, String userId,@DateOnlyConverter() DateTime date,@UtcDateTimeConverter() DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note
+ String id, String userId,@DateOnlyConverter() DateTime date,@UtcDateTimeConverter() DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note, bool isWork
 });
 
 
@@ -65,7 +68,7 @@ class _$ExpenseCopyWithImpl<$Res>
 
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? date = null,Object? createdAt = null,Object? amount = null,Object? currency = null,Object? category = null,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? date = null,Object? createdAt = null,Object? amount = null,Object? currency = null,Object? category = null,Object? note = freezed,Object? isWork = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
@@ -75,7 +78,8 @@ as DateTime,amount: null == amount ? _self.amount : amount // ignore: cast_nulla
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as Currency,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as ExpenseCategory,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,isWork: null == isWork ? _self.isWork : isWork // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -160,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note,  bool isWork)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Expense() when $default != null:
-return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note);case _:
+return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note,_that.isWork);case _:
   return orElse();
 
 }
@@ -181,10 +185,10 @@ return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note,  bool isWork)  $default,) {final _that = this;
 switch (_that) {
 case _Expense():
-return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note);case _:
+return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note,_that.isWork);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +205,10 @@ return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note,  bool isWork)?  $default,) {final _that = this;
 switch (_that) {
 case _Expense() when $default != null:
-return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note);case _:
+return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note,_that.isWork);case _:
   return null;
 
 }
@@ -215,8 +219,8 @@ return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_t
 /// @nodoc
 @JsonSerializable()
 
-class _Expense implements Expense {
-  const _Expense({required this.id, required this.userId, @DateOnlyConverter() required this.date, @UtcDateTimeConverter() required this.createdAt, required this.amount, this.currency = Currency.egp, required this.category, this.note});
+class _Expense extends Expense {
+  const _Expense({required this.id, required this.userId, @DateOnlyConverter() required this.date, @UtcDateTimeConverter() required this.createdAt, required this.amount, this.currency = Currency.egp, required this.category, this.note, this.isWork = false}): super._();
   factory _Expense.fromJson(Map<String, dynamic> json) => _$ExpenseFromJson(json);
 
 @override final  String id;
@@ -227,6 +231,10 @@ class _Expense implements Expense {
 @override@JsonKey() final  Currency currency;
 @override final  ExpenseCategory category;
 @override final  String? note;
+/// A work expense (Claude, a domain, ...): paid from the work envelope,
+/// so it is left out of personal totals, limits and the runway.
+/// Column added by migration 20261207000300.
+@override@JsonKey() final  bool isWork;
 
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
@@ -241,16 +249,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Expense&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.category, category) || other.category == category)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Expense&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.category, category) || other.category == category)&&(identical(other.note, note) || other.note == note)&&(identical(other.isWork, isWork) || other.isWork == isWork));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,userId,date,createdAt,amount,currency,category,note);
+int get hashCode => Object.hash(runtimeType,id,userId,date,createdAt,amount,currency,category,note,isWork);
 
 @override
 String toString() {
-  return 'Expense(id: $id, userId: $userId, date: $date, createdAt: $createdAt, amount: $amount, currency: $currency, category: $category, note: $note)';
+  return 'Expense(id: $id, userId: $userId, date: $date, createdAt: $createdAt, amount: $amount, currency: $currency, category: $category, note: $note, isWork: $isWork)';
 }
 
 
@@ -261,7 +269,7 @@ abstract mixin class _$ExpenseCopyWith<$Res> implements $ExpenseCopyWith<$Res> {
   factory _$ExpenseCopyWith(_Expense value, $Res Function(_Expense) _then) = __$ExpenseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String userId,@DateOnlyConverter() DateTime date,@UtcDateTimeConverter() DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note
+ String id, String userId,@DateOnlyConverter() DateTime date,@UtcDateTimeConverter() DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note, bool isWork
 });
 
 
@@ -278,7 +286,7 @@ class __$ExpenseCopyWithImpl<$Res>
 
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? date = null,Object? createdAt = null,Object? amount = null,Object? currency = null,Object? category = null,Object? note = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? date = null,Object? createdAt = null,Object? amount = null,Object? currency = null,Object? category = null,Object? note = freezed,Object? isWork = null,}) {
   return _then(_Expense(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
@@ -288,7 +296,8 @@ as DateTime,amount: null == amount ? _self.amount : amount // ignore: cast_nulla
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as Currency,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as ExpenseCategory,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,isWork: null == isWork ? _self.isWork : isWork // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

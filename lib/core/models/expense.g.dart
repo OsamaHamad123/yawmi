@@ -18,6 +18,7 @@ _Expense _$ExpenseFromJson(Map<String, dynamic> json) => _Expense(
       $enumDecodeNullable(_$CurrencyEnumMap, json['currency']) ?? Currency.egp,
   category: $enumDecode(_$ExpenseCategoryEnumMap, json['category']),
   note: json['note'] as String?,
+  isWork: json['is_work'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$ExpenseToJson(_Expense instance) => <String, dynamic>{
@@ -29,6 +30,7 @@ Map<String, dynamic> _$ExpenseToJson(_Expense instance) => <String, dynamic>{
   'currency': _$CurrencyEnumMap[instance.currency]!,
   'category': _$ExpenseCategoryEnumMap[instance.category]!,
   'note': instance.note,
+  'is_work': instance.isWork,
 };
 
 const _$CurrencyEnumMap = {Currency.egp: 'EGP', Currency.usd: 'USD'};

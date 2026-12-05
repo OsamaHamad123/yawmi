@@ -202,11 +202,21 @@ class SyncQueue {
       });
 
   /// Queue a delete of rows in [table] matching all of [match].
-  Future<void> delete(String table, Map<String, Object> match) => _enqueue({
-        'table': table,
-        'action': SyncAction.delete.name,
-        'match': match,
-      });
+  ///
+  /// A delete also drops every parked upsert of the same row: replaying it
+  /// after the migration would bring the deleted row back.
+  /// [requiresColumn]: as for [upsert], for rows of a table that may not
+  /// exist on the server yet (tag them with one of its columns).
+  Future<void> delete(
+    String table,
+    Map<String, Object> match, {
+    String? requiresColumn,
+  }) => _enqueue({
+    'table': table,
+    'action': SyncAction.delete.name,
+    'match': match,
+    'requires_column': ?requiresColumn,
+  });
 
   Future<void> _enqueue(Map<String, dynamic> op) async {
     final seq = _nextSeq();
@@ -216,6 +226,7 @@ class SyncQueue {
     // This op carries the newest value: an older parked one must not
     // replay over it later.
     if (op['requires_column'] != null) await _store.delete(parkedBox, _parkKey(op));
+    if (op['action'] == SyncAction.delete.name) await _dropParkedOf(op);
     await _store.put(queueBox, _keyFor(seq), op);
     await _store.put(_metaBox, _seqKey, {'v': seq});
     _emit();
@@ -329,9 +340,27 @@ class SyncQueue {
     return col == null ? null : '${op['table']}.$col';
   }
 
+  /// Parked upserts of the row [delete] removes (same table, account and
+  /// key values).
+  Future<void> _dropParkedOf(Map<String, dynamic> delete) async {
+    final match = (delete['match'] as Map?) ?? const {};
+    if (match.isEmpty) return;
+    for (final e in _store.entries(parkedBox).entries) {
+      final op = e.value;
+      if (op['table'] != delete['table'] || op['uid'] != delete['uid']) continue;
+      if (op['action'] != SyncAction.upsert.name) continue;
+      final row = (op['row'] as Map?) ?? const {};
+      if (match.entries.every((m) => row[m.key]?.toString() == m.value.toString())) {
+        await _store.delete(parkedBox, e.key);
+      }
+    }
+  }
+
   /// One parked op per (account, table, column, row key): newest wins.
+  /// A delete's key comes from its match, so it replaces a parked upsert
+  /// of the same row (and vice versa).
   static String _parkKey(Map<String, dynamic> op) {
-    final row = (op['row'] as Map?) ?? const {};
+    final row = (op['row'] as Map?) ?? (op['match'] as Map?) ?? const {};
     final keys = ((op['on_conflict'] as String?) ?? 'id')
         .split(',')
         .map((k) => k.trim())
