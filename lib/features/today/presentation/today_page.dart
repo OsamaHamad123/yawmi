@@ -2,48 +2,43 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
-import '../../../core/l10n/strings_ar.dart';
-import '../../../core/utils/dates.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/router/routes.dart';
+import 'sheets/counter_sheet.dart';
+import 'today_actions.dart';
 import 'today_cubit.dart';
 import 'today_state.dart';
-import 'widgets/date_header.dart';
-import 'widgets/habits_card.dart';
-import 'widgets/prayer_row.dart';
-import 'widgets/quick_expense_card.dart';
-import 'widgets/today_header.dart';
+import 'widgets/expense_summary.dart';
+import 'widgets/habit_grid.dart';
+import 'widgets/today_now_card.dart';
+import 'widgets/today_prayer_strip.dart';
+import 'widgets/today_top_bar.dart';
 
-class TodayPage extends StatelessWidget {
+/// اليوم: everything you log daily, above the fold on a 6" phone
+/// (UX 03 §4.2): top bar, NowCard, prayer strip, habit tiles, expenses row.
+class TodayPage extends StatefulWidget {
   const TodayPage({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-        // load() emits from cache synchronously, so the first frame is ready.
-        create: (_) => sl<TodayCubit>()..load(),
-        child: const _TodayView(),
-      );
+  State<TodayPage> createState() => _TodayPageState();
 }
 
-class _TodayView extends StatefulWidget {
-  const _TodayView();
-
-  @override
-  State<_TodayView> createState() => _TodayViewState();
-}
-
-class _TodayViewState extends State<_TodayView> {
+class _TodayPageState extends State<TodayPage> {
+  // The session cubit (shared with the quick-log sheets); not closed here.
+  late final TodayCubit _cubit = sl<TodayCubit>();
+  late final TodayActions _actions = TodayActions(_cubit);
   Timer? _ticker;
 
   @override
   void initState() {
     super.initState();
-    // Moves the next-prayer highlight and the header sun along with time.
-    _ticker = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => context.read<TodayCubit>().tick(),
-    );
+    // Emits from cache synchronously, so the first frame is ready.
+    unawaited(_cubit.load());
+    // Pills turn "missed", the NowCard moves on, "أذّن من ١٢ د" counts up.
+    _ticker = Timer.periodic(const Duration(minutes: 1), (_) => _cubit.tick());
   }
 
   @override
@@ -52,81 +47,103 @@ class _TodayViewState extends State<_TodayView> {
     super.dispose();
   }
 
-  Future<void> _sleepNow(TodayCubit cubit) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final shown = cubit.state.date;
-    final target = await cubit.sleepNow();
-    if (Dates.key(target) != Dates.key(shown)) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text(TodayStrings.sleepSavedOnYesterday)));
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final cubit = context.read<TodayCubit>();
-    return Scaffold(
+  Widget build(BuildContext context) => BlocProvider.value(
+    value: _cubit,
+    child: Scaffold(
+      backgroundColor: context.ds.colors.bg,
       body: SafeArea(
         child: BlocBuilder<TodayCubit, TodayState>(
           builder: (context, s) {
-            if (!s.loaded) return const LoadingView();
-            return RefreshIndicator(
-              onRefresh: cubit.refresh,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-                children: [
-                  TodayHeader(now: DateTime.now()),
-                  DateHeader(
-                    date: s.date,
-                    isToday: s.isToday,
-                    canGoNext: s.canGoNext,
-                    programStarted: s.programStarted,
-                    week: s.week,
-                    phase: s.phase,
-                    onPrevious: () => cubit.changeDate(-1),
-                    onNext: () => cubit.changeDate(1),
-                  ),
-                  const SizedBox(height: 8),
-                  SectionCard(
-                    title: TodayStrings.prayersTitle,
-                    child: PrayerRow(
-                      day: s.day,
-                      times: s.prayerTimes,
-                      next: s.nextPrayer,
-                      onToggle: cubit.togglePrayer,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  HabitsCard(
-                    day: s.day,
-                    showFocus: s.showFocus,
-                    showEnglish: s.showEnglish,
-                    onQuranPlus: cubit.incrementQuran,
-                    onQuranMinus: cubit.decrementQuran,
-                    onToggleGym: cubit.toggleGym,
-                    onWakeNow: cubit.wakeNow,
-                    onSleepNow: () => _sleepNow(cubit),
-                    onSetWake: cubit.setWakeAt,
-                    onSetSleep: cubit.setSleepAt,
-                    onFocusPlus: cubit.incrementFocus,
-                    onFocusMinus: cubit.decrementFocus,
-                    onEnglishPlus: cubit.incrementEnglish,
-                    onEnglishMinus: cubit.decrementEnglish,
-                  ),
-                  const SizedBox(height: 8),
-                  QuickExpenseCard(
-                    expenses: s.expenses,
-                    totals: s.totals,
-                    onAdd: cubit.addExpense,
-                    onDelete: cubit.deleteExpense,
-                    onRestore: cubit.restoreExpense,
-                  ),
-                ],
-              ),
-            );
+            if (!s.loaded) return const SizedBox.shrink();
+            return _TodayBody(state: s, cubit: _cubit, actions: _actions);
           },
         ),
+      ),
+    ),
+  );
+}
+
+class _TodayBody extends StatelessWidget {
+  const _TodayBody({required this.state, required this.cubit, required this.actions});
+
+  final TodayState state;
+  final TodayCubit cubit;
+  final TodayActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final s = state;
+    final gap = SizedBox(height: ds.space.x3);
+    final a = actions;
+    return RefreshIndicator(
+      onRefresh: cubit.refresh,
+      child: ListView(
+        padding: EdgeInsetsDirectional.fromSTEB(ds.space.x4, ds.space.x1, ds.space.x4, ds.space.x6),
+        children: [
+          TodayTopBar(
+            date: s.date,
+            canGoNext: s.canGoNext,
+            programStarted: s.programStarted,
+            week: s.week,
+            phase: s.phase,
+            onPrevious: () => cubit.changeDate(-1),
+            onNext: () => cubit.changeDate(1),
+            onAccount: () => context.push(Routes.settings),
+          ),
+          SizedBox(height: ds.space.x2),
+          if (!s.live) ...[
+            PastDayBanner(date: s.date, onBack: cubit.goToToday),
+            gap,
+          ],
+          if (s.suggestion case final suggestion?) ...[
+            TodayNowCard(
+              suggestion: suggestion,
+              now: cubit.now(),
+              onLogPrayer: () => a.logPrayer(context),
+              onWake: () => a.wakeNow(context),
+              onWakeOther: () => a.openTime(context, sleep: false),
+              onGym: () => a.logGym(context),
+              onSleep: () => a.sleepNow(context),
+            ),
+            gap,
+          ],
+          if (s.prayerTimes case final times?)
+            TodayPrayerStrip(
+              times: times,
+              statuses: s.statuses,
+              onTap: cubit.togglePrayer,
+              onLongPress: (p) => a.openPrayer(context, p),
+            ),
+          gap,
+          HabitGrid(
+            state: s,
+            actions: HabitActions(
+              onQuranTap: cubit.incrementQuran,
+              onQuranMinus: cubit.decrementQuran,
+              onQuranSheet: () => a.openCounter(context, CounterKind.quran),
+              onGymTap: cubit.toggleGym,
+              onWakeTap: () => a.wakeNow(context),
+              onWakeSheet: () => a.openTime(context, sleep: false),
+              onSleepTap: () => a.sleepNow(context),
+              onSleepSheet: () => a.openTime(context, sleep: true),
+              onFocusTap: cubit.incrementFocus,
+              onFocusMinus: cubit.decrementFocus,
+              onFocusSheet: () => a.openCounter(context, CounterKind.focus),
+              onEnglishTap: cubit.incrementEnglish,
+              onEnglishMinus: cubit.decrementEnglish,
+              onEnglishSheet: () => a.openCounter(context, CounterKind.english),
+            ),
+          ),
+          gap,
+          ExpenseSummary(
+            expenses: s.expenses,
+            totals: s.totals,
+            onAdd: () => a.openExpense(context),
+            onDelete: (e) => a.deleteExpense(context, e),
+          ),
+        ],
       ),
     );
   }

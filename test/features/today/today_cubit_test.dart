@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -12,8 +14,12 @@ import 'package:yawmi/features/profile/domain/profile.dart';
 import 'package:yawmi/features/profile/domain/profile_repository.dart';
 import 'package:yawmi/features/today/domain/day_repository.dart';
 import 'package:yawmi/features/today/domain/expense_repository.dart';
+import 'package:yawmi/features/today/domain/now_suggestion.dart';
+import 'package:yawmi/features/today/domain/prayer_status.dart';
 import 'package:yawmi/features/today/presentation/today_cubit.dart';
 import 'package:yawmi/features/today/presentation/today_state.dart';
+
+import 'domain/fixed_times.dart';
 
 class _MockDays extends Mock implements DayRepository {}
 
@@ -90,7 +96,7 @@ void main() {
         expenses: expenses,
         profile: profile,
         areas: areas,
-        prayers: PrayerTimesService(),
+        prayers: FixedPrayerTimes(),
         notifications: notifications,
         clock: () => now,
       );
@@ -249,13 +255,13 @@ void main() {
   group('expenses', () {
     test('addExpense prepends optimistically and saves', () async {
       final cubit = await loaded();
-      final ok = await cubit.addExpense(
+      final saved = await cubit.addExpense(
         amount: 12.5,
         currency: Currency.usd,
         category: ExpenseCategory.coffee,
         note: '  ',
       );
-      expect(ok, isTrue);
+      expect(saved, isNotNull);
       expect(cubit.state.expenses.first.amount, 12.5);
       expect(cubit.state.expenses.first.note, isNull);
       expect(cubit.state.totals, {Currency.egp: 50, Currency.usd: 12.5});
@@ -267,12 +273,12 @@ void main() {
 
     test('addExpense rejects a non-positive amount', () async {
       final cubit = await loaded();
-      final ok = await cubit.addExpense(
+      final saved = await cubit.addExpense(
         amount: 0,
         currency: Currency.egp,
         category: ExpenseCategory.food,
       );
-      expect(ok, isFalse);
+      expect(saved, isNull);
       verifyNever(() => expenses.add(any()));
       await cubit.close();
     });
@@ -294,6 +300,138 @@ void main() {
       final cubit = await loaded();
       expect(await cubit.deleteExpense('nope'), isNull);
       verifyNever(() => expenses.delete(any()));
+      await cubit.close();
+    });
+  });
+
+  group('v2: prayer timing, NowCard, external updates', () {
+    test('a prayer logged inside its window is on time, after it late', () async {
+      cachedDay = DayLog.empty(_uid, _dec10);
+      final cubit = await loaded(); // 14:00: Dhuhr window is 12:00-15:00
+      await cubit.togglePrayer(Prayer.dhuhr);
+      expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.doneOnTime);
+      await cubit.togglePrayer(Prayer.fajr); // Fajr's window closed at 12:00
+      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneLate);
+      expect(cubit.state.statuses[Prayer.asr], PrayerStatus.upcoming);
+      // Unlogging clears the late mark too.
+      await cubit.togglePrayer(Prayer.fajr);
+      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.missed);
+      await cubit.close();
+    });
+
+    test('the prayer sheet can override late / on time', () async {
+      cachedDay = DayLog.empty(_uid, _dec10);
+      final cubit = await loaded();
+      await cubit.setPrayer(Prayer.dhuhr, done: true, late: true);
+      expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.doneLate);
+      await cubit.setPrayer(Prayer.dhuhr, done: true, late: false);
+      expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.doneOnTime);
+      await cubit.close();
+    });
+
+    test('late marks never reach the synced day row', () async {
+      cachedDay = DayLog.empty(_uid, _dec10);
+      final cubit = await loaded();
+      await cubit.togglePrayer(Prayer.fajr);
+      final saved = verify(() => days.saveDay(captureAny())).captured.single as DayLog;
+      expect(saved.toJson().keys.where((k) => k.contains('late')), isEmpty);
+      await cubit.close();
+    });
+
+    test('NowCard: 14:00 with Dhuhr unlogged suggests Dhuhr; past days have none', () async {
+      cachedDay = DayLog.empty(_uid, _dec10).copyWith(wakeAt: '06:00:00');
+      final cubit = await loaded();
+      expect(cubit.state.live, isTrue);
+      final s = cubit.state.suggestion;
+      expect(s, isA<NowPrayer>());
+      expect((s! as NowPrayer).window.prayer, Prayer.dhuhr);
+      await cubit.changeDate(-1);
+      expect(cubit.state.live, isFalse);
+      expect(cubit.state.suggestion, isNull);
+      expect(cubit.state.sleepWake, SleepWakeSlot.both);
+      await cubit.close();
+    });
+
+    test('logPrayerNow at 00:30 logs Isha on the previous date', () async {
+      now = DateTime(2026, 12, 11, 0, 30);
+      final cubit = await loaded(); // cold start: on Dec 11
+      final r = await cubit.logPrayerNow();
+      expect(r.window.prayer, Prayer.isha);
+      expect(r.window.date, _dec10);
+      expect(r.alreadyLogged, isFalse);
+      final saved = verify(() => days.saveDay(captureAny())).captured.single as DayLog;
+      expect(saved.date, _dec10);
+      expect(saved.isha, isTrue);
+      expect(saved.fajr, isTrue, reason: 'keeps the rest of Dec 10');
+      await cubit.close();
+    });
+
+    test('logPrayerNow on an already logged prayer does not write', () async {
+      cachedDay = DayLog.empty(_uid, _dec10).copyWith(dhuhr: true);
+      final cubit = await loaded();
+      final r = await cubit.logPrayerNow(Prayer.dhuhr);
+      expect(r.alreadyLogged, isTrue);
+      verifyNever(() => days.saveDay(any()));
+      await cubit.close();
+    });
+
+    test('quick logs write on the live date, even with a past day on screen', () async {
+      final cubit = await loaded();
+      await cubit.changeDate(-1);
+      expect(cubit.liveDate, _dec10);
+      await cubit.addQuran(1, on: cubit.liveDate);
+      final saved = verify(() => days.saveDay(captureAny())).captured.single as DayLog;
+      expect(saved.date, _dec10);
+      expect(saved.quranPages, 3);
+      expect(cubit.state.date, _dec9, reason: 'the screen stays where it was');
+      await cubit.close();
+    });
+
+    test('an expense on another date does not join the list on screen', () async {
+      final cubit = await loaded();
+      await cubit.changeDate(-1);
+      final before = cubit.state.expenses.length;
+      final e = await cubit.addExpense(
+        amount: 30,
+        currency: Currency.egp,
+        category: ExpenseCategory.food,
+        on: _dec10,
+      );
+      expect(e!.date, _dec10);
+      expect(cubit.state.expenses.length, before);
+      await cubit.close();
+    });
+
+    test('a notification "صلّيت ✓" reloads the shown day', () async {
+      final updates = StreamController<DateTime>.broadcast();
+      addTearDown(updates.close);
+      final cubit = TodayCubit(
+        days: days,
+        expenses: expenses,
+        profile: profile,
+        areas: areas,
+        prayers: FixedPrayerTimes(),
+        notifications: notifications,
+        clock: () => now,
+        dayUpdates: updates.stream,
+      );
+      await cubit.load();
+      expect(cubit.state.day.asr, isFalse);
+      cachedDay = cachedDay.copyWith(asr: true); // the handler wrote the cache
+      updates.add(_dec10);
+      await pumpEventQueue();
+      expect(cubit.state.day.asr, isTrue);
+      await cubit.close();
+    });
+
+    test('tick turns a due prayer into missed when the next adhan comes', () async {
+      cachedDay = DayLog.empty(_uid, _dec10);
+      final cubit = await loaded();
+      expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.due);
+      now = DateTime(2026, 12, 10, 15, 1);
+      cubit.tick();
+      expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.missed);
+      expect(cubit.state.statuses[Prayer.asr], PrayerStatus.due);
       await cubit.close();
     });
   });
