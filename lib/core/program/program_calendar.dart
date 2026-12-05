@@ -49,17 +49,38 @@ class ProgramCalendar {
   static bool isAreaActive({required int phase, required int areaPhaseStart}) =>
       phase >= areaPhaseStart;
 
+  /// Last week with its own weekly items (the English plan also has a
+  /// week-13 item, shown next to month 4).
+  static const lastWeeklyWeek = 12;
+
+  /// First and last month of the monthly part of the plan.
+  static const firstMonth = 4;
+  static const lastMonth = 12;
+
   /// After week 12 the plan switches to monthly items: month 4, 5, … 12.
-  /// Returns null while weekly items still apply.
+  /// Returns null while weekly items still apply. Past the plan's end
+  /// (week 49+) it stays on month 12, so the Week tab never goes empty.
   static int? monthForWeek(int week) {
-    if (week <= 12) return null;
-    final m = 3 + ((week - 12) / 4).ceil();
-    return m > 12 ? 12 : m;
+    if (week <= lastWeeklyWeek) return null;
+    final m = 3 + ((week - lastWeeklyWeek) / 4).ceil();
+    return m > lastMonth ? lastMonth : m;
+  }
+
+  /// First program week of [month] (4 → 13, 5 → 17, 12 → 45).
+  static int firstWeekOfMonth(int month) => lastWeeklyWeek + (month - firstMonth) * 4 + 1;
+
+  /// Last program week of [month] (4 → 16, 12 → 48).
+  static int lastWeekOfMonth(int month) => firstWeekOfMonth(month) + 3;
+
+  /// First week of the plan period [week] falls in: the week itself up to
+  /// week 12, then the first week of its month.
+  static int periodStartWeek(int week) {
+    final month = monthForWeek(week);
+    return month == null ? week : firstWeekOfMonth(month);
   }
 
   /// First day (Sunday) of the program week containing [date].
-  DateTime weekStart(DateTime date) =>
-      Dates.addDays(start, (week(date) - 1) * 7);
+  DateTime weekStart(DateTime date) => Dates.addDays(start, (week(date) - 1) * 7);
 
   /// First day of a given program week number.
   DateTime startOfWeek(int week) => Dates.addDays(start, (week - 1) * 7);

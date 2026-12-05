@@ -5,7 +5,8 @@ import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/utils/dates.dart';
 import '../../domain/week_plan.dart';
 
-/// "الأسبوع ٣" + "المرحلة ١ · ٢٠–٢٦ ديسمبر" + the "٣ من ٩" ring.
+/// "الأسبوع ٣" + "المرحلة ١ · ٢٠–٢٦ ديسمبر" + the "٣ من ٩" ring. After
+/// week 12 the headline is "الشهر ٤": the items are the month's (H5).
 /// Before the program starts it reads as a calm preview, not a warning.
 class WeekHeader extends StatelessWidget {
   const WeekHeader({super.key, required this.position, required this.done, required this.total});
@@ -31,20 +32,28 @@ class WeekHeader extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    started
-                        ? WeekStrings.weekN(position.week)
-                        : WeekStrings.previewWeek(position.week),
+                    !started
+                        ? WeekStrings.previewWeek(position.week)
+                        : month != null
+                        ? WeekStrings.monthN(month)
+                        : WeekStrings.weekN(position.week),
                     style: ds.type.headline,
                   ),
                 ),
                 SizedBox(height: ds.space.x1),
                 Text(
-                  '${WeekStrings.phaseN(position.phase)} · ${WeekStrings.range(position.weekStart, end)}',
+                  // After week 12 the headline is the month, so the week
+                  // number moves down here: "الأسبوع ١٣ · المرحلة ٣ · …".
+                  [
+                    if (month != null) WeekStrings.weekN(position.week),
+                    WeekStrings.phaseN(position.phase),
+                    WeekStrings.range(position.weekStart, end),
+                  ].join(' · '),
                   style: ds.type.caption.copyWith(color: c.inkMuted),
                 ),
                 if (month != null) ...[
                   SizedBox(height: ds.space.x1),
-                  Text(WeekStrings.monthNote(month), style: ds.type.label),
+                  Text(WeekStrings.monthlyNote, style: ds.type.label),
                 ],
                 if (!started) ...[
                   SizedBox(height: ds.space.x3),
