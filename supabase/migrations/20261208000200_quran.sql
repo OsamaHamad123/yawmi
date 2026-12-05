@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Safe to apply at any time: until it is, the app keeps the
+-- APPLIED 2026-12-05 (Supabase MCP apply_migration). Before it was, the app keeps the
 -- Quran position and the hifz weeks on the device, and the SyncQueue parks
 -- their writes (tagged `requiresColumn`, "table not found" = PGRST205)
 -- instead of dead-lettering them. They are replayed on the next app start
