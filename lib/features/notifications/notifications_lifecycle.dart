@@ -40,7 +40,8 @@ class NotificationsLifecycle {
   Future<void> _onSignedIn() async {
     await _profile.refresh(); // Prayer times need the user's city.
     await _scheduler.rescheduleAll();
-    await _scheduler.requestPermissionIfNeverAsked();
+    // The permission is asked by onboarding, after it explains why: asking
+    // here would show the bare OS dialog before that screen.
   }
 
   Future<void> dispose() async => _authSub?.cancel();
