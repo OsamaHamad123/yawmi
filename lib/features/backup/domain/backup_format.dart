@@ -72,6 +72,12 @@ abstract final class BackupFormat {
     ),
     BackupTable('receivables', onConflict: 'id', orderBy: 'id'),
     BackupTable('recurring_expenses', onConflict: 'id', orderBy: 'id'),
+    BackupTable('quran_progress', onConflict: 'user_id', orderBy: 'user_id'),
+    BackupTable(
+      'hifz_weeks',
+      onConflict: 'user_id,week_start',
+      orderBy: 'week_start',
+    ),
   ];
 
   /// Set by DB triggers; sending them back would be ignored at best.

@@ -72,6 +72,9 @@ class SupabaseBackupService implements BackupService {
 
   static const pageSize = 1000;
 
+  /// PostgREST / Postgres "relation does not exist".
+  static const _missingTable = {'PGRST205', '42P01'};
+
   /// Rows per upsert request (keeps each request well under body limits).
   static const chunkSize = 500;
 
@@ -102,13 +105,21 @@ class SupabaseBackupService implements BackupService {
   Future<List<Map<String, dynamic>>> _all(BackupTable t, String uid) async {
     final rows = <Map<String, dynamic>>[];
     for (var from = 0; ; from += pageSize) {
-      final page = await _fetchPage(
-        t.name,
-        uid,
-        t.orderBy,
-        from,
-        from + pageSize - 1,
-      );
+      final List<Map<String, dynamic>> page;
+      try {
+        page = await _fetchPage(
+          t.name,
+          uid,
+          t.orderBy,
+          from,
+          from + pageSize - 1,
+        );
+      } on PostgrestException catch (e) {
+        // A table whose migration isn't applied yet (e.g. quran_progress)
+        // has no rows on the server: back up the rest instead of failing.
+        if (_missingTable.contains(e.code)) return rows;
+        rethrow;
+      }
       rows.addAll(page);
       if (page.length < pageSize) return rows;
     }

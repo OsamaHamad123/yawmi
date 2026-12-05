@@ -42,6 +42,9 @@ class LocalStore {
     // Money v2.1 (receivables, subscriptions): see money_plan_repository.
     'receivables',
     'recurring_expenses',
+    // Quran position + hifz weeks (F5/F6): see quran_repository.
+    'quran_progress',
+    'hifz_weeks',
     'settings',
     'sync_queue',
     'sync_dead_letters',
