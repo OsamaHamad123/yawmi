@@ -84,3 +84,10 @@ SyncErrorKind _classifySqlState(String code) {
   }
   return SyncErrorKind.unknown;
 }
+
+/// True when the server does not know a column we sent: PostgREST's
+/// schema cache says so (`PGRST204`), or Postgres itself (`42703`).
+/// Used to park ops that write a column whose migration is not applied yet
+/// (see `SyncQueue.upsert(requiresColumn:)`).
+bool isMissingColumnError(Object error) =>
+    error is PostgrestException && (error.code == 'PGRST204' || error.code == '42703');

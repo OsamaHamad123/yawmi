@@ -23,6 +23,7 @@ class LocalStore {
     'settings',
     'sync_queue',
     'sync_dead_letters',
+    'sync_parked',
     'meta',
   ];
 
@@ -94,7 +95,7 @@ class LocalStore {
   /// Boxes that must survive sign-out: writes not yet on the server (and
   /// the counter that orders them). Each queued op remembers its user, so
   /// another account signing in never sends them.
-  static const syncBoxes = {'sync_queue', 'sync_dead_letters', 'meta'};
+  static const syncBoxes = {'sync_queue', 'sync_dead_letters', 'sync_parked', 'meta'};
 
   // Small typed helpers for scalar settings stored in the `settings` box.
   String? getString(String key) => get('settings', key)?['v'] as String?;

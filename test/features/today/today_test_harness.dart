@@ -39,6 +39,7 @@ class TodayFixture {
       final d = i.positionalArguments.first as DayLog;
       cache[_key(d.date)] = d;
     });
+    when(days.migrateLegacyLateMarks).thenAnswer((_) async => 0);
     when(() => expenses.cachedForDate(any())).thenAnswer((_) => [...expenseList]);
     when(() => expenses.fetchForDate(any())).thenAnswer((_) async => [...expenseList]);
     when(() => expenses.add(any())).thenAnswer((_) async {});

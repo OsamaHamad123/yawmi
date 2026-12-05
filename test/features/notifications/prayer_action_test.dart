@@ -32,6 +32,8 @@ class _FakeDays implements DayRepository {
     cache[Dates.key(day.date)] = day;
     saved.add(day);
   }
+  @override
+  Future<int> migrateLegacyLateMarks() async => 0;
 }
 
 void main() {

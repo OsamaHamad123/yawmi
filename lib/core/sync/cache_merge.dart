@@ -38,6 +38,20 @@ Map<String, dynamic> changedColumns(
   if (previous == null) return Map.of(next);
   return {
     for (final e in next.entries)
-      if (!previous.containsKey(e.key) || previous[e.key] != e.value) e.key: e.value,
+      if (!previous.containsKey(e.key) || !_sameValue(previous[e.key], e.value))
+        e.key: e.value,
   };
+}
+
+/// `==` plus element-wise lists (JSON arrays, e.g. `days.late_prayers`):
+/// two decoded `[]` are not `==` in Dart.
+bool _sameValue(Object? a, Object? b) {
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+  return a == b;
 }

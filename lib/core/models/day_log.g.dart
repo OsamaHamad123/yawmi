@@ -21,6 +21,11 @@ _DayLog _$DayLogFromJson(Map<String, dynamic> json) => _DayLog(
   focusSessions: (json['focus_sessions'] as num?)?.toInt() ?? 0,
   englishMinutes: (json['english_minutes'] as num?)?.toInt() ?? 0,
   note: json['note'] as String?,
+  latePrayers:
+      (json['late_prayers'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
   updatedAt: json['updated_at'] == null
       ? null
       : DateTime.parse(json['updated_at'] as String),
@@ -41,4 +46,5 @@ Map<String, dynamic> _$DayLogToJson(_DayLog instance) => <String, dynamic>{
   'focus_sessions': instance.focusSessions,
   'english_minutes': instance.englishMinutes,
   'note': instance.note,
+  'late_prayers': instance.latePrayers,
 };
