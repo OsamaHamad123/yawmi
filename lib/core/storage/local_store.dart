@@ -1,14 +1,33 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'cipher_key_store.dart';
+import 'encrypted_boxes.dart';
 
 /// Tiny offline cache on top of Hive: every box stores JSON strings.
 ///
 /// Why JSON strings instead of Hive TypeAdapters? Our models already have
 /// `toJson/fromJson` (for Supabase), so reusing them means zero adapters,
 /// zero extra codegen, and the cache format equals the server format.
+///
+/// Encrypted at rest: [init] opens every box with an AES key kept in the
+/// platform keystore and migrates plain boxes of older installs (see
+/// [EncryptedBoxes]). [initForTest] stays unencrypted (fast, no keystore).
 class LocalStore {
+  /// [keys]: where the encryption key lives (the platform keystore by
+  /// default). [subDir]: the folder under the app documents directory (the
+  /// demo build uses its own, so it never touches the real cache).
+  LocalStore({this._keys, this.subDir = 'yawmi'});
+
+  final CipherKeyStore? _keys;
+  final String subDir;
+
   /// Every box is opened once at startup so reads are synchronous
   /// (that is what makes Today open in < 1s from cache).
   static const boxes = <String>[
@@ -31,10 +50,26 @@ class LocalStore {
   final Map<String, Box<String>> _open = {};
 
   Future<void> init() async {
-    await Hive.initFlutter('yawmi');
-    for (final name in boxes) {
-      _open[name] = await Hive.openBox<String>(name);
-    }
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = '${docs.path}${Platform.pathSeparator}$subDir';
+    // Absolute path: initFlutter uses it as-is (and still registers the
+    // Flutter adapters); we need the folder for the migration's renames.
+    await Hive.initFlutter(dir);
+    _open.addAll(
+      await EncryptedBoxes.open(
+        dir: dir,
+        names: boxes,
+        keys: _keys ?? SecureCipherKeyStore(),
+      ),
+    );
+  }
+
+  /// Like [init] but from [dir] (a temp folder): tests of the encryption
+  /// and its migration, without path_provider.
+  @visibleForTesting
+  Future<void> initEncryptedForTest(String dir, CipherKeyStore keys) async {
+    Hive.init(dir);
+    _open.addAll(await EncryptedBoxes.open(dir: dir, names: boxes, keys: keys));
   }
 
   /// For tests: use an in-memory directory.
@@ -48,7 +83,9 @@ class LocalStore {
   Box<String> _box(String name) {
     final box = _open[name];
     if (box == null) {
-      throw StateError('Box "$name" is not opened. Add it to LocalStore.boxes.');
+      throw StateError(
+        'Box "$name" is not opened. Add it to LocalStore.boxes.',
+      );
     }
     return box;
   }
@@ -63,11 +100,16 @@ class LocalStore {
   Iterable<String> keys(String box) => _box(box).keys.map((k) => k.toString());
 
   List<Map<String, dynamic>> values(String box) =>
-      _box(box).values.map((raw) => jsonDecode(raw) as Map<String, dynamic>).toList();
+      _box(box).values
+          .map((raw) => jsonDecode(raw) as Map<String, dynamic>)
+          .toList();
 
   Map<String, Map<String, dynamic>> entries(String box) {
     final b = _box(box);
-    return {for (final k in b.keys) k.toString(): jsonDecode(b.get(k)!) as Map<String, dynamic>};
+    return {
+      for (final k in b.keys)
+        k.toString(): jsonDecode(b.get(k)!) as Map<String, dynamic>,
+    };
   }
 
   /// Fires (no payload) on every put/delete/clear in any of [boxNames]:
@@ -116,13 +158,21 @@ class LocalStore {
   /// Boxes that must survive sign-out: writes not yet on the server (and
   /// the counter that orders them). Each queued op remembers its user, so
   /// another account signing in never sends them.
-  static const syncBoxes = {'sync_queue', 'sync_dead_letters', 'sync_parked', 'meta'};
+  static const syncBoxes = {
+    'sync_queue',
+    'sync_dead_letters',
+    'sync_parked',
+    'meta',
+  };
 
   // Small typed helpers for scalar settings stored in the `settings` box.
   String? getString(String key) => get('settings', key)?['v'] as String?;
-  Future<void> setString(String key, String value) => put('settings', key, {'v': value});
+  Future<void> setString(String key, String value) =>
+      put('settings', key, {'v': value});
   bool? getBool(String key) => get('settings', key)?['v'] as bool?;
-  Future<void> setBool(String key, {required bool value}) => put('settings', key, {'v': value});
+  Future<void> setBool(String key, {required bool value}) =>
+      put('settings', key, {'v': value});
   int? getInt(String key) => get('settings', key)?['v'] as int?;
-  Future<void> setInt(String key, int value) => put('settings', key, {'v': value});
+  Future<void> setInt(String key, int value) =>
+      put('settings', key, {'v': value});
 }
