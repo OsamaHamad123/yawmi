@@ -1,6 +1,4 @@
--- NOT APPLIED YET. Apply with the Supabase MCP `apply_migration` tool (or
--- paste it into the SQL editor), then change this first line to
--- "APPLIED <date>". Until then the app keeps these three values on the
+-- APPLIED 2026-12-05 (Supabase MCP apply_migration). Before that the app keeps these three values on the
 -- device: each column is sent in its own upsert tagged `requiresColumn`,
 -- and the SyncQueue parks it (instead of dead-lettering it) while the
 -- server says the column is unknown. Applying late loses nothing.
