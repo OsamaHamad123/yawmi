@@ -17,6 +17,7 @@ class TodayTopBar extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onAccount,
+    this.hijri,
   });
 
   final DateTime date;
@@ -27,6 +28,14 @@ class TodayTopBar extends StatelessWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onAccount;
+
+  /// Formatted Hijri date (F3), shown before the week line; null = hidden.
+  final String? hijri;
+
+  String _caption() {
+    final program = programStarted ? TodayStrings.weekPhase(week, phase) : TodayStrings.beforeStart;
+    return hijri == null ? program : RamadanStrings.headerLine(hijri!, program);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,9 +67,7 @@ class TodayTopBar extends StatelessWidget {
                 ),
                 if (!big)
                   Text(
-                    programStarted
-                        ? TodayStrings.weekPhase(week, phase)
-                        : TodayStrings.beforeStart,
+                    _caption(),
                     textAlign: TextAlign.center,
                     style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
                   ),

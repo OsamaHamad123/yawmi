@@ -85,6 +85,7 @@ class TodayTargets extends Equatable {
     this.gymWeekdays = const {DateTime.sunday, DateTime.tuesday, DateTime.thursday},
     this.sleepHour = 23,
     this.sleepMinute = 0,
+    this.gymAfterMaghrib,
   });
 
   /// `DateTime.weekday` values.
@@ -94,10 +95,14 @@ class TodayTargets extends Equatable {
   final int sleepHour;
   final int sleepMinute;
 
+  /// Null = the gym suggestion starts at Asr. Set in Ramadan (F4): it
+  /// starts this long after Maghrib (iftar) instead.
+  final Duration? gymAfterMaghrib;
+
   bool isGymDay(DateTime date) => gymWeekdays.contains(date.weekday);
 
   @override
-  List<Object?> get props => [gymWeekdays, sleepHour, sleepMinute];
+  List<Object?> get props => [gymWeekdays, sleepHour, sleepMinute, gymAfterMaghrib];
 }
 
 /// What the suggestion depends on, resolved by the cubit from the cache.
@@ -161,10 +166,13 @@ abstract final class NowRules {
       return NowPrayer(window: i.current, next: next, nextAt: nextAt);
     }
 
-    final asr = i.todayTimes[Prayer.asr];
+    final afterIftar = i.targets.gymAfterMaghrib;
+    final gymFrom = afterIftar == null
+        ? i.todayTimes[Prayer.asr]
+        : i.todayTimes[Prayer.maghrib].add(afterIftar);
     if (i.targets.isGymDay(Dates.logicalDate(now)) &&
         !i.gymLogged &&
-        !now.isBefore(asr) &&
+        !now.isBefore(gymFrom) &&
         _sinceBoundary(now) < _sinceBoundaryHm(i.targets.sleepHour, i.targets.sleepMinute) - 60) {
       return const NowGym();
     }

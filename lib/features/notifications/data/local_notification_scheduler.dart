@@ -16,6 +16,7 @@ import '../../../core/storage/local_store.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../profile/domain/profile_repository.dart';
+import '../../ramadan/domain/ramadan_prefs.dart';
 import '../../today/data/local_shutdown_log.dart';
 import '../../today/domain/day_ritual.dart';
 import '../../week/domain/open_tasks_counter.dart';
@@ -294,6 +295,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
   /// isolate too).
   NotificationPlanInput _input(DateTime now, String? cityId) {
     final city = PrayerCities.byId(cityId);
+    final ramadan = RamadanPrefs.fromStore(_store);
     return NotificationPlanInput(
       now: now,
       prefs: NotificationPrefs.fromStore(_store),
@@ -304,6 +306,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
         tomorrow: _dayLog(Dates.addDays(day, 1)) ?? DayLog.empty('', Dates.addDays(day, 1)),
       ),
       openTasksToday: _safeOpenTasks(),
+      isRamadan: ramadan.isOn,
+      suhoorBefore: ramadan.suhoorReminder ? Duration(minutes: ramadan.suhoorMinutes) : null,
     );
   }
 

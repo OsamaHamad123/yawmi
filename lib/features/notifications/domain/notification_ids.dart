@@ -35,6 +35,12 @@ abstract final class NotificationIds {
   static bool isReceivable(int id) =>
       id >= receivableFirst && id < receivableFirst + receivableSlots;
 
+  /// Ramadan suhoor reminder (F4): 8000 + day offset (8000..8006, the
+  /// range 8000..8099 is reserved for Ramadan). Part of the daily plan, so
+  /// NOT in [keepOnReschedule]: the rebuild drops and recreates them.
+  static const ramadanFirst = 8000;
+  static int suhoor(int dayOffset) => ramadanFirst + dayOffset;
+
   /// Pending notifications the daily rebuild ([NotificationScheduler.rescheduleAll])
   /// must leave alone: other features own them and the plan does not
   /// recreate them (a running focus session, receivable reminders).

@@ -14,6 +14,7 @@ import '../../features/notifications/notifications_injection.dart';
 import '../../features/onboarding/onboarding_injection.dart';
 import '../../features/profile/data/supabase_profile_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
+import '../../features/ramadan/ramadan_injection.dart';
 import '../../features/roadmap/roadmap_injection.dart';
 import '../../features/settings/settings_injection.dart';
 import '../../features/stats/stats_injection.dart';
@@ -62,4 +63,5 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerAccountFeature(sl);
   registerBackupFeature(sl);
   registerAppLockFeature(sl);
+  registerRamadanFeature(sl);
 }

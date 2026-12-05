@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import '../../core/router/quick_log.dart';
 import '../../core/time/day_clock.dart';
 import '../notifications/data/notification_action_handler.dart';
+import '../ramadan/domain/ramadan_prefs.dart';
 import '../week/domain/open_week_titles.dart';
 import 'data/local_shutdown_log.dart';
 import 'data/supabase_day_repository.dart';
@@ -49,6 +50,8 @@ void registerTodayFeature(GetIt sl) {
         mainTaskIdeas: (date) => sl.isRegistered<OpenWeekTitles>()
             ? sl<OpenWeekTitles>().openTitles(date)
             : const [],
+        // Device-only prefs, re-read on every derive (cheap Hive read).
+        ramadanPrefs: () => RamadanPrefs.fromStore(sl()),
       ),
       dispose: (c) => c.close(),
     );

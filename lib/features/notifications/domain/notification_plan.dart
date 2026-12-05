@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/l10n/notifications_strings.dart';
+import '../../../core/l10n/ramadan_strings.dart';
 import '../../../core/models/day_log.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
@@ -56,6 +57,8 @@ class NotificationPlanInput {
     this.targets = const TodayTargets(),
     this.openTasksToday,
     this.daysAhead = defaultDaysAhead,
+    this.isRamadan = _never,
+    this.suhoorBefore,
   });
 
   static bool _never(DateTime _) => false;
@@ -81,6 +84,12 @@ class NotificationPlanInput {
   /// Only used by the brief when no main task is set.
   final int? openTasksToday;
   final int daysAhead;
+
+  /// Ramadan mode on for a date (F4): Maghrib is announced as iftar.
+  final bool Function(DateTime day) isRamadan;
+
+  /// Suhoor reminder this long before Fajr on Ramadan days; null = off.
+  final Duration? suhoorBefore;
 }
 
 /// Builds the full schedule. Only future times are returned.
@@ -104,6 +113,7 @@ abstract final class NotificationPlanner {
       // DateTime(y, m, d + n), not add(Duration(days: n)): Egypt has DST, and
       // a 24h step from local midnight lands on 23:00 of the same day.
       final day = DateTime(today.year, today.month, today.day + offset);
+      if (suhoor(input, day, offset) case final n?) out.add(n);
       out.addAll(_prayers(input, day, offset));
       if (morning(input, day, offset) case final n?) out.add(n);
       if (evening(input, day, offset) case final n?) out.add(n);
@@ -142,6 +152,24 @@ abstract final class NotificationPlanner {
       ));
     }
     return out;
+  }
+
+  /// Ramadan suhoor reminder (F4): [NotificationPlanInput.suhoorBefore]
+  /// before Fajr of a Ramadan [day]. Null when off, not Ramadan, or past.
+  static PlannedNotification? suhoor(NotificationPlanInput input, DateTime day, int offset) {
+    final before = input.suhoorBefore;
+    if (before == null || !input.isRamadan(day)) return null;
+    final fajr = input.prayerTimes(day)[Prayer.fajr];
+    final at = fajr.subtract(before);
+    if (!at.isAfter(input.now)) return null;
+    return PlannedNotification(
+      id: NotificationIds.suhoor(offset),
+      at: at,
+      title: RamadanStrings.suhoorTitle,
+      body: RamadanStrings.suhoorBody(NotificationsStrings.clock(fajr)),
+      channel: NotificationChannelKind.reminders,
+      payload: morningPayload,
+    );
   }
 
   /// 07:30 "morning brief" (02-features L6): the day's main task + gym day
@@ -258,7 +286,10 @@ abstract final class NotificationPlanner {
       yield PlannedNotification(
         id: NotificationIds.prayer(offset, p),
         at: at,
-        title: NotificationsStrings.prayerTitle(prayerName(p)),
+        // Ramadan: Maghrib is iftar (no separate notification).
+        title: p == Prayer.maghrib && input.isRamadan(day)
+            ? RamadanStrings.iftarTitle
+            : NotificationsStrings.prayerTitle(prayerName(p)),
         body: NotificationsStrings.prayerBody(
           NotificationsStrings.clock(at),
           prayerName(next),

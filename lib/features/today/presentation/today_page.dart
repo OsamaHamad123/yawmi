@@ -14,6 +14,7 @@ import '../../focus/presentation/focus_page.dart';
 import '../../focus/presentation/focus_state.dart';
 import '../../notifications/presentation/anti_nag_card.dart';
 import '../../notifications/presentation/anti_nag_cubit.dart';
+import '../../ramadan/presentation/ramadan_card.dart';
 import 'sheets/counter_sheet.dart';
 import 'today_actions.dart';
 import 'today_cubit.dart';
@@ -115,6 +116,10 @@ class _TodayBody extends StatelessWidget {
             onPrevious: () => cubit.changeDate(-1),
             onNext: () => cubit.changeDate(1),
             onAccount: () => context.push(Routes.settings),
+            hijri: switch (s.hijri) {
+              final h? => RamadanStrings.hijriDate(h.day, h.month, h.year),
+              null => null,
+            },
           ),
           SizedBox(height: ds.space.x2),
           if (!s.live) ...[
@@ -167,6 +172,16 @@ class _TodayBody extends StatelessWidget {
             ),
           ),
           gap,
+          if (s.ramadan case final ramadan?) ...[
+            RamadanCard(
+              day: ramadan,
+              quranPages: s.day.quranPages,
+              tarawih: s.day.tarawih,
+              gymDay: s.gymDay,
+              onTarawih: cubit.toggleTarawih,
+            ),
+            gap,
+          ],
           ExpenseSummary(
             expenses: s.expenses,
             totals: s.totals,
