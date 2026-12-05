@@ -47,7 +47,7 @@ stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 - [x] Bump `pubspec.yaml` version to `2.0.0+2` (or higher) before the v2 release; `versionCode` must increase on every installable build. See `docs/release.md`.
 - [ ] **Needs a real build check:** `flutter build apk --release` with R8 minify + resource shrinking now on. Verify by hand: scheduled notification fires (also after reboot), workmanager job runs, home widget updates. Add `-keep` rules to `android/app/proguard-rules.pro` if anything breaks.
 - [ ] When a notification small icon is added and loaded by name from Dart (e.g. `ic_stat_daab`), add `android/app/src/main/res/raw/keep.xml` with `tools:keep="@drawable/ic_stat_*"`, otherwise resource shrinking removes it in release.
-- [ ] CI: `dart format --output=none --set-exit-if-changed lib test`. Deferred on purpose: the first run reformats the whole repo and would conflict with the parallel v2 workstreams. Do it once, in a single commit, after they merge.
+- [x] CI: formatting check (hand-written code, 100 columns from `analysis_options.yaml`), after one repo-wide format commit.
 - [x] CI: `flutter test --coverage` + upload `coverage/lcov.info` as an artifact.
 - [ ] CI: gradual coverage minimum (60% → 75%) on `lib/core/**` and `lib/features/*/domain/**`.
 - [ ] CI: golden job (`--tags golden`, excluded from CI for now because Linux renders text differently) uploading failures as artifacts; tag DST tests `tz` so the Cairo job can run only those.
@@ -76,4 +76,12 @@ stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 
 ## Friday check-in extras (WS-U)
 - [x] Applied `supabase/migrations/20261208000400_checkin_extras.sql` (K1 area counters, K5 wins, G3 body). Until then the writes stay parked on the device and replay on the next start after applying.
-- [ ] Demo mode: seed a few wins / counters / body rows so the archive screens and the Stats body card show up in screenshots.
+- [x] Demo mode: seed a few wins / counters / body rows so the archive screens and the Stats body card show up in screenshots.
+
+## Left after v2.2 (2026-12-05)
+- [ ] **On a real phone:** notifications at their times (prayers, 07:30 brief, 21:30 nudge, suhoor in Ramadan, receivables), the home widget, background jobs after reboot, app lock, and the encrypted-cache upgrade over a v2.0 install.
+- [ ] I3 in-app AI weekly summary: needs a server-side LLM API key (Edge Function). Skipped; the Friday Claude review covers it for now.
+- [ ] Ramadan: shift the 07:30 brief and wind-down to Ramadan times; show the tarawih card on the eve of 1 Ramadan.
+- [ ] Comeback week: actually halve the targets on tiles/notifications (today it only shows a hint).
+- [ ] Heatmap squares are 16dp (below the 48dp touch rule): add a larger "day details" list for accessibility.
+- [ ] Demo mode: seed a monthly review.
