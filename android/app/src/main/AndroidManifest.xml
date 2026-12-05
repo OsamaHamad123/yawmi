@@ -7,10 +7,19 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Backup: off. The Hive cache (personal logs + offline sync queue) and
+         the Supabase session token must not land in cloud backup or be copied
+         to a new phone; the server is the source of truth. allowBackup covers
+         Android <= 11 adb/cloud backup, fullBackupContent is the belt-and-braces
+         rule for <= 11, dataExtractionRules covers Android 12+ (including
+         device-to-device transfer, which allowBackup=false alone doesn't stop). -->
     <application
         android:label="دأب"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -44,6 +53,9 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- flutter_local_notifications: delivers notification action taps
+             (the prayer "صلّيت ✓" button) to the background Dart handler. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

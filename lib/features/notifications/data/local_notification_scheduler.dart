@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -10,11 +12,16 @@ import '../../../core/models/day_log.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/storage/local_store.dart';
 import '../../../core/utils/dates.dart';
+import '../../auth/domain/auth_repository.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../week/domain/open_tasks_counter.dart';
+import '../background/notifications_background.dart';
 import '../domain/notification_ids.dart';
+import '../domain/notification_permission.dart';
+import '../domain/notification_plan.dart';
 import '../domain/notification_prefs.dart';
 import '../domain/notification_scheduler.dart';
+import '../domain/prayer_action.dart';
 
 /// flutter_local_notifications implementation of [NotificationScheduler].
 ///
@@ -22,16 +29,62 @@ import '../domain/notification_scheduler.dart';
 /// Exact alarms need SCHEDULE_EXACT_ALARM (a user-granted special permission
 /// on Android 14+); a reminder a few minutes late is fine for this app, so we
 /// skip that permission entirely.
+///
+/// Runs in two places: the app ([LocalNotificationScheduler.fromLocator]) and
+/// background isolates without Supabase ([LocalNotificationScheduler.background]),
+/// which read the user id and city the app last remembered in the cache.
 class LocalNotificationScheduler implements NotificationScheduler {
-  LocalNotificationScheduler(this._sl, {FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  LocalNotificationScheduler({
+    required this._store,
+    required this._prayers,
+    required this._userId,
+    required this._cityId,
+    this._openTasks,
+    this._rememberContext = true,
+    FlutterLocalNotificationsPlugin? plugin,
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
-  final GetIt _sl;
+  /// App side: live auth/profile, today's open-task count for 07:30.
+  factory LocalNotificationScheduler.fromLocator(GetIt sl) => LocalNotificationScheduler(
+        store: sl<LocalStore>(),
+        prayers: sl<PrayerTimesService>(),
+        userId: () => sl<AuthRepository>().userId,
+        cityId: () => sl<ProfileRepository>().current().city,
+        // Optional: only if the week feature registered it.
+        openTasks: sl.isRegistered<OpenTasksCounter>()
+            ? () => sl<OpenTasksCounter>().openThisWeek()
+            : null,
+      );
+
+  /// Background side: cache only (no Supabase in that isolate).
+  factory LocalNotificationScheduler.background(LocalStore store) => LocalNotificationScheduler(
+        store: store,
+        prayers: PrayerTimesService(),
+        userId: () => store.getString(userIdKey),
+        cityId: () => store.getString(cityKey),
+        rememberContext: false,
+      );
+
+  /// What the background isolate needs to rebuild the schedule, remembered
+  /// on every app-side reschedule. Wiped with the cache on sign-out, which
+  /// is exactly when the background job must stop scheduling.
+  static const userIdKey = 'notif.bg.user_id';
+  static const cityKey = 'notif.bg.city';
+  static const permissionAskedKey = 'notif.permission_asked';
+
+  final LocalStore _store;
+  final PrayerTimesService _prayers;
+  final String? Function() _userId;
+  final String? Function() _cityId;
+  final int Function()? _openTasks;
+  final bool _rememberContext;
   final FlutterLocalNotificationsPlugin _plugin;
   bool _ready = false;
 
   static const _fallbackZone = 'Africa/Cairo';
-  static const _daysAhead = 7; // today + next 6 days
+  static const _icon = '@drawable/ic_stat_daab';
+  // Brand indigo (04-brand.md); tints the small icon in the expanded header.
+  static const _brand = Color(0xFF3B3F9E);
   static const _prayersChannelId = 'prayers';
   static const _remindersChannelId = 'daily_reminders';
   static const _mode = AndroidScheduleMode.inexactAllowWhileIdle;
@@ -48,13 +101,23 @@ class LocalNotificationScheduler implements NotificationScheduler {
     description: NotificationsStrings.remindersChannelDesc,
   );
 
-  static const _prayerDetails = NotificationDetails(
+  static const prayerDetails = NotificationDetails(
     android: AndroidNotificationDetails(
       _prayersChannelId,
       NotificationsStrings.prayersChannel,
       channelDescription: NotificationsStrings.prayersChannelDesc,
       importance: Importance.high,
       priority: Priority.high,
+      icon: _icon,
+      color: _brand,
+      // No showsUserInterface: the tap is handled headless in the background
+      // isolate (see notifications_background.dart); the notification goes away.
+      actions: [
+        AndroidNotificationAction(
+          PrayerAction.doneActionId,
+          NotificationsStrings.prayedAction,
+        ),
+      ],
     ),
   );
   static const _reminderDetails = NotificationDetails(
@@ -62,6 +125,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
       _remindersChannelId,
       NotificationsStrings.remindersChannel,
       channelDescription: NotificationsStrings.remindersChannelDesc,
+      icon: _icon,
+      color: _brand,
     ),
   );
 
@@ -79,8 +144,11 @@ class LocalNotificationScheduler implements NotificationScheduler {
       await _setLocalZone();
       await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings(_icon),
         ),
+        // Registered from every isolate that initializes the plugin, so the
+        // stored callback handle always points at the current build.
+        onDidReceiveBackgroundNotificationResponse: onNotificationActionInBackground,
       );
       await _android?.createNotificationChannel(_prayersChannel);
       await _android?.createNotificationChannel(_remindersChannel);
@@ -100,32 +168,71 @@ class LocalNotificationScheduler implements NotificationScheduler {
     }
   }
 
+  // --- Permission -------------------------------------------------------------
+
+  @override
+  Future<NotificationPermissionStatus> permissionStatus() async {
+    await init();
+    if (!_ready) return NotificationPermissionStatus.unsupported;
+    final enabled = await _android?.areNotificationsEnabled() ?? false;
+    return enabled ? NotificationPermissionStatus.granted : NotificationPermissionStatus.denied;
+  }
+
+  @override
+  bool get permissionAsked => _store.getBool(permissionAskedKey) ?? false;
+
   @override
   Future<bool> requestPermission() async {
     await init();
     if (!_ready) return false;
+    await _store.setBool(permissionAskedKey, value: true);
     // Below Android 13 there's no runtime permission: the call returns true.
     return await _android?.requestNotificationsPermission() ?? false;
   }
+
+  @override
+  Future<bool> requestPermissionIfNeverAsked() async {
+    final status = await permissionStatus();
+    if (status == NotificationPermissionStatus.unsupported) return false;
+    if (status == NotificationPermissionStatus.granted) return true;
+    // Asked before and refused: don't nag; Settings/onboarding show the state.
+    if (permissionAsked) return false;
+    return requestPermission();
+  }
+
+  // --- Scheduling -------------------------------------------------------------
 
   @override
   Future<void> rescheduleAll() async {
     await init();
     if (!_ready) return;
     try {
-      await _plugin.cancelAll();
-      final prefs = NotificationPrefs.fromStore(_sl<LocalStore>());
-      final now = tz.TZDateTime.now(tz.local);
-      final today = Dates.dateOnly(DateTime.now());
-
-      for (var offset = 0; offset < _daysAhead; offset++) {
-        final day = today.add(Duration(days: offset));
-        await _schedulePrayers(prefs, day, offset, now);
-        if (prefs.morning) await _scheduleMorning(day, offset, now);
-        if (prefs.logReminder) await _scheduleLogNag(day, offset, now);
+      final uid = _userId();
+      if (uid == null || uid.isEmpty) {
+        // Signed out: nothing personal to remind about.
+        await _plugin.cancelAllPendingNotifications();
+        return;
       }
-      if (prefs.windDown) await _scheduleWindDown(prefs, now);
-      if (prefs.weeklyReview) await _scheduleWeeklyReview(now);
+      final cityId = _cityId();
+      if (_rememberContext) {
+        await _store.setString(userIdKey, uid);
+        if (cityId != null) await _store.setString(cityKey, cityId);
+      }
+      final city = PrayerCities.byId(cityId);
+      final plan = NotificationPlanner.plan(NotificationPlanInput(
+        now: DateTime.now(),
+        prefs: NotificationPrefs.fromStore(_store),
+        prayerTimes: (day) => _prayers.forDate(day, city: city),
+        isUntouched: _isUntouched,
+        openTasksToday: _safeOpenTasks(),
+      ));
+
+      // Pending only: a prayer notification already on screen (not acted on
+      // yet) must survive the daily rebuild.
+      await _plugin.cancelAllPendingNotifications();
+      for (final n in plan) {
+        await _schedule(n);
+      }
     } catch (e) {
       debugPrint('Notifications reschedule failed: $e');
     }
@@ -143,67 +250,52 @@ class LocalNotificationScheduler implements NotificationScheduler {
     await _plugin.cancel(id: NotificationIds.logReminder(Dates.dateOnly(date)));
   }
 
-  // ---------------------------------------------------------------------------
+  /// Background "صلّيت ✓" failed: replace the notification with a hint to
+  /// open the app (03-ux-screens §5).
+  /// Static on purpose: it must work even when the cache can't be opened
+  /// (often the reason we failed).
+  static Future<void> showMarkFailed(int id, PrayerMark mark) async {
+    final plugin = FlutterLocalNotificationsPlugin();
+    await plugin.initialize(
+      settings: const InitializationSettings(android: AndroidInitializationSettings(_icon)),
+      onDidReceiveBackgroundNotificationResponse: onNotificationActionInBackground,
+    );
+    await plugin.show(
+      id: id,
+      title: NotificationsStrings.prayerTitle(NotificationPlanner.prayerName(mark.prayer)),
+      body: NotificationsStrings.prayedFailedBody,
+      notificationDetails: _reminderDetails,
+    );
+  }
 
-  Future<void> _schedulePrayers(
-    NotificationPrefs prefs,
-    DateTime day,
-    int offset,
-    tz.TZDateTime now,
-  ) async {
-    final city = PrayerCities.byId(_sl<ProfileRepository>().current().city);
-    final times = _sl<PrayerTimesService>().forDate(day, city: city);
-    for (final p in Prayer.values) {
-      if (!prefs.prayerOn(p)) continue;
-      final at = tz.TZDateTime.from(times[p], tz.local);
-      if (!at.isAfter(now)) continue;
-      await _plugin.zonedSchedule(
-        id: NotificationIds.prayer(offset, p),
-        scheduledDate: at,
-        notificationDetails: _prayerDetails,
+  Future<void> _schedule(PlannedNotification n) => _plugin.zonedSchedule(
+        id: n.id,
+        scheduledDate: tz.TZDateTime.from(n.at, tz.local),
+        notificationDetails: switch (n.channel) {
+          NotificationChannelKind.prayers => prayerDetails,
+          NotificationChannelKind.reminders => _reminderDetails,
+        },
         androidScheduleMode: _mode,
-        title: NotificationsStrings.prayerTitle(_prayerName(p)),
-        body: NotificationsStrings.prayerBody,
+        title: n.title,
+        body: n.body,
+        payload: n.payload,
+        matchDateTimeComponents: switch (n.repeat) {
+          NotificationRepeat.none => null,
+          NotificationRepeat.daily => DateTimeComponents.time,
+          NotificationRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
+        },
       );
+
+  int? _safeOpenTasks() {
+    try {
+      return _openTasks?.call();
+    } catch (_) {
+      return null;
     }
   }
 
-  Future<void> _scheduleMorning(DateTime day, int offset, tz.TZDateTime now) async {
-    final at = _at(day, 7, 30);
-    if (!at.isAfter(now)) return;
-    // Only today's count is trustworthy; later days get a generic body and
-    // are refreshed anyway the next time the app starts.
-    final counter =
-        _sl.isRegistered<OpenTasksCounter>() ? _sl<OpenTasksCounter>() : null;
-    final body = offset == 0 && counter != null
-        ? NotificationsStrings.morningBody(counter.openThisWeek())
-        : NotificationsStrings.morningBodyGeneric;
-    await _plugin.zonedSchedule(
-      id: NotificationIds.morning(offset),
-      scheduledDate: at,
-      notificationDetails: _reminderDetails,
-      androidScheduleMode: _mode,
-      title: NotificationsStrings.morningTitle,
-      body: body,
-    );
-  }
-
-  Future<void> _scheduleLogNag(DateTime day, int offset, tz.TZDateTime now) async {
-    final at = _at(day, 21, 30);
-    if (!at.isAfter(now)) return;
-    if (offset == 0 && !_isUntouched(day)) return;
-    await _plugin.zonedSchedule(
-      id: NotificationIds.logReminder(day),
-      scheduledDate: at,
-      notificationDetails: _reminderDetails,
-      androidScheduleMode: _mode,
-      title: NotificationsStrings.logTitle,
-      body: NotificationsStrings.logBody,
-    );
-  }
-
   bool _isUntouched(DateTime day) {
-    final json = _sl<LocalStore>().get('days', Dates.key(day));
+    final json = _store.get('days', Dates.key(day));
     if (json == null) return true;
     try {
       return DayLog.fromJson(json).isUntouched;
@@ -211,45 +303,4 @@ class LocalNotificationScheduler implements NotificationScheduler {
       return true;
     }
   }
-
-  Future<void> _scheduleWindDown(NotificationPrefs prefs, tz.TZDateTime now) async {
-    var at = _at(now, prefs.windDownHour, prefs.windDownMinute);
-    if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
-    await _plugin.zonedSchedule(
-      id: NotificationIds.windDown,
-      scheduledDate: at,
-      notificationDetails: _reminderDetails,
-      androidScheduleMode: _mode,
-      title: NotificationsStrings.windDownTitle,
-      body: NotificationsStrings.windDownBody,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
-  }
-
-  Future<void> _scheduleWeeklyReview(tz.TZDateTime now) async {
-    var at = _at(now, 10, 0);
-    while (at.weekday != DateTime.friday || !at.isAfter(now)) {
-      at = at.add(const Duration(days: 1));
-    }
-    await _plugin.zonedSchedule(
-      id: NotificationIds.weeklyReview,
-      scheduledDate: at,
-      notificationDetails: _reminderDetails,
-      androidScheduleMode: _mode,
-      title: NotificationsStrings.weeklyReviewTitle,
-      body: NotificationsStrings.weeklyReviewBody,
-      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-    );
-  }
-
-  tz.TZDateTime _at(DateTime day, int hour, int minute) =>
-      tz.TZDateTime(tz.local, day.year, day.month, day.day, hour, minute);
-
-  static String _prayerName(Prayer p) => switch (p) {
-        Prayer.fajr => NotificationsStrings.fajr,
-        Prayer.dhuhr => NotificationsStrings.dhuhr,
-        Prayer.asr => NotificationsStrings.asr,
-        Prayer.maghrib => NotificationsStrings.maghrib,
-        Prayer.isha => NotificationsStrings.isha,
-      };
 }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon for every notification: the Daab sprout as a flat white
+     silhouette (Android only uses the alpha channel; a colored launcher icon
+     renders as a white square). Same paths as
+     docs/redesign/brand/icon-c-sprout.svg, cropped from its 108 grid to the
+     48-unit square around the mark (x 30..78, y 29..77). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group
+        android:translateX="-30"
+        android:translateY="-29">
+        <!-- Ground line. -->
+        <path
+            android:pathData="M38,73 L70,73"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <!-- Stem. -->
+        <path
+            android:pathData="M54,73 L54,52"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <!-- Small leaf (left). -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M54,58 Q38,58 35,43 Q50,42 54,58 Z" />
+        <!-- Big leaf (right). -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M54,48 Q56,30 75,30 Q74,48 54,48 Z" />
+    </group>
+</vector>
