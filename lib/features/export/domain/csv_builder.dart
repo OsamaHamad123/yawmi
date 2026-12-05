@@ -26,6 +26,11 @@ abstract final class CsvBuilder {
     'focus_sessions',
     'english_minutes',
     'note',
+    'late_prayers',
+    'english_checks',
+    'main_task',
+    'main_task_done',
+    'energy',
   ];
   static const expensesHeader = [
     'date',
@@ -67,6 +72,11 @@ abstract final class CsvBuilder {
           d.focusSessions,
           d.englishMinutes,
           _text(d.note),
+          d.latePrayers.join(' '),
+          d.englishChecks.join(' '),
+          _text(d.mainTask),
+          _b(d.mainTaskDone),
+          d.energy ?? '',
         ],
     ]);
   }

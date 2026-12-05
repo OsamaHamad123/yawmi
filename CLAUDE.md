@@ -68,10 +68,12 @@ Language of the UI: **Arabic, RTL** (Levantine/Egyptian-friendly wording, short)
 
 ## Notifications (local, rescheduled daily on app start + via a daily job)
 - Prayer reminders at each computed prayer time (toggle per prayer).
-- 07:30 "شو مطلوب منك اليوم": count of open tasks this week.
-- 21:30 "ما سجلت يومك": only if today's `days` row is empty/untouched; cancel when he logs.
+- 07:30 morning brief: today's main task (from last night's Tomorrow card) + gym day or not + tonight's sleep target; falls back to the count of open tasks this week.
+- 21:30 nudge: names what is still missing today (prayers whose time came, Quran, the Tomorrow card); skipped when nothing is. Tapping it opens the evening ritual.
 - Wind-down 1h before target sleep (22:00 by default): "ابدأ تطفي الشاشات".
 - Friday 10:00 "وقت المراجعة الأسبوعية".
+- Focus timer (ids 6000/6001) and receivable reminders (7000..7099) are scheduled by their features and survive `rescheduleAll` (`NotificationIds.keepOnReschedule`).
+- Anti-nag (`lib/features/notifications/domain/anti_nag.dart`): a daily reminder ignored several days in a row offers "نخففه؟" (turn off / move / keep).
 Android 13+: request POST_NOTIFICATIONS; use exact alarms only where allowed, inexact is fine otherwise.
 
 ## Visual identity

@@ -62,7 +62,7 @@ class StatsCubit extends Cubit<StatsState> {
     StatsHabit.prayers => (d) => d.prayersDone == 5,
     StatsHabit.quran => (d) => d.quranPages > 0,
     StatsHabit.focus => (d) => d.focusSessions > 0,
-    StatsHabit.english => (d) => d.englishMinutes > 0,
+    StatsHabit.english => (d) => d.englishMinutes > 0 || d.englishChecks.isNotEmpty,
   };
 
   void _emit(int period) {

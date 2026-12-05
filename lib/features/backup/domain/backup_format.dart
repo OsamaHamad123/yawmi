@@ -54,8 +54,6 @@ abstract final class BackupFormat {
 
   /// Every user-owned table, in restore order (profile first).
   /// `areas` / `roadmap_items` are shared seed data, not the user's.
-  /// The money workstream's tables (receivables, recurring_expenses,
-  /// income_allocations) join here once their migration is applied.
   static const tables = <BackupTable>[
     BackupTable('profiles', onConflict: 'user_id', orderBy: 'user_id'),
     BackupTable('days', onConflict: 'user_id,date', orderBy: 'date'),
@@ -72,6 +70,8 @@ abstract final class BackupFormat {
       onConflict: 'user_id,item_id',
       orderBy: 'item_id',
     ),
+    BackupTable('receivables', onConflict: 'id', orderBy: 'id'),
+    BackupTable('recurring_expenses', onConflict: 'id', orderBy: 'id'),
   ];
 
   /// Set by DB triggers; sending them back would be ignored at best.

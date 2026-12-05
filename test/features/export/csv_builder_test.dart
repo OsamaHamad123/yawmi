@@ -8,18 +8,27 @@ import 'package:yawmi/features/export/domain/csv_builder.dart';
 void main() {
   test('days CSV: BOM, English header, 1/0 flags, sorted by date, CRLF', () {
     final csv = CsvBuilder.days([
-      DayLog(userId: 'u', date: DateTime(2026, 12, 7), quranPages: 3, note: 'يوم حلو, الحمد لله'),
+      DayLog(
+        userId: 'u',
+        date: DateTime(2026, 12, 7),
+        quranPages: 3,
+        note: 'يوم حلو, الحمد لله',
+        latePrayers: const ['fajr', 'isha'],
+        mainTask: 'CV',
+        mainTaskDone: true,
+        energy: 4,
+      ),
       DayLog(userId: 'u', date: DateTime(2026, 12, 6), fajr: true, gym: true, sleepAt: '23:30:00'),
     ]);
     expect(csv.startsWith('\ufeff'), isTrue);
     final lines = csv.substring(1).split('\r\n').where((l) => l.isNotEmpty).toList();
     expect(
       lines[0],
-      'date,fajr,dhuhr,asr,maghrib,isha,quran_pages,gym,sleep_at,wake_at,focus_sessions,english_minutes,note',
+      'date,fajr,dhuhr,asr,maghrib,isha,quran_pages,gym,sleep_at,wake_at,focus_sessions,english_minutes,note,late_prayers,english_checks,main_task,main_task_done,energy',
     );
-    expect(lines[1], '2026-12-06,1,0,0,0,0,0,1,23:30:00,,0,0,');
+    expect(lines[1], '2026-12-06,1,0,0,0,0,0,1,23:30:00,,0,0,,,,,0,');
     // A comma inside an Arabic note must be quoted.
-    expect(lines[2], '2026-12-07,0,0,0,0,0,3,0,,,0,0,"يوم حلو, الحمد لله"');
+    expect(lines[2], '2026-12-07,0,0,0,0,0,3,0,,,0,0,"يوم حلو, الحمد لله",fajr isha,,CV,1,4');
   });
 
   test('expenses and income use Postgres enum values', () {
@@ -45,21 +54,10 @@ void main() {
         isWork: true,
       ),
     ]);
-    expect(
-      e,
-      contains('date,amount,currency,category,note,created_at,is_work'),
-    );
-    expect(
-      e,
-      contains('2026-12-06,45.5,EGP,coffee,,${created.toIso8601String()},0'),
-    );
+    expect(e, contains('date,amount,currency,category,note,created_at,is_work'));
+    expect(e, contains('2026-12-06,45.5,EGP,coffee,,${created.toIso8601String()},0'));
     // is_work as 1/0; the note is still formula-escaped.
-    expect(
-      e,
-      contains(
-        "2026-12-07,20.0,USD,tools,'=Claude,${created.toIso8601String()},1",
-      ),
-    );
+    expect(e, contains("2026-12-07,20.0,USD,tools,'=Claude,${created.toIso8601String()},1"));
 
     final i = CsvBuilder.income([
       Income(
@@ -117,7 +115,7 @@ void main() {
       expect(i, contains(",'@cmd,"));
 
       final d = CsvBuilder.days([DayLog(userId: 'u', date: DateTime(2026, 12, 6), note: '+1 يوم')]);
-      expect(d.trimRight(), endsWith(",'+1 يوم"));
+      expect(d, contains(",'+1 يوم,"));
     });
   });
 
