@@ -6,6 +6,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
+import '../../weekly_log/presentation/weekly_log_pages.dart';
 import '../domain/item_metrics.dart';
 import 'checkin/checkin_page.dart';
 import 'week_cubit.dart';
@@ -102,6 +103,9 @@ class _WeekBody extends StatelessWidget {
           ],
           SizedBox(height: ds.space.x6),
           FreeTasksSection(state: state),
+          // K1 / K5: past check-ins (wins archive, area numbers).
+          SizedBox(height: ds.space.x6),
+          const WeeklyLogLinks(),
         ],
       ),
     );

@@ -137,7 +137,7 @@ void main() {
     act: (c) async {
       await c.load();
       c
-        ..setWins('الفجر')
+        ..setWin(0, 'الفجر')
         ..addWin('الفجر') // not duplicated
         ..addWin('خلّصت بند')
         ..toggleObstacleTag('النوم')

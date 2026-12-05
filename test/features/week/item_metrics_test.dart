@@ -173,7 +173,7 @@ void main() {
         ),
         itemsDone: 1,
         itemsTotal: 4,
-        wins: ' الفجر صار أسهل ',
+        wins: const [' الفجر صار أسهل ', '', ''],
         obstacleTags: const ['النوم'],
         obstacles: 'سهرت الخميس',
         focus: const ['نوم الساعة 12:15', 'قائمة الاشتراكات'],

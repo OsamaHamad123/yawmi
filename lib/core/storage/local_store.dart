@@ -45,6 +45,10 @@ class LocalStore {
     // Quran position + hifz weeks (F5/F6): see quran_repository.
     'quran_progress',
     'hifz_weeks',
+    // Friday check-in extras (K1, K5, G3): see weekly_log_repository.
+    'area_counters',
+    'wins',
+    'body_checkins',
     'settings',
     'sync_queue',
     'sync_dead_letters',

@@ -73,3 +73,7 @@ stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 - README screenshots (need a device/emulator session).
 - XLSX export (CSV only for now; opens fine in Excel/Sheets).
 - Notifications are inexact (no exact-alarm permission): may fire a few minutes late.
+
+## Friday check-in extras (WS-U)
+- [ ] **Apply** `supabase/migrations/20261208000400_checkin_extras.sql` (K1 area counters, K5 wins, G3 body). Until then the writes stay parked on the device and replay on the next start after applying.
+- [ ] Demo mode: seed a few wins / counters / body rows so the archive screens and the Stats body card show up in screenshots.

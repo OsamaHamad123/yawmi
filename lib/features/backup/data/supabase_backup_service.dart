@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/l10n/strings_ar.dart';
+import '../../../core/sync/sync_error.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../domain/backup_format.dart';
@@ -47,16 +48,11 @@ class SupabaseBackupService implements BackupService {
     Future<Directory> Function()? tempDir,
   }) : _fetchPage =
            fetchPage ??
-           ((table, uid, orderBy, from, to) => client
-               .from(table)
-               .select()
-               .eq('user_id', uid)
-               .order(orderBy)
-               .range(from, to)),
+           ((table, uid, orderBy, from, to) =>
+               client.from(table).select().eq('user_id', uid).order(orderBy).range(from, to)),
        _upsert =
            upsert ??
-           ((table, rows, onConflict) =>
-               client.from(table).upsert(rows, onConflict: onConflict)),
+           ((table, rows, onConflict) => client.from(table).upsert(rows, onConflict: onConflict)),
        _share = share ?? _shareFile,
        _pick = pick ?? _pickFile,
        _now = now ?? DateTime.now,
@@ -71,9 +67,6 @@ class SupabaseBackupService implements BackupService {
   final Future<Directory> Function() _tempDir;
 
   static const pageSize = 1000;
-
-  /// PostgREST / Postgres "relation does not exist".
-  static const _missingTable = {'PGRST205', '42P01'};
 
   /// Rows per upsert request (keeps each request well under body limits).
   static const chunkSize = 500;
@@ -95,10 +88,7 @@ class SupabaseBackupService implements BackupService {
     final file = File(
       '${dir.path}${Platform.pathSeparator}daab_backup_${Dates.key(Dates.today())}.json',
     );
-    await file.writeAsBytes(
-      utf8.encode(BackupFormat.encode(rows, _now())),
-      flush: true,
-    );
+    await file.writeAsBytes(utf8.encode(BackupFormat.encode(rows, _now())), flush: true);
     await _share(file);
   }
 
@@ -107,17 +97,12 @@ class SupabaseBackupService implements BackupService {
     for (var from = 0; ; from += pageSize) {
       final List<Map<String, dynamic>> page;
       try {
-        page = await _fetchPage(
-          t.name,
-          uid,
-          t.orderBy,
-          from,
-          from + pageSize - 1,
-        );
+        page = await _fetchPage(t.name, uid, t.orderBy, from, from + pageSize - 1);
       } on PostgrestException catch (e) {
-        // A table whose migration isn't applied yet (e.g. quran_progress)
-        // has no rows on the server: back up the rest instead of failing.
-        if (_missingTable.contains(e.code)) return rows;
+        // A table whose migration is not applied yet holds no rows on the
+        // server (its writes are parked on the device): back up nothing
+        // for it instead of failing the whole backup.
+        if (isMissingColumnError(e)) return rows;
         rethrow;
       }
       rows.addAll(page);
@@ -140,10 +125,7 @@ class SupabaseBackupService implements BackupService {
     var count = 0;
     try {
       for (final t in BackupFormat.tables) {
-        final rows = BackupFormat.forUser(
-          backup.tables[t.name] ?? const [],
-          uid,
-        );
+        final rows = BackupFormat.forUser(backup.tables[t.name] ?? const [], uid);
         for (var i = 0; i < rows.length; i += chunkSize) {
           final chunk = rows.sublist(i, (i + chunkSize).clamp(0, rows.length));
           await _upsert(t.name, chunk, t.onConflict);

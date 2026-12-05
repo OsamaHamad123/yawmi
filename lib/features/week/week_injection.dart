@@ -28,7 +28,7 @@ void registerWeekFeature(GetIt sl) {
     ..registerLazySingleton<OpenTasksCounter>(() => sl<CachedOpenTasksCounter>())
     ..registerLazySingleton<OpenWeekTitles>(() => sl<CachedOpenTasksCounter>())
     ..registerFactory<WeekCubit>(() => WeekCubit(sl(), sl(), sl(), sl(), sl(), sl()))
-    ..registerFactory<CheckinCubit>(() => CheckinCubit(sl(), sl(), sl(), sl(), sl()));
+    ..registerFactory<CheckinCubit>(() => CheckinCubit(sl(), sl(), sl(), sl(), sl(), log: sl()));
 
   // (+) → "مهمة" opens the add-task sheet right where you are.
   if (sl.isRegistered<QuickLogRegistry>()) {
