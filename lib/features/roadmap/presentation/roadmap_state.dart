@@ -43,6 +43,8 @@ class RoadmapState extends Equatable {
     this.loading = true,
     this.week = 1,
     this.phase = 1,
+    this.started = true,
+    this.programStart,
     this.areas = const [],
     this.items = const [],
     this.progress = const {},
@@ -53,6 +55,12 @@ class RoadmapState extends Equatable {
   /// Current program week (to highlight it in the area timeline).
   final int week;
   final int phase;
+
+  /// False before program_start: the Journey reads as a calm preview.
+  final bool started;
+
+  /// Sunday of week 1 (for the station dates). Null only in bare test states.
+  final DateTime? programStart;
   final List<Area> areas;
   final List<RoadmapItem> items;
   final Map<String, ItemStatus> progress;
@@ -109,11 +117,13 @@ class RoadmapState extends Equatable {
     loading: loading,
     week: week,
     phase: phase,
+    started: started,
+    programStart: programStart,
     areas: areas,
     items: items,
     progress: progress ?? this.progress,
   );
 
   @override
-  List<Object?> get props => [loading, week, phase, areas, items, progress];
+  List<Object?> get props => [loading, week, phase, started, programStart, areas, items, progress];
 }
