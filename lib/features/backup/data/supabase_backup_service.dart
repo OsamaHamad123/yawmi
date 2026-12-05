@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/l10n/strings_ar.dart';
+import '../../../core/sync/sync_error.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../domain/backup_format.dart';
@@ -102,13 +103,22 @@ class SupabaseBackupService implements BackupService {
   Future<List<Map<String, dynamic>>> _all(BackupTable t, String uid) async {
     final rows = <Map<String, dynamic>>[];
     for (var from = 0; ; from += pageSize) {
-      final page = await _fetchPage(
-        t.name,
-        uid,
-        t.orderBy,
-        from,
-        from + pageSize - 1,
-      );
+      final List<Map<String, dynamic>> page;
+      try {
+        page = await _fetchPage(
+          t.name,
+          uid,
+          t.orderBy,
+          from,
+          from + pageSize - 1,
+        );
+      } on PostgrestException catch (e) {
+        // A table whose migration is not applied yet holds no rows on the
+        // server (its writes are parked on the device): back up nothing
+        // for it instead of failing the whole backup.
+        if (isMissingColumnError(e)) return rows;
+        rethrow;
+      }
       rows.addAll(page);
       if (page.length < pageSize) return rows;
     }

@@ -19,6 +19,7 @@ import '../../features/settings/settings_injection.dart';
 import '../../features/stats/stats_injection.dart';
 import '../../features/today/today_injection.dart';
 import '../../features/week/week_injection.dart';
+import '../../features/weekly_log/weekly_log_injection.dart';
 import '../prayer/prayer_times_service.dart';
 import '../program/areas_repository.dart';
 import '../router/quick_log.dart';
@@ -38,9 +39,7 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
     ..registerLazySingleton<SyncQueue>(() => SyncQueue(sl(), sl()))
     ..registerLazySingleton<PrayerTimesService>(PrayerTimesService.new)
     ..registerLazySingleton<AuthRepository>(() => SupabaseAuthRepository(sl()))
-    ..registerLazySingleton<ProfileRepository>(
-      () => SupabaseProfileRepository(sl(), sl(), sl()),
-    )
+    ..registerLazySingleton<ProfileRepository>(() => SupabaseProfileRepository(sl(), sl(), sl()))
     ..registerLazySingleton<AreasRepository>(() => SupabaseAreasRepository(sl(), sl()))
     // App shell: the (+) / deep-link extension point and the sync badge feed.
     ..registerLazySingleton<QuickLogRegistry>(QuickLogRegistry.new)
@@ -49,6 +48,7 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
 
   registerTodayFeature(sl);
   registerWeekFeature(sl);
+  registerWeeklyLogFeature(sl);
   registerRoadmapFeature(sl);
   registerMoneyFeature(sl);
   registerStatsFeature(sl);

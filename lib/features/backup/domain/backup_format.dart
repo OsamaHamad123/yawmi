@@ -72,6 +72,19 @@ abstract final class BackupFormat {
     ),
     BackupTable('receivables', onConflict: 'id', orderBy: 'id'),
     BackupTable('recurring_expenses', onConflict: 'id', orderBy: 'id'),
+    // Friday check-in extras (migration 20261208000400).
+    BackupTable(
+      'area_counters',
+      onConflict: 'user_id,week_start,area_id',
+      // Not unique, but 7 areas x 52 weeks stays far below one page.
+      orderBy: 'week_start',
+    ),
+    BackupTable('wins', onConflict: 'id', orderBy: 'id'),
+    BackupTable(
+      'body_checkins',
+      onConflict: 'user_id,month',
+      orderBy: 'month',
+    ),
   ];
 
   /// Set by DB triggers; sending them back would be ignored at best.

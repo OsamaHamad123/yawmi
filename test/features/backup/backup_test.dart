@@ -186,6 +186,26 @@ void main() {
       expect(shared, isNull);
     });
 
+    test('a table whose migration is not applied yet is backed up empty',
+        () async {
+      final service = SupabaseBackupService(
+        SupabaseClient('http://localhost', 'test-key'),
+        auth,
+        fetchPage: (table, uid, orderBy, from, to) async {
+          if (table == 'wins') {
+            throw const PostgrestException(message: 'x', code: 'PGRST205');
+          }
+          return [];
+        },
+        share: (f) async => shared = f,
+        tempDir: () async => tmp,
+      );
+      await service.exportBackup();
+      final file = BackupFormat.decode(await shared!.readAsString());
+      expect(file.tables['wins'], isEmpty);
+      expect(file.tables.keys, containsAll(['area_counters', 'body_checkins']));
+    });
+
     test(
       'cancelled picker returns null; a wrong file is refused before any write',
       () async {

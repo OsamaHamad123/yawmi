@@ -42,6 +42,10 @@ class LocalStore {
     // Money v2.1 (receivables, subscriptions): see money_plan_repository.
     'receivables',
     'recurring_expenses',
+    // Friday check-in extras (K1, K5, G3): see weekly_log_repository.
+    'area_counters',
+    'wins',
+    'body_checkins',
     'settings',
     'sync_queue',
     'sync_dead_letters',
