@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
-import '../../../../core/widgets/state_views.dart';
 import '../../domain/stats_calculator.dart';
 
-/// Overall prayer % plus one small bar per prayer.
+/// Prayers in the period: "٢٨ من ٣٥" + one bar per prayer. The schema
+/// stores "prayed" (not "on time"), so the bars are logged / days.
+/// All zero → one friendly line, never five 0% bars (UX §1.6).
 class PrayersCard extends StatelessWidget {
   const PrayersCard({super.key, required this.summary});
 
   final StatsSummary summary;
 
-  static const _names = [
+  static const names = [
     StatsStrings.fajr,
     StatsStrings.dhuhr,
     StatsStrings.asr,
@@ -20,47 +22,61 @@ class PrayersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SectionCard(
+    final ds = context.ds;
+    final c = ds.colors;
+    final days = summary.days;
+    final counts = [for (final p in summary.perPrayerPct) (p * days).round()];
+    final done = counts.fold<int>(0, (a, b) => a + b);
+    if (done == 0) {
+      return DsCard(
+        title: StatsStrings.prayers,
+        child: Text(StatsStrings.prayersEmpty, style: ds.type.body.copyWith(color: c.inkMuted)),
+      );
+    }
+    final total = days * 5;
+    var weakest = 0;
+    for (var i = 1; i < 5; i++) {
+      if (counts[i] < counts[weakest]) weakest = i;
+    }
+    final insight = done == total
+        ? StatsStrings.allPrayersFull
+        : StatsStrings.weakest(names[weakest]);
+    return DsCard(
       title: StatsStrings.prayers,
       trailing: Text(
-        arNum('${(summary.prayersPct * 100).round()}%'),
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.primary,
-        ),
+        StatsStrings.percent(summary.prayersPct),
+        style: ds.type.numeric(ds.type.title).copyWith(color: c.primary),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      semanticLabel: '${StatsStrings.prayers}: ${StatsStrings.prayedOf(done, total)}. $insight',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(StatsStrings.prayedOf(done, total), style: ds.type.bodyL),
+          Text(insight, style: ds.type.caption.copyWith(color: c.inkMuted)),
+          SizedBox(height: ds.space.x3),
           for (var i = 0; i < 5; i++)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  children: [
-                    Text(arNum('${(summary.perPrayerPct[i] * 100).round()}%'),
-                        style: theme.textTheme.labelMedium),
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      height: 60,
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: FractionallySizedBox(
-                          heightFactor: summary.perPrayerPct[i].clamp(0.04, 1.0),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                        ),
-                      ),
+            Padding(
+              padding: EdgeInsets.only(bottom: ds.space.x2),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: Text(names[i], style: ds.type.label),
+                  ),
+                  SizedBox(width: ds.space.x2),
+                  Expanded(
+                    child: DsProgressBar(
+                      value: summary.perPrayerPct[i],
+                      semanticLabel: names[i],
+                      semanticValue: StatsStrings.prayedOf(counts[i], days),
                     ),
-                    const SizedBox(height: 4),
-                    Text(_names[i], style: theme.textTheme.labelSmall),
-                  ],
-                ),
+                  ),
+                  SizedBox(width: ds.space.x2),
+                  Text(
+                    StatsStrings.prayedOf(counts[i], days),
+                    style: ds.type.numeric(ds.type.caption).copyWith(color: c.inkMuted),
+                  ),
+                ],
               ),
             ),
         ],

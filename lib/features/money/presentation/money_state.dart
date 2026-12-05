@@ -1,30 +1,39 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
-import '../domain/money_calculator.dart';
+import '../../../core/models/money_enums.dart';
+import '../domain/month_money.dart';
 
 enum MoneyStatus { loading, ready }
 
 class MoneyState extends Equatable {
   const MoneyState({
     this.status = MoneyStatus.loading,
-    this.overview,
+    this.month,
+    this.expenses = const [],
     this.income = const [],
+    this.limits = const {},
+    this.suggestedLimits = const {},
   });
 
   final MoneyStatus status;
-  final MoneyOverview? overview;
 
-  /// Income of this month + last 30 days, newest first.
+  /// This calendar month: totals, categories with limits, runway.
+  final MonthMoney? month;
+
+  /// This month's expenses, newest first.
+  final List<Expense> expenses;
+
+  /// This month's income, newest first.
   final List<Income> income;
 
-  MoneyState copyWith({MoneyStatus? status, MoneyOverview? overview, List<Income>? income}) =>
-      MoneyState(
-        status: status ?? this.status,
-        overview: overview ?? this.overview,
-        income: income ?? this.income,
-      );
+  /// Monthly limits per category (EGP), stored on the device.
+  final Map<ExpenseCategory, double> limits;
+
+  /// "اقترح لي": last month's spend − 10%, per category.
+  final Map<ExpenseCategory, double> suggestedLimits;
 
   @override
-  List<Object?> get props => [status, overview, income];
+  List<Object?> get props => [status, month, expenses, income, limits, suggestedLimits];
 }

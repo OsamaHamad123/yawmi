@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/models/money_enums.dart';
 import '../../../../core/utils/dates.dart';
 import 'money_format.dart';
 
-/// What the sheet returns when the user taps save.
+/// What the sheet returns when the user picks a source.
 typedef IncomeDraft = ({
   double amount,
   Currency currency,
@@ -14,34 +15,40 @@ typedef IncomeDraft = ({
   String? note,
 });
 
-/// Bottom sheet to add income. Returns null when dismissed.
-Future<IncomeDraft?> showAddIncomeSheet(BuildContext context) =>
-    showModalBottomSheet<IncomeDraft>(
+/// Income sheet (UX §4.8.1): in-sheet keypad, currency, then tapping a
+/// source saves (same "pick = save" pattern as the expense sheet).
+/// Returns null when dismissed.
+Future<IncomeDraft?> showAddIncomeSheet(BuildContext context, {DateTime? today}) =>
+    showDsSheet<IncomeDraft>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => const _AddIncomeSheet(),
+      title: MoneyStrings.incomeSheetTitle,
+      builder: (_) => AddIncomeForm(today: today ?? Dates.today()),
     );
 
-class _AddIncomeSheet extends StatefulWidget {
-  const _AddIncomeSheet();
+/// The sheet body; public so widget tests can pump it without a route.
+class AddIncomeForm extends StatefulWidget {
+  const AddIncomeForm({super.key, required this.today});
+
+  final DateTime today;
 
   @override
-  State<_AddIncomeSheet> createState() => _AddIncomeSheetState();
+  State<AddIncomeForm> createState() => _AddIncomeFormState();
 }
 
-class _AddIncomeSheetState extends State<_AddIncomeSheet> {
-  final _amount = TextEditingController();
+class _AddIncomeFormState extends State<AddIncomeForm> {
   final _note = TextEditingController();
-  // Most of Osama's income is freelance work paid in dollars.
+  String _amount = '';
+  // Most income is freelance work paid in dollars.
   Currency _currency = Currency.usd;
-  IncomeSource _source = IncomeSource.ownClient;
-  DateTime _date = Dates.today();
-  String? _error;
+  late DateTime _date = widget.today;
+
+  double? get _value {
+    final v = double.tryParse(_amount);
+    return (v == null || v <= 0) ? null : v;
+  }
 
   @override
   void dispose() {
-    _amount.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -51,21 +58,19 @@ class _AddIncomeSheetState extends State<_AddIncomeSheet> {
       context: context,
       initialDate: _date,
       firstDate: DateTime(2020),
-      lastDate: Dates.today(),
+      lastDate: widget.today,
     );
     if (picked != null) setState(() => _date = picked);
   }
 
-  void _save() {
-    final amount = double.tryParse(_amount.text.trim().replaceAll(',', '.'));
-    if (amount == null || amount <= 0) {
-      setState(() => _error = MoneyStrings.invalidAmount);
-      return;
-    }
+  void _save(IncomeSource source) {
+    final amount = _value;
+    if (amount == null) return;
+    DsHaptics.log();
     Navigator.of(context).pop<IncomeDraft>((
       amount: amount,
       currency: _currency,
-      source: _source,
+      source: source,
       date: _date,
       note: _note.text,
     ));
@@ -73,79 +78,87 @@ class _AddIncomeSheetState extends State<_AddIncomeSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final ds = context.ds;
+    final isToday = Dates.key(_date) == Dates.key(widget.today);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(MoneyStrings.addIncome, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _amount,
-                    autofocus: true,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    style: theme.textTheme.headlineSmall,
-                    decoration: InputDecoration(
-                      labelText: MoneyStrings.amount,
-                      errorText: _error,
-                    ),
-                  ),
+            for (final c in Currency.values) ...[
+              DsChip(
+                label: c == Currency.usd ? S.usd : S.egp,
+                selected: _currency == c,
+                onSelected: (_) => setState(() => _currency = c),
+              ),
+              SizedBox(width: ds.space.x2),
+            ],
+          ],
+        ),
+        SizedBox(height: ds.space.x2),
+        DsAmountDisplay(
+          value: _amount,
+          unit: _currency == Currency.usd ? S.usd : S.egp,
+        ),
+        SizedBox(height: ds.space.x3),
+        Text(
+          _value == null ? MoneyStrings.needAmount : MoneyStrings.pickSource,
+          textAlign: TextAlign.center,
+          style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
+        ),
+        SizedBox(height: ds.space.x2),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: ds.space.x2,
+          runSpacing: ds.space.x2,
+          children: [
+            for (final s in IncomeSource.values)
+              DsChip(
+                label: MoneyFormat.source(s),
+                icon: MoneyFormat.sourceIcon(s),
+                large: true,
+                enabled: _value != null,
+                haptic: DsHaptic.none,
+                onSelected: (_) => _save(s),
+                onDisabledTap: () => showDsUndoSnackBar(
+                  context,
+                  message: MoneyStrings.needAmount,
                 ),
-                const SizedBox(width: 12),
-                SegmentedButton<Currency>(
-                  segments: const [
-                    ButtonSegment(value: Currency.usd, label: Text(S.usd)),
-                    ButtonSegment(value: Currency.egp, label: Text(S.egp)),
-                  ],
-                  selected: {_currency},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setState(() => _currency = s.first),
+              ),
+          ],
+        ),
+        SizedBox(height: ds.space.x3),
+        DsNumericKeypad(
+          value: _amount,
+          onChanged: (v) => setState(() => _amount = v),
+        ),
+        SizedBox(height: ds.space.x2),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _note,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  hintText: MoneyStrings.note,
+                  isDense: true,
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final s in IncomeSource.values)
-                  ChoiceChip(
-                    label: Text(MoneyFormat.source(s)),
-                    selected: _source == s,
-                    onSelected: (_) => setState(() => _source = s),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _note,
-              decoration: const InputDecoration(labelText: MoneyStrings.note),
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event_rounded),
-              title: const Text(MoneyStrings.date),
-              trailing: Text(Dates.key(_date)),
-              onTap: _pickDate,
-            ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: _save,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              child: const Text(S.save),
+            SizedBox(width: ds.space.x2),
+            DsButton(
+              label: isToday ? MoneyStrings.today : MoneyFormat.shortDate(_date),
+              icon: DsIcons.calendarBlank,
+              variant: DsButtonVariant.ghost,
+              size: DsButtonSize.small,
+              semanticLabel: '${MoneyStrings.date}: ${isToday ? MoneyStrings.today : MoneyFormat.shortDate(_date)}',
+              onPressed: _pickDate,
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

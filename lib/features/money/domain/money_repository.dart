@@ -23,4 +23,10 @@ abstract interface class MoneyRepository {
   Future<void> addIncome(Income income);
 
   Future<void> deleteIncome(String id);
+
+  /// Optimistic delete of an expense (the Money list's swipe).
+  Future<void> deleteExpense(String id);
+
+  /// Puts an expense back (undo after [deleteExpense]).
+  Future<void> restoreExpense(Expense expense);
 }

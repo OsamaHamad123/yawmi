@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -47,4 +49,42 @@ void main() {
           .having((s) => s.summary!.sleep.length, 'points', 30),
     ],
   );
+
+  blocTest<StatsCubit, StatsState>(
+    'habit strengths: only habits done at least once, gym counted per week',
+    setUp: () {
+      final days = [
+        DayLog(userId: 'u', date: DateTime(2026, 12, 7), quranPages: 1, gym: true),
+        DayLog(userId: 'u', date: DateTime(2026, 12, 8), quranPages: 1),
+        DayLog(userId: 'u', date: DateTime(2026, 12, 9), englishMinutes: 10),
+        DayLog(userId: 'u', date: today, quranPages: 3, gym: true),
+      ];
+      when(() => repo.cachedDays(any(), any())).thenReturn(days);
+      when(() => repo.refreshDays(any(), any())).thenAnswer((_) async => days);
+    },
+    build: () => StatsCubit(repo, today: () => today),
+    act: (c) => c.load(),
+    verify: (c) {
+      final h = c.state.habits;
+      expect(h.keys, unorderedEquals([StatsHabit.quran, StatsHabit.english]));
+      // Quran: done, done, missed, done (today) → one gap forgiven.
+      expect(h[StatsHabit.quran]!.chain, 3);
+      expect(h[StatsHabit.quran]!.missedLastDay, isFalse);
+      // Dec 6 2026 is a Sunday: two gym days this week.
+      expect(c.state.gymThisWeek, 2);
+    },
+  );
+
+  test('a local write elsewhere re-reads the cache', () async {
+    final changes = StreamController<Object?>();
+    final cubit = StatsCubit(repo, today: () => today, localChanges: changes.stream);
+    await cubit.load();
+    when(() => repo.cachedDays(any(), any()))
+        .thenReturn([DayLog(userId: 'u', date: today, quranPages: 9)]);
+    changes.add(null);
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.summary!.quranTotal, 9);
+    await cubit.close();
+    await changes.close();
+  });
 }

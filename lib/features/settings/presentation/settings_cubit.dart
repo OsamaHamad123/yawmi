@@ -1,9 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/design_system/design_system.dart';
+import '../../../core/models/money_enums.dart';
+
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/storage/local_store.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../export/domain/export_service.dart';
+import '../../money/data/budget_limits_store.dart';
 import '../../notifications/domain/notification_prefs.dart';
 import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile.dart';
@@ -20,18 +24,29 @@ class SettingsCubit extends Cubit<SettingsState> {
     this._auth, {
     // Private named parameter: callers still write `exporter:`.
     this._exporter,
+    this._limits,
   }) : super(
           SettingsState(
             profile: _profiles.current(),
             prefs: NotificationPrefs.fromStore(_store),
+            haptics: readHaptics(_store),
+            limits: _limits?.read() ?? const {},
           ),
         );
+
+  /// LocalStore `settings` key of the vibration toggle.
+  static const hapticsKey = 'ui.haptics';
+
+  /// Saved haptics choice (on by default). Also read at startup by
+  /// `registerSettingsFeature` to set `DsHaptics.enabled`.
+  static bool readHaptics(LocalStore store) => store.getBool(hapticsKey) ?? true;
 
   final ProfileRepository _profiles;
   final NotificationScheduler _scheduler;
   final LocalStore _store;
   final AuthRepository _auth;
   final ExportService? _exporter;
+  final BudgetLimitsStore? _limits;
 
   Future<void> load() async {
     final fresh = await _profiles.refresh();
@@ -57,6 +72,26 @@ class SettingsCubit extends Cubit<SettingsState> {
     // Optimistic: show the new value now; the repo caches + queues the sync.
     emit(state.copyWith(profile: profile));
     await _profiles.update(profile);
+  }
+
+  /// Same store as the Money tab's limits sheet.
+  Future<void> setLimits(Map<ExpenseCategory, double> limits) async {
+    final clean = {
+      for (final e in limits.entries)
+        if (e.value > 0) e.key: e.value,
+    };
+    emit(state.copyWith(limits: clean));
+    await _limits?.write(clean);
+  }
+
+  // --- Appearance ------------------------------------------------------------
+
+  /// Applies at once (the design system reads [DsHaptics.enabled] on every
+  /// tap) and persists for the next start.
+  Future<void> setHaptics({required bool on}) async {
+    DsHaptics.enabled = on;
+    emit(state.copyWith(haptics: on));
+    await _store.setBool(hapticsKey, value: on);
   }
 
   // --- Notifications ---------------------------------------------------------

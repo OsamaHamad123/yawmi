@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yawmi/core/design_system/design_system.dart';
+import 'package:yawmi/core/models/money_enums.dart';
 import 'package:yawmi/core/prayer/prayer_times_service.dart';
 import 'package:yawmi/core/storage/local_store.dart';
 import 'package:yawmi/features/auth/domain/auth_repository.dart';
 import 'package:yawmi/features/export/domain/export_service.dart';
+import 'package:yawmi/features/money/data/budget_limits_store.dart';
 import 'package:yawmi/features/notifications/domain/notification_prefs.dart';
 import 'package:yawmi/features/notifications/domain/notification_scheduler.dart';
 import 'package:yawmi/features/profile/domain/profile.dart';
@@ -176,4 +179,31 @@ void main() {
       expect(store.getBool('x'), isNull);
     },
   );
+
+  group('haptics', () {
+    tearDown(() => DsHaptics.enabled = true);
+
+    test('on by default', () {
+      expect(build().state.haptics, isTrue);
+    });
+
+    test('setHaptics applies at once and is persisted for the next start', () async {
+      final cubit = build();
+      await cubit.setHaptics(on: false);
+      expect(DsHaptics.enabled, isFalse);
+      expect(cubit.state.haptics, isFalse);
+      expect(SettingsCubit.readHaptics(store), isFalse);
+      expect(build().state.haptics, isFalse);
+    });
+  });
+
+  test('limits: read from and written to the same store as the Money tab', () async {
+    final limits = BudgetLimitsStore(store);
+    await limits.write({ExpenseCategory.food: 2000});
+    final cubit = SettingsCubit(profiles, scheduler, store, auth, limits: limits);
+    expect(cubit.state.limits, {ExpenseCategory.food: 2000});
+    await cubit.setLimits({ExpenseCategory.coffee: 500, ExpenseCategory.food: 0});
+    expect(cubit.state.limits, {ExpenseCategory.coffee: 500});
+    expect(limits.read(), {ExpenseCategory.coffee: 500});
+  });
 }

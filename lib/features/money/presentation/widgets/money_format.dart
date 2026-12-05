@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/models/money_enums.dart';
 import '../../domain/money_calculator.dart';
@@ -8,15 +9,26 @@ import '../../domain/money_calculator.dart';
 /// Formatting + labels shared by the money widgets.
 abstract final class MoneyFormat {
   static final _num = NumberFormat('#,##0.##', 'en');
+  static final _whole = NumberFormat('#,##0', 'en');
 
+  /// Right-to-left isolate / pop isolate (escapes: raw code points in a
+  /// literal are a lint, and invisible in review).
+  static final _rli = String.fromCharCode(0x2067);
+  static final _pdi = String.fromCharCode(0x2069);
+
+  /// "١٢٠ ج.م" / "٥٠ $": number first, then the symbol, for both
+  /// currencies (UX §8.2). Wrapped in an RTL isolate so "$" never jumps.
   static String amount(double v, Currency c) => switch (c) {
         Currency.egp => '${number(v)} ${S.egp}',
-        Currency.usd => '${S.usd}${number(v)}',
+        Currency.usd => '$_rli${number(v)} ${S.usd}$_pdi',
       };
+
+  /// EGP amount rounded to whole pounds (hero numbers, limits, pace).
+  static String egp(double v) => '${arNum(_whole.format(v))} ${S.egp}';
 
   static String number(double v) => arNum(_num.format(v));
 
-  /// "1,200 ج.م + $50" (skips zero parts; shows "0 ج.م" when both are zero).
+  /// "1,200 ج.م + 50 $" (skips zero parts; shows "0 ج.م" when both are zero).
   static String both(CurrencyAmounts a) {
     final parts = [
       if (a.egp != 0 || a.usd == 0) amount(a.egp, Currency.egp),
@@ -40,15 +52,15 @@ abstract final class MoneyFormat {
       };
 
   static IconData categoryIcon(ExpenseCategory c) => switch (c) {
-        ExpenseCategory.food => Icons.restaurant_rounded,
-        ExpenseCategory.coffee => Icons.local_cafe_rounded,
-        ExpenseCategory.transport => Icons.directions_bus_rounded,
-        ExpenseCategory.subs => Icons.subscriptions_rounded,
-        ExpenseCategory.wife => Icons.favorite_rounded,
-        ExpenseCategory.clothes => Icons.checkroom_rounded,
-        ExpenseCategory.outing => Icons.park_rounded,
-        ExpenseCategory.tools => Icons.build_rounded,
-        ExpenseCategory.other => Icons.more_horiz_rounded,
+        ExpenseCategory.food => DsIcons.forkKnife,
+        ExpenseCategory.coffee => DsIcons.coffee,
+        ExpenseCategory.transport => DsIcons.bus,
+        ExpenseCategory.subs => DsIcons.repeat,
+        ExpenseCategory.wife => DsIcons.heart,
+        ExpenseCategory.clothes => DsIcons.tShirt,
+        ExpenseCategory.outing => DsIcons.sun,
+        ExpenseCategory.tools => DsIcons.wrench,
+        ExpenseCategory.other => DsIcons.dotsThree,
       };
 
   static String source(IncomeSource s) => switch (s) {
@@ -57,5 +69,13 @@ abstract final class MoneyFormat {
         IncomeSource.retainer => MoneyStrings.srcRetainer,
         IncomeSource.hourly => MoneyStrings.srcHourly,
         IncomeSource.other => MoneyStrings.srcOther,
+      };
+
+  static IconData sourceIcon(IncomeSource s) => switch (s) {
+        IncomeSource.friend => DsIcons.user,
+        IncomeSource.ownClient => DsIcons.briefcase,
+        IncomeSource.retainer => DsIcons.repeat,
+        IncomeSource.hourly => DsIcons.timer,
+        IncomeSource.other => DsIcons.coins,
       };
 }

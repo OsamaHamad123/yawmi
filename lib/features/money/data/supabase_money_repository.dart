@@ -107,4 +107,16 @@ class SupabaseMoneyRepository implements MoneyRepository {
     await _store.delete(_income, id);
     await _sync.delete(_income, {'id': id});
   }
+
+  @override
+  Future<void> deleteExpense(String id) async {
+    await _store.delete(_expenses, id);
+    await _sync.delete(_expenses, {'id': id});
+  }
+
+  @override
+  Future<void> restoreExpense(Expense expense) async {
+    await _store.put(_expenses, expense.id, expense.toJson());
+    await _sync.upsert(_expenses, expense.toJson(), onConflict: 'id');
+  }
 }
