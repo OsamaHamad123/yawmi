@@ -17,7 +17,7 @@ flutter run --release --dart-define=DEMO=true
 
 | | الوضع العادي | الوضع التجريبي |
 |---|---|---|
-| البيانات | الكاش + Supabase | بيانات وهمية (`DemoSeeder`): ٣٥ يوم صلوات/قرآن/جيم/نوم، مصاريف شهر، دخلين، خطة الأسبوع ٦ ومهامه، ومراجعة الأسبوع الماضي |
+| البيانات | الكاش + Supabase | بيانات وهمية (`DemoSeeder` + `DemoFeatureSeeder`): ٣٥ يوم صلوات (بعضها متأخرة)/قرآن/جيم/نوم/مهمة اليوم/الطاقة/تمارين الإنجليزي، مصاريف شهر، دخلين، خطة الأسبوع ٦ ومهامه وتركيزه (٣ بنود)، مراجعة الأسبوع الماضي، الختمة بنص المصحف + ٤ أسابيع حفظ، عادتين خاصّتين بتشييكاتهن، إنجازات وأرقام آخر ٣ أسابيع + قياس جسم لكل شهر، مستحقّين واشتراكين ثابتين. فيها إنجاز هادي جديد وما فيها «رجعة» (ما في فجوة ٣ أيام) |
 | مجلد الكاش | `yawmi/` | `yawmi_demo/` (الكاش الحقيقي ما بينلمس) |
 | تسجيل الدخول | Supabase | مستخدم وهمي، دايماً داخل، بلا onboarding |
 | المزامنة | SyncQueue → Supabase | **مطفية**: الـ queue بتفضى بـ `DemoSyncRemote` وما بيطلع شي من الجهاز |
@@ -32,7 +32,7 @@ flutter run --release --dart-define=DEMO=true
 
 - العلم: `lib/core/config/demo_mode.dart` (`DemoMode.enabled`, ثابت وقت الترجمة، فالنسخة العادية ما فيها ولا سطر من هالمسار).
 - `lib/main.dart` → `_runDemo()`.
-- `lib/features/demo/`: `DemoSeeder`, `DemoAuthRepository`, `DemoSyncRemote`, `registerDemoOverrides`, `DemoBadge`.
+- `lib/features/demo/`: `DemoSeeder`, `DemoFeatureSeeder`, `DemoAuthRepository`, `DemoSyncRemote`, `registerDemoOverrides`, `DemoBadge`.
 - اختبارات: `test/features/demo/demo_seeder_test.dart`.
 
 ## نصايح للسكرينشوتات
