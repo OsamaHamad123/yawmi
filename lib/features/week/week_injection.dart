@@ -3,11 +3,13 @@ import 'package:get_it/get_it.dart';
 import '../../core/router/quick_log.dart';
 import 'data/supabase_reviews_repository.dart';
 import 'data/supabase_tasks_repository.dart';
+import 'data/supabase_week_focus_repository.dart';
 import 'domain/cached_open_tasks_counter.dart';
 import 'domain/open_tasks_counter.dart';
 import 'domain/open_week_titles.dart';
 import 'domain/reviews_repository.dart';
 import 'domain/tasks_repository.dart';
+import 'domain/week_focus_repository.dart';
 import 'presentation/checkin/checkin_cubit.dart';
 import 'presentation/week_cubit.dart';
 import 'presentation/widgets/quick_add_task.dart';
@@ -22,13 +24,18 @@ void registerWeekFeature(GetIt sl) {
     ..registerLazySingleton<ReviewsRepository>(
       () => SupabaseReviewsRepository(sl(), sl(), sl(), sl()),
     )
+    ..registerLazySingleton<WeekFocusRepository>(
+      () => SupabaseWeekFocusRepository(sl(), sl(), sl(), sl()),
+    )
     ..registerLazySingleton<CachedOpenTasksCounter>(
       () => CachedOpenTasksCounter(sl(), sl(), sl(), sl()),
     )
     ..registerLazySingleton<OpenTasksCounter>(() => sl<CachedOpenTasksCounter>())
     ..registerLazySingleton<OpenWeekTitles>(() => sl<CachedOpenTasksCounter>())
-    ..registerFactory<WeekCubit>(() => WeekCubit(sl(), sl(), sl(), sl(), sl(), sl()))
-    ..registerFactory<CheckinCubit>(() => CheckinCubit(sl(), sl(), sl(), sl(), sl(), log: sl()));
+    ..registerFactory<WeekCubit>(() => WeekCubit(sl(), sl(), sl(), sl(), sl(), sl(), focus: sl()))
+    ..registerFactory<CheckinCubit>(
+      () => CheckinCubit(sl(), sl(), sl(), sl(), sl(), log: sl(), plan: sl(), tasks: sl()),
+    );
 
   // (+) → "مهمة" opens the add-task sheet right where you are.
   if (sl.isRegistered<QuickLogRegistry>()) {

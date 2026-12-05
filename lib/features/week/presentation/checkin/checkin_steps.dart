@@ -9,6 +9,7 @@ import '../../domain/weekly_checkin.dart';
 import '../widgets/review_card.dart';
 import 'checkin_cubit.dart';
 import 'checkin_extra_steps.dart';
+import 'checkin_plan_steps.dart';
 import 'checkin_state.dart';
 
 /// The body of one step. One case per [CheckinStep]: a new optional step
@@ -22,6 +23,7 @@ Widget checkinStepView(CheckinStep kind, CheckinState state, WeeklyCheckin check
       CheckinStep.body => BodyStep(state: state),
       CheckinStep.obstacles => ObstaclesStep(state: state),
       CheckinStep.focus => FocusStep(state: state),
+      CheckinStep.carryOver => CarryOverStep(state: state),
     };
 
 /// Title + optional note at the top of a step.
@@ -207,7 +209,8 @@ class FocusStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StepTitle(WeekStrings.step4Title, note: WeekStrings.step4Note),
+        // H6: the picks become next week's "تركيز الأسبوع".
+        const StepTitle(WeekStrings.step4Title, note: WeekPlanStrings.focusNote),
         if (state.focusOptions.isEmpty)
           Text(WeekStrings.noFocusOptions, style: ds.type.body.copyWith(color: ds.colors.inkMuted)),
         for (final o in state.focusOptions)

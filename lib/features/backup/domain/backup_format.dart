@@ -105,6 +105,13 @@ abstract final class BackupFormat {
       orderBy: 'date',
       optional: true,
     ),
+    // Weekly focus, H6 (migration 20261209000200).
+    BackupTable(
+      'week_plans',
+      onConflict: 'user_id,week_start',
+      orderBy: 'week_start',
+      optional: true,
+    ),
   ];
 
   /// Set by DB triggers; sending them back would be ignored at best.

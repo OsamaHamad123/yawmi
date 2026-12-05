@@ -14,6 +14,9 @@ import '../../../weekly_log/domain/checkin_extras.dart';
 import '../../../weekly_log/domain/weekly_log_models.dart';
 import '../../../weekly_log/domain/weekly_log_repository.dart';
 import '../../domain/reviews_repository.dart';
+import '../../domain/task.dart';
+import '../../domain/tasks_repository.dart';
+import '../../domain/week_focus_repository.dart';
 import '../../domain/week_log_stats.dart';
 import '../../domain/week_plan.dart';
 import '../../domain/weekly_checkin.dart';
@@ -23,7 +26,10 @@ import 'checkin_state.dart';
 /// are a few short answers. Saves one `weekly_reviews` row with
 /// `written_by = 'user'` (the same row Claude reads on Fridays), plus the
 /// optional extras in their own tables via [WeeklyLogRepository]: wins
-/// (K5), area counters (K1) and the monthly body check-in (G3).
+/// (K5), area counters (K1) and the monthly body check-in (G3). The last
+/// steps are the planning ritual (H6): the focus picks are saved as next
+/// week's plan ([WeekFocusRepository]) and the open free tasks picked in
+/// the carry-over step move to next week.
 class CheckinCubit extends Cubit<CheckinState> {
   CheckinCubit(
     this._profile,
@@ -32,6 +38,8 @@ class CheckinCubit extends Cubit<CheckinState> {
     this._reviews,
     this._days, {
     this._log,
+    this._plan,
+    this._tasks,
     DateTime Function()? today,
   }) : _today = today ?? Dates.today,
        super(const CheckinState());
@@ -45,6 +53,10 @@ class CheckinCubit extends Cubit<CheckinState> {
   /// Null in tests that don't care about the extras: they are then neither
   /// prefilled nor saved, and their steps are not shown.
   final WeeklyLogRepository? _log;
+
+  /// H6. Null in tests that don't care: no plan saved / no carry-over step.
+  final WeekFocusRepository? _plan;
+  final TasksRepository? _tasks;
   final DateTime Function() _today;
 
   /// Set by the first answer typed: a refresh that lands later must not
@@ -61,6 +73,8 @@ class CheckinCubit extends Cubit<CheckinState> {
         _days.refreshDays(weekStart, Dates.addDays(weekStart, 6)),
         _reviews.refresh(weekStart),
         ?_log?.refresh(),
+        ?_plan?.refresh(Dates.addDays(weekStart, 7)),
+        ?_tasks?.refreshForWeek(weekStart),
       ]);
     } catch (_) {
       // Cached numbers are good enough.
@@ -80,13 +94,19 @@ class CheckinCubit extends Cubit<CheckinState> {
           wins: _edited ? typed.wins : null,
           obstacles: typed.obstacles,
           obstacleTags: typed.obstacleTags,
-          focus: typed.focus,
+          // Next week's saved plan (if any) prefills the picks.
+          focus: _edited ? typed.focus : null,
         ),
         focusOptions: fresh.focusOptions,
         claudeReview: fresh.claudeReview,
         counterAreas: fresh.counterAreas,
         bodyMonth: fresh.bodyMonth,
         extras: _edited ? state.extras : fresh.extras,
+        carryOptions: fresh.carryOptions,
+        carry: [
+          for (final id in state.carry)
+            if (fresh.carryOptions.any((t) => t.id == id)) id,
+        ],
       ),
     );
   }
@@ -136,6 +156,15 @@ class CheckinCubit extends Cubit<CheckinState> {
     return c.copyWith(focus: picks);
   });
 
+  /// H6: picks / unpicks an open task to carry over to next week.
+  void toggleCarry(String taskId) {
+    if (state.checkin == null) return;
+    final carry = [...state.carry];
+    carry.contains(taskId) ? carry.remove(taskId) : carry.add(taskId);
+    _edited = true;
+    emit(state.copyWith(carry: carry, status: CheckinStatus.editing));
+  }
+
   /// K1: [text] as typed; invalid / empty = not answered.
   void setCounter(String areaId, String key, String text) {
     final counter = AreaCounters.find(areaId, key);
@@ -172,6 +201,7 @@ class CheckinCubit extends Cubit<CheckinState> {
       final userId = _profile.current().userId;
       if (state.claudeReview == null) await _reviews.saveUserReview(c.toReview(userId));
       await _saveExtras(c, userId);
+      await _savePlan(c);
       if (!isClosed) emit(state.copyWith(status: CheckinStatus.saved));
     } catch (_) {
       if (!isClosed) emit(state.copyWith(status: CheckinStatus.error));
@@ -211,6 +241,27 @@ class CheckinCubit extends Cubit<CheckinState> {
     );
   }
 
+  /// H6: the focus picks become next week's plan (by item id) and the
+  /// picked open tasks move to next Sunday. Saved even when Claude wrote
+  /// this week's review: the plan has its own table.
+  Future<void> _savePlan(WeeklyCheckin c) async {
+    final next = Dates.addDays(c.weekStart, 7);
+    final plan = _plan;
+    if (plan != null) {
+      final ids = [
+        for (final title in c.focus)
+          ?state.focusOptions.where((o) => o.title == title).firstOrNull?.id,
+      ];
+      // Nothing picked and nothing saved before: no empty row.
+      if (ids.isNotEmpty || plan.cached(next) != null) await plan.save(next, ids);
+    }
+    final tasks = _tasks;
+    if (tasks == null) return;
+    for (final t in state.carryOptions) {
+      if (state.carry.contains(t.id)) await tasks.moveToWeek(t, next);
+    }
+  }
+
   void _update(WeeklyCheckin Function(WeeklyCheckin) change) {
     final c = state.checkin;
     if (c == null) return;
@@ -248,6 +299,10 @@ class CheckinCubit extends Cubit<CheckinState> {
 
     final review = _reviews.cached(pos.weekStart);
     final extras = _extrasOf(pos.weekStart, activeAreas);
+    final options = [
+      for (final i in nextItems) FocusOption(id: i.id, title: i.title, areaId: i.areaId),
+    ];
+    final planned = _plan?.cached(Dates.addDays(pos.weekStart, 7))?.focusItemIds ?? const [];
     return CheckinState(
       status: CheckinStatus.editing,
       week: pos.week,
@@ -261,12 +316,17 @@ class CheckinCubit extends Cubit<CheckinState> {
         itemsDone: mine.where((i) => progress[i.id] == ItemStatus.done).length,
         itemsTotal: mine.length,
         wins: extras.wins,
+        focus: [for (final id in planned) ?options.where((o) => o.id == id).firstOrNull?.title],
       ),
-      focusOptions: [for (final i in nextItems) FocusOption(title: i.title, areaId: i.areaId)],
+      focusOptions: options,
       claudeReview: review != null && review.writtenBy != 'user' ? review : null,
       counterAreas: extras.counterAreas,
       bodyMonth: extras.bodyMonth,
       extras: extras.saved,
+      carryOptions: [
+        for (final t in _tasks?.cachedForWeek(pos.weekStart) ?? const <Task>[])
+          if (!t.done) t,
+      ],
     );
   }
 

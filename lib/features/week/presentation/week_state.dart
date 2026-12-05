@@ -29,6 +29,7 @@ class WeekState extends Equatable {
     this.groups = const [],
     this.progress = const {},
     this.tasks = const [],
+    this.focus = const [],
     this.review,
     this.stats = WeekLogStats.empty,
     this.checkinWindowOpen = false,
@@ -44,6 +45,9 @@ class WeekState extends Equatable {
   final List<AreaItems> groups;
   final Map<String, ItemStatus> progress;
   final List<Task> tasks;
+
+  /// H1 "تركيز الأسبوع": the items picked last Friday (H6), in order.
+  final List<RoadmapItem> focus;
   final WeeklyReview? review;
 
   /// This week's daily logs, summed (drives the item metrics).
@@ -91,6 +95,7 @@ class WeekState extends Equatable {
     groups: groups,
     progress: progress ?? this.progress,
     tasks: tasks ?? this.tasks,
+    focus: focus,
     review: review,
     stats: stats,
     checkinWindowOpen: checkinWindowOpen,
@@ -105,6 +110,7 @@ class WeekState extends Equatable {
     groups,
     progress,
     tasks,
+    focus,
     review,
     stats,
     checkinWindowOpen,

@@ -9,7 +9,8 @@ import '../week_state.dart';
 import 'add_task_sheet.dart';
 
 /// "مهام إضافية": this week's free tasks. Tap = check, swipe = delete with
-/// undo (no confirm dialog: undo is the safety net).
+/// undo (no confirm dialog: undo is the safety net). An open task can be
+/// moved to next week (H3), also with undo.
 class FreeTasksSection extends StatelessWidget {
   const FreeTasksSection({super.key, required this.state});
 
@@ -28,6 +29,18 @@ class FreeTasksSection extends StatelessWidget {
       context,
       message: WeekStrings.taskDeleted,
       onUndo: () => cubit.restoreTask(task),
+    );
+  }
+
+  Future<void> _move(BuildContext context, Task task) async {
+    final cubit = context.read<WeekCubit>();
+    // The snackbar comes after the write, so an undo can't overtake it.
+    await cubit.moveTaskToNextWeek(task);
+    if (!context.mounted) return;
+    showDsUndoSnackBar(
+      context,
+      message: WeekPlanStrings.movedToNext,
+      onUndo: () => cubit.undoMoveTask(task),
     );
   }
 
@@ -70,6 +83,7 @@ class FreeTasksSection extends StatelessWidget {
                   areaName: state.areaById(task.areaId)?.nameAr,
                   onToggle: () => cubit.toggleTask(task),
                   onDelete: () => _delete(context, task),
+                  onMove: () => _move(context, task),
                 ),
             ],
           ),
@@ -86,12 +100,14 @@ class _TaskRow extends StatelessWidget {
     required this.areaName,
     required this.onToggle,
     required this.onDelete,
+    required this.onMove,
   });
 
   final Task task;
   final String? areaName;
   final VoidCallback onToggle;
   final VoidCallback onDelete;
+  final VoidCallback onMove;
 
   @override
   Widget build(BuildContext context) {
@@ -116,14 +132,28 @@ class _TaskRow extends StatelessWidget {
           size: 26,
           color: task.done ? c.success : c.outline,
         ),
-        trailing: fromClaude
-            ? DsIcon(
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (fromClaude)
+              DsIcon(
                 DsIcons.sparkle,
                 size: 18,
                 color: c.primary,
                 semanticLabel: WeekStrings.fromClaudeA11y,
-              )
-            : null,
+              ),
+            // Done tasks stay in the week they were done in.
+            if (!task.done)
+              DsIconButton(
+                key: ValueKey('move-${task.id}'),
+                icon: DsIcons.arrowRight,
+                iconSize: 20,
+                color: c.inkMuted,
+                semanticLabel: WeekPlanStrings.moveToNext,
+                onPressed: onMove,
+              ),
+          ],
+        ),
       ),
     );
   }

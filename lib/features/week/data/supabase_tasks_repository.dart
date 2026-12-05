@@ -106,6 +106,22 @@ class SupabaseTasksRepository implements TasksRepository {
   }
 
   @override
+  Future<Task> moveToWeek(Task task, DateTime weekStart) async {
+    final moved = task.copyWith(weekStart: Dates.dateOnly(weekStart));
+    final json = moved.toJson();
+    await _store.put(_box, moved.id, json);
+    // Patch only week_start, like toggle: keeps a server-side edit of the
+    // title (Claude) and a done flag set on another device.
+    await _sync.upsert(_table, {
+      'id': moved.id,
+      'user_id': moved.userId,
+      'week_start': json['week_start'],
+    }, onConflict: 'id');
+    _changes.add(null);
+    return moved;
+  }
+
+  @override
   Future<void> restore(Task task) async {
     await _store.put(_box, task.id, task.toJson());
     await _sync.upsert(_table, task.toJson(), onConflict: 'id');
