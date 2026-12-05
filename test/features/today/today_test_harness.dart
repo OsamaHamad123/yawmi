@@ -91,7 +91,7 @@ class TodayFixture {
 /// scale. The locale makes it RTL.
 Widget todayApp(Widget home, {double textScale = 1}) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  theme: AppTheme.light(googleFonts: false),
+  theme: AppTheme.light(),
   locale: const Locale('ar'),
   supportedLocales: const [Locale('ar')],
   localizationsDelegates: GlobalMaterialLocalizations.delegates,

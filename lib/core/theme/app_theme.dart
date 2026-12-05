@@ -14,18 +14,14 @@ abstract final class AppTheme {
   static const minTouch = 48.0;
 
   /// Fonts are bundled assets, so there is nothing to load or fetch.
-  ///
-  /// [googleFonts] is ignored. It only keeps the many existing
-  /// `AppTheme.light(googleFonts: false)` call sites in tests compiling while
-  /// other workstreams are in flight; drop it in one sweep afterwards.
-  static ThemeData light({bool googleFonts = true}) => _build(
+  static ThemeData light() => _build(
     colors: YawmiColors.light,
     elevation: YawmiElevation.light,
     brightness: Brightness.light,
   );
 
-  /// Dark theme. [googleFonts] is ignored, see [light].
-  static ThemeData dark({bool googleFonts = true}) => _build(
+  /// Dark theme.
+  static ThemeData dark() => _build(
     colors: YawmiColors.dark,
     elevation: YawmiElevation.dark,
     brightness: Brightness.dark,

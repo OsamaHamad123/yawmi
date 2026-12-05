@@ -25,7 +25,7 @@ Future<void> pumpPage(WidgetTester tester, Widget page, {double textScale = 1.3}
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(googleFonts: false),
+      theme: AppTheme.light(),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
         child: Directionality(textDirection: TextDirection.rtl, child: child!),

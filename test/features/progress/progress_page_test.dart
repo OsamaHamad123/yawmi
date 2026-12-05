@@ -51,7 +51,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light(googleFonts: false),
+        theme: AppTheme.light(),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
           child: Directionality(textDirection: TextDirection.rtl, child: child!),

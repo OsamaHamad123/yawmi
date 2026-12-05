@@ -23,9 +23,9 @@ Language of the UI: **Arabic, RTL** (Levantine/Egyptian-friendly wording, short)
 - Local cache: `hive_ce` (or `drift` if you prefer) for offline-first; optimistic UI updates, sync in background
 - Notifications: `flutter_local_notifications` + `timezone` (+ `flutter_timezone`)
 - Prayer times: `adhan` / `adhan_dart` package, **Egyptian General Authority** calculation method, Cairo coordinates by default (30.0444, 31.2357), setting to change city
-- Fonts: `google_fonts` → Readex Pro (or bundle it for offline)
+- Fonts: bundled assets in `assets/fonts/` (Alexandria + IBM Plex Sans Arabic, OFL); no `google_fonts`, works offline
 - Charts: `fl_chart`
-- Later: `home_widget` for an Android home-screen widget
+- Home-screen widget: `home_widget` (Android, 3 sizes; native views in `android/app/src/main/kotlin/.../widget/`)
 
 ## Supabase
 - Project: `yawmi` (ref `ufacvxatxnxuyrzpewfr`, region eu-central-1)
