@@ -38,7 +38,12 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<Profile> update(Profile profile) async {
+  Future<Profile> update(Profile input) async {
+    // Weeks run Sunday→Saturday (Claude writes week_start = Sunday), so a
+    // non-Sunday pick is snapped to its Sunday before it is stored.
+    final profile = input.copyWith(
+      programStart: ProgramCalendar.sundayOnOrBefore(input.programStart),
+    );
     await _store.put(_box, _key, profile.toJson());
     await _sync.upsert('profiles', profile.toJson(), onConflict: 'user_id');
     return profile;

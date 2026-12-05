@@ -1,10 +1,21 @@
+import '../time/local_date.dart';
 import '../utils/dates.dart';
 
 /// Pure program-calendar math (see CLAUDE.md → Program logic).
 ///
 /// Kept free of Flutter/Supabase so it is trivially unit-testable.
 class ProgramCalendar {
-  ProgramCalendar(DateTime programStart) : start = Dates.dateOnly(programStart);
+  /// A non-Sunday start is snapped back to its Sunday: weeks must run
+  /// Sunday→Saturday, because Claude writes tasks/reviews on `week_start`
+  /// = Sunday. (A Tuesday start made those never show up.)
+  ProgramCalendar(DateTime programStart) : start = sundayOnOrBefore(programStart);
+
+  /// The Sunday on or before [date] (local midnight).
+  static DateTime sundayOnOrBefore(DateTime date) {
+    final d = LocalDate.fromDateTime(date);
+    // ISO weekday: Mon=1 … Sun=7 → days since Sunday = weekday % 7.
+    return d.addDays(-(d.weekday % 7)).toDateTime();
+  }
 
   /// Sunday 2026-12-06 by default.
   static final defaultStart = DateTime(2026, 12, 6);
@@ -48,8 +59,8 @@ class ProgramCalendar {
 
   /// First day (Sunday) of the program week containing [date].
   DateTime weekStart(DateTime date) =>
-      start.add(Duration(days: (week(date) - 1) * 7));
+      Dates.addDays(start, (week(date) - 1) * 7);
 
   /// First day of a given program week number.
-  DateTime startOfWeek(int week) => start.add(Duration(days: (week - 1) * 7));
+  DateTime startOfWeek(int week) => Dates.addDays(start, (week - 1) * 7);
 }
