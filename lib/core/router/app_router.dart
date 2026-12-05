@@ -14,6 +14,7 @@ import '../../features/roadmap/presentation/roadmap_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/today/presentation/today_page.dart';
 import '../../features/week/presentation/week_page.dart';
+import '../design_system/gallery/gallery_page.dart';
 import 'deep_links.dart';
 import 'home_shell.dart';
 import 'quick_log.dart';
@@ -95,9 +96,7 @@ GoRouter buildRouter({
       // them to Today before they build.
       GoRoute(path: '/log/:kind', redirect: (_, _) => Routes.today),
       if (kDebugMode)
-        // TODO(WS-H): point at GalleryPage once WS-B lands
-        // lib/core/design_system/gallery/gallery_page.dart.
-        GoRoute(path: Routes.devGallery, redirect: (_, _) => Routes.today),
+        GoRoute(path: Routes.devGallery, builder: (_, _) => const GalleryPage()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(
           shell: shell,
