@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/l10n/week_strings.dart';
+import '../../../../core/program/area.dart';
+import '../../../weekly_log/domain/checkin_extras.dart';
 import '../../domain/weekly_checkin.dart';
 import '../../domain/weekly_review.dart';
 
@@ -17,6 +19,25 @@ class FocusOption extends Equatable {
 
 enum CheckinStatus { loading, editing, saving, saved, error }
 
+/// The check-in's steps. The flow is a list built per week (see
+/// [CheckinState.stepKinds]), so an optional step is just one more entry:
+/// it is left out when it has nothing to ask.
+enum CheckinStep {
+  numbers,
+  wins,
+
+  /// K1: weekly numbers of the active areas that have counters.
+  counters,
+
+  /// G3: monthly, on the first Friday of a month.
+  body,
+  obstacles,
+  focus;
+
+  /// Steps that may be skipped with nothing filled ("تخطّي").
+  bool get optional => this == counters || this == body;
+}
+
 class CheckinState extends Equatable {
   const CheckinState({
     this.status = CheckinStatus.loading,
@@ -25,14 +46,16 @@ class CheckinState extends Equatable {
     this.checkin,
     this.focusOptions = const [],
     this.claudeReview,
+    this.counterAreas = const [],
+    this.bodyMonth,
+    this.extras = const CheckinExtras(),
   });
 
-  static const steps = 4;
   static const maxFocus = 3;
 
   final CheckinStatus status;
 
-  /// 0..3: numbers, wins, what got in the way, next week's focus.
+  /// Index into [stepKinds].
   final int step;
 
   /// Program week being reviewed.
@@ -40,13 +63,42 @@ class CheckinState extends Equatable {
   final WeeklyCheckin? checkin;
   final List<FocusOption> focusOptions;
 
-  /// Claude's review of this week, if it already exists. Shown on step 4;
-  /// the check-in then does not write over it (one row per week).
+  /// Claude's review of this week, if it already exists. Shown on the last
+  /// step; the check-in then does not write over it (one row per week).
   final WeeklyReview? claudeReview;
 
-  bool get isLast => step == steps - 1;
+  /// Active areas that have weekly counters (empty = no counters step).
+  final List<Area> counterAreas;
 
-  /// One-tap lines for step 2, from the numbers (never a blame line).
+  /// First day of the month of this week's body check-in; null when this
+  /// is not a body week (no body step).
+  final DateTime? bodyMonth;
+  final CheckinExtras extras;
+
+  List<CheckinStep> get stepKinds => [
+    CheckinStep.numbers,
+    CheckinStep.wins,
+    if (counterAreas.isNotEmpty) CheckinStep.counters,
+    if (bodyMonth != null) CheckinStep.body,
+    CheckinStep.obstacles,
+    CheckinStep.focus,
+  ];
+
+  int get stepCount => stepKinds.length;
+
+  CheckinStep get current => stepKinds[step.clamp(0, stepCount - 1)];
+
+  bool get isLast => step >= stepCount - 1;
+
+  /// The current step is optional and nothing is filled in yet: the
+  /// button reads "تخطّي" instead of "التالي" (same action).
+  bool get canSkip => switch (current) {
+    CheckinStep.counters => !extras.hasCountersFor(counterAreas.map((a) => a.id)),
+    CheckinStep.body => !extras.hasBody,
+    _ => false,
+  };
+
+  /// One-tap lines for the wins step, from the numbers (never a blame line).
   List<String> get winSuggestions {
     final c = checkin;
     if (c == null) return const [];
@@ -60,15 +112,33 @@ class CheckinState extends Equatable {
     ];
   }
 
-  CheckinState copyWith({CheckinStatus? status, int? step, WeeklyCheckin? checkin}) => CheckinState(
+  CheckinState copyWith({
+    CheckinStatus? status,
+    int? step,
+    WeeklyCheckin? checkin,
+    CheckinExtras? extras,
+  }) => CheckinState(
     status: status ?? this.status,
     step: step ?? this.step,
     week: week,
     checkin: checkin ?? this.checkin,
     focusOptions: focusOptions,
     claudeReview: claudeReview,
+    counterAreas: counterAreas,
+    bodyMonth: bodyMonth,
+    extras: extras ?? this.extras,
   );
 
   @override
-  List<Object?> get props => [status, step, week, checkin, focusOptions, claudeReview];
+  List<Object?> get props => [
+    status,
+    step,
+    week,
+    checkin,
+    focusOptions,
+    claudeReview,
+    counterAreas,
+    bodyMonth,
+    extras,
+  ];
 }

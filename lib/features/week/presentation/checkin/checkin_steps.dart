@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/design_system/design_system.dart';
@@ -7,10 +8,25 @@ import '../../../roadmap/presentation/widgets/plan_item_row.dart';
 import '../../domain/weekly_checkin.dart';
 import '../widgets/review_card.dart';
 import 'checkin_cubit.dart';
+import 'checkin_extra_steps.dart';
 import 'checkin_state.dart';
 
-class _StepTitle extends StatelessWidget {
-  const _StepTitle(this.title, {this.note});
+/// The body of one step. One case per [CheckinStep]: a new optional step
+/// adds an enum value (with its condition in `CheckinState.stepKinds`)
+/// and a line here.
+Widget checkinStepView(CheckinStep kind, CheckinState state, WeeklyCheckin checkin) =>
+    switch (kind) {
+      CheckinStep.numbers => NumbersStep(checkin: checkin),
+      CheckinStep.wins => WinsStep(state: state),
+      CheckinStep.counters => CountersStep(state: state),
+      CheckinStep.body => BodyStep(state: state),
+      CheckinStep.obstacles => ObstaclesStep(state: state),
+      CheckinStep.focus => FocusStep(state: state),
+    };
+
+/// Title + optional note at the top of a step.
+class StepTitle extends StatelessWidget {
+  const StepTitle(this.title, {super.key, this.note});
 
   final String title;
   final String? note;
@@ -68,7 +84,7 @@ class NumbersStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepTitle(WeekStrings.step1Title, note: WeekStrings.step1Note),
+        const StepTitle(WeekStrings.step1Title, note: WeekStrings.step1Note),
         DsCard(
           padding: EdgeInsetsDirectional.symmetric(vertical: ds.space.x2),
           child: Column(
@@ -83,7 +99,8 @@ class NumbersStep extends StatelessWidget {
   }
 }
 
-/// Step 2: what went well (+ one-tap suggestions from the numbers).
+/// Wins (K5): up to 3 one-line wins (+ one-tap suggestions from the
+/// numbers, each fills the next empty line).
 class WinsStep extends StatelessWidget {
   const WinsStep({super.key, required this.state});
 
@@ -94,15 +111,25 @@ class WinsStep extends StatelessWidget {
     final ds = context.ds;
     final cubit = context.read<CheckinCubit>();
     final suggestions = state.winSuggestions;
+    final wins = state.checkin!.wins;
+    final full = wins.every((w) => w.trim().isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepTitle(WeekStrings.step2Title),
-        SyncedTextField(
-          value: state.checkin!.wins,
-          hint: WeekStrings.winsHint,
-          onChanged: cubit.setWins,
-        ),
+        const StepTitle(WeekStrings.step2Title, note: WeeklyLogStrings.winsNote),
+        for (var i = 0; i < wins.length; i++)
+          Padding(
+            padding: EdgeInsetsDirectional.only(bottom: ds.space.x2),
+            child: SyncedTextField(
+              value: wins[i],
+              hint: WeeklyLogStrings.winHint(i + 1),
+              label: WeeklyLogStrings.winLabel(i + 1),
+              minLines: 1,
+              maxLines: 2,
+              maxLength: 200,
+              onChanged: (t) => cubit.setWin(i, t),
+            ),
+          ),
         if (suggestions.isNotEmpty) ...[
           SizedBox(height: ds.space.x4),
           Text(WeekStrings.suggestions, style: ds.type.label.copyWith(color: ds.colors.inkMuted)),
@@ -115,7 +142,8 @@ class WinsStep extends StatelessWidget {
                 DsChip(
                   label: s,
                   icon: DsIcons.plus,
-                  selected: state.checkin!.wins.contains(s),
+                  selected: wins.contains(s),
+                  enabled: wins.contains(s) || !full,
                   onSelected: (_) => cubit.addWin(s),
                 ),
             ],
@@ -140,7 +168,7 @@ class ObstaclesStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepTitle(WeekStrings.step3Title),
+        const StepTitle(WeekStrings.step3Title),
         Wrap(
           spacing: ds.space.x2,
           runSpacing: ds.space.x2,
@@ -179,7 +207,7 @@ class FocusStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepTitle(WeekStrings.step4Title, note: WeekStrings.step4Note),
+        const StepTitle(WeekStrings.step4Title, note: WeekStrings.step4Note),
         if (state.focusOptions.isEmpty)
           Text(WeekStrings.noFocusOptions, style: ds.type.body.copyWith(color: ds.colors.inkMuted)),
         for (final o in state.focusOptions)
@@ -217,11 +245,25 @@ class SyncedTextField extends StatefulWidget {
     required this.value,
     required this.hint,
     required this.onChanged,
+    this.label,
+    this.minLines = 3,
+    this.maxLines = 6,
+    this.maxLength,
+    this.keyboardType,
   });
 
   final String value;
   final String hint;
   final ValueChanged<String> onChanged;
+
+  /// Read by TalkBack (the hint alone disappears once typed).
+  final String? label;
+  final int minLines;
+  final int maxLines;
+
+  /// Hard cap (no counter shown): matches a server check constraint.
+  final int? maxLength;
+  final TextInputType? keyboardType;
 
   @override
   State<SyncedTextField> createState() => _SyncedTextFieldState();
@@ -248,12 +290,21 @@ class _SyncedTextFieldState extends State<SyncedTextField> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: _controller,
-    minLines: 3,
-    maxLines: 6,
-    textInputAction: TextInputAction.newline,
-    decoration: InputDecoration(hintText: widget.hint),
-    onChanged: widget.onChanged,
+  Widget build(BuildContext context) => Semantics(
+    label: widget.label,
+    child: TextField(
+      controller: _controller,
+      minLines: widget.minLines,
+      maxLines: widget.maxLines,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.maxLines > 2 ? TextInputAction.newline : TextInputAction.next,
+      inputFormatters: [
+        if (widget.maxLength != null) LengthLimitingTextInputFormatter(widget.maxLength),
+        // One-line fields: no line breaks (they become one win / note).
+        if (widget.maxLines <= 2) FilteringTextInputFormatter.deny('\n'),
+      ],
+      decoration: InputDecoration(hintText: widget.hint),
+      onChanged: widget.onChanged,
+    ),
   );
 }

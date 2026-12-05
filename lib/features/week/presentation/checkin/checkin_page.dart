@@ -8,7 +8,8 @@ import 'checkin_cubit.dart';
 import 'checkin_state.dart';
 import 'checkin_steps.dart';
 
-/// Full-screen Friday check-in, 4 steps (UX §4.6). Pushed from Week with a
+/// Full-screen Friday check-in (UX §4.6): 4 core steps plus the optional
+/// ones of this week (area counters, monthly body check-in). Pushed from Week with a
 /// plain MaterialPageRoute. [cubit] is injectable for widget tests.
 class CheckinPage extends StatelessWidget {
   const CheckinPage({super.key, this.cubit});
@@ -62,9 +63,9 @@ class _CheckinScaffold extends StatelessWidget {
                   semanticLabel: WeekStrings.back,
                   onPressed: cubit.back,
                 ),
-          title: Text(WeekStrings.stepOf(state.step + 1, CheckinState.steps)),
+          title: Text(WeekStrings.stepOf(state.step + 1, state.stepCount)),
           actions: [
-            _StepDots(step: state.step),
+            _StepDots(step: state.step, count: state.stepCount),
             SizedBox(width: ds.space.x4),
           ],
         ),
@@ -77,14 +78,7 @@ class _CheckinScaffold extends StatelessWidget {
                     Expanded(
                       child: ListView(
                         padding: EdgeInsetsDirectional.all(ds.space.screen),
-                        children: [
-                          switch (state.step) {
-                            0 => NumbersStep(checkin: checkin),
-                            1 => WinsStep(state: state),
-                            2 => ObstaclesStep(state: state),
-                            _ => FocusStep(state: state),
-                          },
-                        ],
+                        children: [checkinStepView(state.current, state, checkin)],
                       ),
                     ),
                     Padding(
@@ -102,7 +96,13 @@ class _CheckinScaffold extends StatelessWidget {
                               loading: state.status == CheckinStatus.saving,
                               onPressed: cubit.finish,
                             )
-                          : DsButton(label: WeekStrings.next, expand: true, onPressed: cubit.next),
+                          : DsButton(
+                              // An optional step with nothing typed: same
+                              // action, but say it is fine to skip.
+                              label: state.canSkip ? WeeklyLogStrings.skip : WeekStrings.next,
+                              expand: true,
+                              onPressed: cubit.next,
+                            ),
                     ),
                   ],
                 ),
@@ -113,9 +113,10 @@ class _CheckinScaffold extends StatelessWidget {
 }
 
 class _StepDots extends StatelessWidget {
-  const _StepDots({required this.step});
+  const _StepDots({required this.step, required this.count});
 
   final int step;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +125,7 @@ class _StepDots extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < CheckinState.steps; i++)
+          for (var i = 0; i < count; i++)
             Container(
               width: 8,
               height: 8,

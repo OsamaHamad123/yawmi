@@ -24,7 +24,7 @@ class WeeklyCheckin extends Equatable {
     required this.stats,
     required this.itemsDone,
     required this.itemsTotal,
-    this.wins = '',
+    this.wins = const ['', '', ''],
     this.obstacles = '',
     this.obstacleTags = const [],
     this.focus = const [],
@@ -34,7 +34,9 @@ class WeeklyCheckin extends Equatable {
   final WeekLogStats stats;
   final int itemsDone;
   final int itemsTotal;
-  final String wins;
+
+  /// K5: exactly [maxWins] slots, blank = not filled.
+  final List<String> wins;
   final String obstacles;
 
   /// Quick picks for "what got in the way" (النوم، الشغل…).
@@ -42,6 +44,14 @@ class WeeklyCheckin extends Equatable {
 
   /// 1–3 picks for next week (roadmap item titles).
   final List<String> focus;
+
+  static const maxWins = 3;
+
+  /// The filled wins, trimmed, in order.
+  List<String> get winLines => [
+    for (final w in wins)
+      if (w.trim().isNotEmpty) w.trim(),
+  ];
 
   /// The numbers as one line, e.g. "الصلاة: ٢٨ من ٣٥ بوقتها · القرآن: ٩ صفحات…".
   String numbersLine() {
@@ -72,7 +82,7 @@ class WeeklyCheckin extends Equatable {
         numbersLine(),
         if (blockers.isNotEmpty) '${WeekStrings.gotInTheWay}: $blockers',
       ].join('\n'),
-      wins: wins.trim().isEmpty ? null : wins.trim(),
+      wins: winLines.isEmpty ? null : winLines.join('\n'),
       nextFocus: focus.isEmpty ? null : focus.map((f) => '• $f').join('\n'),
       writtenBy: 'user',
     );
@@ -86,7 +96,7 @@ class WeeklyCheckin extends Equatable {
   }
 
   WeeklyCheckin copyWith({
-    String? wins,
+    List<String>? wins,
     String? obstacles,
     List<String>? obstacleTags,
     List<String>? focus,
