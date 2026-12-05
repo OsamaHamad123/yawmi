@@ -18,7 +18,11 @@ enum QuickLogKind {
   english('english'),
   income('income'),
   task('task'),
-  sleep('sleep');
+  sleep('sleep'),
+
+  /// The evening ritual ("سكّر يومك"); not in the (+) sheet, reached from
+  /// the 21:30 notification and Today's evening card.
+  shutdown('shutdown');
 
   const QuickLogKind(this.slug);
   final String slug;

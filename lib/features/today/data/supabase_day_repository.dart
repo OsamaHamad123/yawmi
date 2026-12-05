@@ -57,12 +57,16 @@ class SupabaseDayRepository implements DayRepository {
         await _store.delete(_box, key);
         return cachedDay(date);
       }
-      // Keeps local late marks when the server has no late_prayers column
-      // yet, or when our late write is parked waiting for it.
+      // Keeps local values of gated columns (late_prayers, main_task, ...)
+      // when the server has no such column yet, or when our write of it is
+      // parked waiting for the migration.
       final day = DayLog.fromServer(
         row,
         cached: _store.get(_box, key),
-        keepLocal: _sync.isParked(_table, 'date', key),
+        keepLocal: {
+          for (final c in DayLog.gatedColumns)
+            if (_sync.isParked(_table, 'date', key, requiresColumn: c)) c,
+        },
       );
       await _store.put(_box, key, day.toJson());
       return day;
@@ -82,37 +86,37 @@ class SupabaseDayRepository implements DayRepository {
     // A full-row upsert would overwrite what another device / Claude wrote
     // to the other columns since our cache was filled. PostgREST's upsert
     // only updates the columns present in the payload.
-    // A row cached before a column existed has no key for it: read that as
-    // the default `[]`, or the first edit of every old day would send a
-    // pointless `english_checks: []` op.
-    final before = previous == null
-        ? null
-        : {for (final c in DayLog.optionalColumns) c: const <Object?>[], ...previous};
-    final changes = changedColumns(before, row)
+    // A row cached before a gated column existed has no key for it; the
+    // default value that shows up as a "change" is skipped below.
+    final changes = changedColumns(previous, row)
       ..remove('user_id')
       ..remove('date');
-    // Columns added by later migrations travel alone (see below).
-    final optional = <String, Object?>{
-      for (final c in DayLog.optionalColumns)
+    // Gated columns (late_prayers, english_checks, main_task, main_task_done,
+    // energy) each travel alone: until their migration is applied the server
+    // rejects them as unknown columns, and that must not dead-letter the
+    // prayer/quran/... columns. The queue parks such an op and retries it.
+    final gated = {
+      for (final c in DayLog.gatedColumns)
         if (changes.containsKey(c)) c: changes.remove(c),
     };
     final keys = {'user_id': row['user_id'], 'date': key};
-    // A brand-new row is still created even if only an optional column changed.
+    // A brand-new row is still created even if only a gated column changed.
     if (changes.isNotEmpty || previous == null) {
       await _sync.upsert(_table, {...keys, ...changes}, onConflict: 'user_id,date');
     }
-    // late_prayers / english_checks travel alone: until their migration is
-    // applied the server rejects them as unknown columns, and that must not
-    // dead-letter the prayer/quran/... columns. The queue parks such an op
-    // and retries later. (A new row with an empty list sends nothing extra.)
-    for (final e in optional.entries) {
-      if (previous != null || (e.value as List).isNotEmpty) {
-        await _upsertOptional(keys, e.key, e.value);
-      }
+    for (final MapEntry(key: column, :value) in gated.entries) {
+      // A default value (no late marks, no task, ...) where the old cache had
+      // no such key (new row, or a row cached before the column existed) is
+      // not an edit: sending it could wipe what another device wrote.
+      final hadKey = previous?.containsKey(column) ?? false;
+      if (!hadKey && _isDefault(value)) continue;
+      await _upsertGated(keys, column, value);
     }
   }
 
-  Future<void> _upsertOptional(Map<String, dynamic> keys, String column, Object? value) =>
+  static bool _isDefault(Object? v) => v == null || v == false || (v is List && v.isEmpty);
+
+  Future<void> _upsertGated(Map<String, dynamic> keys, String column, Object? value) =>
       _sync.upsert(
         _table,
         {...keys, column: value},
@@ -141,7 +145,7 @@ class SupabaseDayRepository implements DayRepository {
           await saveDay(day.copyWith(latePrayers: merged));
         } else {
           // Not cached (rare): send it, leave the cache to the next pull.
-          await _upsertOptional(
+          await _upsertGated(
             {'user_id': _uid, 'date': dateKey},
             DayLog.lateColumn,
             DayLog.normalizeLate(names),

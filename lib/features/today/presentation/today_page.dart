@@ -8,15 +8,20 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/utils/dates.dart';
 import '../../focus/presentation/focus_cubit.dart';
 import '../../focus/presentation/focus_page.dart';
 import '../../focus/presentation/focus_state.dart';
+import '../../notifications/presentation/anti_nag_card.dart';
+import '../../notifications/presentation/anti_nag_cubit.dart';
 import 'sheets/counter_sheet.dart';
 import 'today_actions.dart';
 import 'today_cubit.dart';
 import 'today_state.dart';
+import 'widgets/day_reflection_card.dart';
 import 'widgets/expense_summary.dart';
 import 'widgets/habit_grid.dart';
+import 'widgets/main_task_card.dart';
 import 'widgets/today_now_card.dart';
 import 'widgets/today_prayer_strip.dart';
 import 'widgets/today_top_bar.dart';
@@ -34,7 +39,10 @@ class _TodayPageState extends State<TodayPage> {
   // The session cubit (shared with the quick-log sheets); not closed here.
   late final TodayCubit _cubit = sl<TodayCubit>();
   late final TodayActions _actions = TodayActions(_cubit);
+  // Optional (the notifications feature may not be wired, e.g. in tests).
+  final AntiNagCubit? _nag = sl.isRegistered<AntiNagCubit>() ? sl<AntiNagCubit>() : null;
   Timer? _ticker;
+  AppLifecycleListener? _lifecycle;
 
   @override
   void initState() {
@@ -43,11 +51,17 @@ class _TodayPageState extends State<TodayPage> {
     unawaited(_cubit.load());
     // Pills turn "missed", the NowCard moves on, "أذّن من ١٢ د" counts up.
     _ticker = Timer.periodic(const Duration(minutes: 1), (_) => _cubit.tick());
+    // Every app open is an answer to the reminder in its window (L5).
+    if (_nag case final nag?) {
+      unawaited(nag.check());
+      _lifecycle = AppLifecycleListener(onResume: () => unawaited(nag.check()));
+    }
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 
@@ -60,7 +74,7 @@ class _TodayPageState extends State<TodayPage> {
         child: BlocBuilder<TodayCubit, TodayState>(
           builder: (context, s) {
             if (!s.loaded) return const SizedBox.shrink();
-            return _TodayBody(state: s, cubit: _cubit, actions: _actions);
+            return _TodayBody(state: s, cubit: _cubit, actions: _actions, nag: _nag);
           },
         ),
       ),
@@ -69,11 +83,17 @@ class _TodayPageState extends State<TodayPage> {
 }
 
 class _TodayBody extends StatelessWidget {
-  const _TodayBody({required this.state, required this.cubit, required this.actions});
+  const _TodayBody({
+    required this.state,
+    required this.cubit,
+    required this.actions,
+    required this.nag,
+  });
 
   final TodayState state;
   final TodayCubit cubit;
   final TodayActions actions;
+  final AntiNagCubit? nag;
 
   @override
   Widget build(BuildContext context) {
@@ -110,9 +130,13 @@ class _TodayBody extends StatelessWidget {
               onWakeOther: () => a.openTime(context, sleep: false),
               onGym: () => a.logGym(context),
               onSleep: () => a.sleepNow(context),
+              onShutdown: () => a.openShutdown(context),
+              onShutdownLater: a.skipShutdown,
             ),
             gap,
           ],
+          if (nag case final nag? when s.live)
+            AntiNagCard(cubit: nag, onMove: () => context.push(Routes.settings)),
           if (s.prayerTimes case final times?)
             TodayPrayerStrip(
               times: times,
@@ -148,6 +172,29 @@ class _TodayBody extends StatelessWidget {
             totals: s.totals,
             onAdd: () => a.openExpense(context),
             onDelete: (e) => a.deleteExpense(context, e),
+          ),
+          gap,
+          // Below the fold on purpose (UX §4.2): the logging rows above
+          // must all fit on a 6" phone; the evening card and the 07:30
+          // notification already bring the main task to the front.
+          if (s.live || s.day.mainTask != null) ...[
+            MainTaskCard(
+              task: s.day.mainTask,
+              done: s.day.mainTaskDone,
+              live: s.live,
+              onEdit: () => a.openMainTask(context),
+              onToggle: () => a.toggleMainTask(context),
+            ),
+            gap,
+          ],
+          DayReflectionCard(
+            dateKey: Dates.key(s.date),
+            energy: s.day.energy,
+            note: s.day.note,
+            // Asked in the evening ritual; editable here on past days.
+            showEnergy: !s.live || s.day.energy != null,
+            onEnergy: (v) => cubit.setEnergy(v, on: s.date),
+            onNote: (t) => cubit.setNote(t, on: s.date),
           ),
         ],
       ),

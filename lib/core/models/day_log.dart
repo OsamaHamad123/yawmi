@@ -41,8 +41,17 @@ abstract class DayLog with _$DayLog {
     /// English daily practice done today (K2), by id (`shadowing`,
     /// `roleplay`, `writing`; see `EnglishCheck`). Replaces the minutes
     /// stepper; [englishMinutes] stays for history. Column added by
-    /// migration 20261207000200; synced in its own op like [latePrayers].
+    /// migration 20261207000200; synced like [latePrayers] (see [gatedColumns]).
     @Default(<String>[]) List<String> englishChecks,
+    /// The one main task of this date (02-features B7), one line. Usually
+    /// written the evening before, in the Tomorrow card (E2).
+    /// Columns `main_task` / `main_task_done` / `energy` come from migration
+    /// 20261207000100 and are synced like [latePrayers] (see [gatedColumns]).
+    String? mainTask,
+    @Default(false) bool mainTaskDone,
+
+    /// Self-rated energy 1..5 (B10), null = not answered.
+    int? energy,
 
     /// Set by a DB trigger; never sent.
     @JsonKey(includeToJson: false) DateTime? updatedAt,
@@ -58,29 +67,41 @@ abstract class DayLog with _$DayLog {
   /// Column name of [latePrayers]; also the marker that a server row comes
   /// from a schema that has it (see [fromServer]).
   static const lateColumn = 'late_prayers';
+  static const mainTaskColumn = 'main_task';
+  static const mainTaskDoneColumn = 'main_task_done';
+  static const energyColumn = 'energy';
 
   /// Column name of [englishChecks] (migration 20261207000200).
   static const englishChecksColumn = 'english_checks';
 
-  /// Columns added after the first release: each is synced in its own op
-  /// tagged `requiresColumn`, and kept from the cache while the server row
-  /// does not have it yet (see [fromServer]).
-  static const optionalColumns = [lateColumn, englishChecksColumn];
+  /// Columns added after the init schema whose migration may not be applied
+  /// on the server yet. Each one is synced in its own upsert tagged
+  /// `requiresColumn`, so a missing column parks that op instead of
+  /// dead-lettering the whole patch.
+  static const gatedColumns = [
+    lateColumn,
+    englishChecksColumn,
+    mainTaskColumn,
+    mainTaskDoneColumn,
+    energyColumn,
+  ];
+
+  /// Max length of [mainTask] (the DB checks 200; the UI stays well below).
+  static const mainTaskMaxLength = 120;
 
   /// A row pulled from the server, merged with the [cached] copy: before a
-  /// column's migration (see [optionalColumns]) the server row has no such
-  /// key, and the value only exists locally, so it is kept instead of being
-  /// wiped. [keepLocal]: the local values are newer (an unsent / parked
-  /// write for this row).
+  /// gated column's migration the server row has no such key, and the value
+  /// only exists locally, so it is kept instead of being wiped.
+  /// [keepLocal]: gated columns whose local value is newer (a parked write).
   factory DayLog.fromServer(
     Map<String, dynamic> row, {
     Map<String, dynamic>? cached,
-    bool keepLocal = false,
+    Set<String> keepLocal = const {},
   }) {
     final merged = {...row};
-    for (final column in optionalColumns) {
+    for (final column in DayLog.gatedColumns) {
       final local = cached?[column];
-      if (local != null && (keepLocal || !row.containsKey(column))) {
+      if (local != null && (keepLocal.contains(column) || !row.containsKey(column))) {
         merged[column] = local;
       }
     }

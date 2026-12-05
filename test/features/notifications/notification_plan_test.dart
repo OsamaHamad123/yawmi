@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yawmi/core/models/day_log.dart';
 import 'package:yawmi/core/prayer/prayer_times_service.dart';
+import 'package:yawmi/core/utils/dates.dart';
 import 'package:yawmi/features/notifications/domain/notification_ids.dart';
 import 'package:yawmi/features/notifications/domain/notification_plan.dart';
 import 'package:yawmi/features/notifications/domain/notification_prefs.dart';
@@ -20,16 +22,23 @@ DayPrayerTimes _times(DateTime day) {
 List<PlannedNotification> _plan({
   required DateTime now,
   NotificationPrefs prefs = NotificationPrefs.defaults,
-  bool Function(DateTime)? isUntouched,
+  DayLog? Function(DateTime)? dayLog,
+  bool Function(DateTime)? shutdownDone,
   int? openTasks,
 }) =>
     NotificationPlanner.plan(NotificationPlanInput(
       now: now,
       prefs: prefs,
       prayerTimes: _times,
-      isUntouched: isUntouched ?? (_) => true,
+      dayLog: dayLog ?? (_) => null,
+      shutdownDone: shutdownDone ?? (_) => false,
       openTasksToday: openTasks,
     ));
+
+PlannedNotification _byId(List<PlannedNotification> plan, int id) =>
+    plan.firstWhere((n) => n.id == id);
+
+bool _has(List<PlannedNotification> plan, int id) => plan.any((n) => n.id == id);
 
 void main() {
   // Saturday 2026-12-05, 13:00 (between Dhuhr and Asr).
@@ -76,29 +85,100 @@ void main() {
     expect(plan.any((n) => n.prayerMark?.prayer == Prayer.maghrib), isFalse);
   });
 
-  test('morning: count today, generic later; skipped once past 07:30', () {
+  group('07:30 morning brief', () {
+    // Saturday 06:00; Sunday is a default gym day, Saturday is not.
     final early = DateTime(2026, 12, 5, 6);
-    final plan = _plan(now: early, openTasks: 3);
-    final today = plan.firstWhere((n) => n.id == NotificationIds.morning(0));
-    final tomorrow = plan.firstWhere((n) => n.id == NotificationIds.morning(1));
-    expect(today.body, contains('٣'));
-    expect(tomorrow.body, isNot(contains('٣')));
+    final sat = DateTime(2026, 12, 5);
+    final sun = DateTime(2026, 12, 6);
 
-    final noCount = _plan(now: early);
-    expect(noCount.firstWhere((n) => n.id == NotificationIds.morning(0)).body,
-        tomorrow.body);
+    test('main task + gym or not + sleep target, tap opens Today', () {
+      final plan = _plan(
+        now: early,
+        dayLog: (d) => Dates.key(d) == Dates.key(sun)
+            ? DayLog.empty('u', d).copyWith(mainTask: 'Ship the API')
+            : null,
+      );
+      final today = _byId(plan, NotificationIds.morning(0));
+      final tomorrow = _byId(plan, NotificationIds.morning(1));
+      expect(today.title, 'شو مطلوب منك اليوم');
+      expect(today.body, 'اختار مهمتك الأساسية · راحة من الجيم · النوم ١١:٠٠');
+      expect(tomorrow.body, 'المهمة: Ship the API · يوم جيم · النوم ١١:٠٠');
+      expect(today.payload, NotificationPlanner.morningPayload);
+      expect(today.at, DateTime(sat.year, sat.month, sat.day, 7, 30));
+    });
 
-    expect(_plan(now: now).any((n) => n.id == NotificationIds.morning(0)), isFalse);
+    test('no main task: falls back to the open count (today only)', () {
+      final plan = _plan(now: early, openTasks: 3);
+      expect(_byId(plan, NotificationIds.morning(0)).body, startsWith('اختار مهمة أساسية من ٣'));
+      expect(_byId(plan, NotificationIds.morning(1)).body, startsWith('اختار مهمتك الأساسية'));
+    });
+
+    test('a long task is shortened; skipped once past 07:30', () {
+      final plan = _plan(
+        now: early,
+        dayLog: (d) => DayLog.empty('u', d).copyWith(mainTask: 'x' * 100),
+      );
+      expect(_byId(plan, NotificationIds.morning(0)).body, contains('…'));
+      expect(_has(_plan(now: now), NotificationIds.morning(0)), isFalse);
+    });
   });
 
-  test('21:30 nag today only when the day is untouched', () {
-    final touched = _plan(now: now, isUntouched: (_) => false);
-    expect(touched.any((n) => n.id == NotificationIds.logReminder(DateTime(2026, 12, 5))), isFalse);
-    expect(touched.any((n) => n.id == NotificationIds.logReminder(DateTime(2026, 12, 6))), isTrue);
+  group('21:30 nudge names what is missing', () {
+    final sat = DateTime(2026, 12, 5);
+    DayLog day({bool allPrayers = false, int quran = 0}) => DayLog.empty('u', sat).copyWith(
+      fajr: true,
+      dhuhr: true,
+      asr: allPrayers,
+      maghrib: allPrayers,
+      isha: allPrayers,
+      quranPages: quran,
+    );
 
-    final untouched = _plan(now: now);
-    final nag = untouched.firstWhere((n) => n.id == NotificationIds.logReminder(DateTime(2026, 12, 5)));
-    expect(nag.at, DateTime(2026, 12, 5, 21, 30));
+    test('untouched: everything, collapsed, and a tap opens the ritual', () {
+      final nag = _byId(_plan(now: now), NotificationIds.logReminder(sat));
+      expect(nag.at, DateTime(2026, 12, 5, 21, 30));
+      expect(nag.title, 'ما سجّلت يومك');
+      expect(nag.body, 'ناقص: الصلاة، القرآن، بطاقة بكرة');
+      expect(nag.payload, NotificationPlanner.eveningPayload);
+    });
+
+    test('partly logged: only the missing prayers and items', () {
+      final nag = _byId(_plan(now: now, dayLog: (_) => day()), NotificationIds.logReminder(sat));
+      expect(nag.title, 'ناقص شوي من يومك');
+      expect(nag.body, 'ناقص: العصر، المغرب، العشاء، القرآن، بطاقة بكرة');
+    });
+
+    test('only the shutdown left: says so; nothing left: no nudge today', () {
+      final full = day(allPrayers: true, quran: 2);
+      final onlyRitual = _plan(now: now, dayLog: (_) => full);
+      expect(_byId(onlyRitual, NotificationIds.logReminder(sat)).body, 'ناقص: بطاقة بكرة');
+
+      final done = _plan(now: now, dayLog: (_) => full, shutdownDone: (_) => true);
+      expect(_has(done, NotificationIds.logReminder(sat)), isFalse);
+      // Later days are unknown yet: generic, still scheduled.
+      final tomorrow = _byId(done, NotificationIds.logReminder(DateTime(2026, 12, 6)));
+      expect(tomorrow.body, 'دقيقة وحدة: صلاة، قرآن، وبطاقة بكرة');
+    });
+
+    test('evening() alone (used by onDayLogged) matches the full plan', () {
+      final input = NotificationPlanInput(
+        now: now,
+        prefs: NotificationPrefs.defaults,
+        prayerTimes: _times,
+        dayLog: (_) => day(),
+      );
+      expect(
+        NotificationPlanner.evening(input, sat, 0),
+        _byId(NotificationPlanner.plan(input), NotificationIds.logReminder(sat)),
+      );
+      final off = NotificationPlanInput(
+        now: now,
+        prefs: NotificationPrefs.defaults.copyWith(logReminder: false),
+        prayerTimes: _times,
+        dayLog: (_) => null,
+      );
+      expect(NotificationPlanner.evening(off, sat, 0), isNull);
+    });
   });
 
   test('wind-down repeats daily, rolls to tomorrow once passed', () {

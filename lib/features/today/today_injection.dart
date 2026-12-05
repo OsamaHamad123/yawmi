@@ -3,9 +3,12 @@ import 'package:get_it/get_it.dart';
 import '../../core/router/quick_log.dart';
 import '../../core/time/day_clock.dart';
 import '../notifications/data/notification_action_handler.dart';
+import '../week/domain/open_week_titles.dart';
+import 'data/local_shutdown_log.dart';
 import 'data/supabase_day_repository.dart';
 import 'data/supabase_expense_repository.dart';
 import 'domain/day_repository.dart';
+import 'domain/day_ritual.dart';
 import 'domain/expense_repository.dart';
 import 'presentation/today_cubit.dart';
 import 'presentation/today_quick_logs.dart';
@@ -23,6 +26,7 @@ void registerTodayFeature(GetIt sl) {
     ..registerLazySingleton<ExpenseRepository>(
       () => SupabaseExpenseRepository(sl(), sl(), sl(), sl()),
     )
+    ..registerLazySingleton<ShutdownLog>(() => LocalShutdownLog(sl()))
     // Lazy singleton (it used to be a factory): the Today page and the
     // shell's quick-log sheets must share one state, otherwise "+1 page"
     // from the (+) button would write the cache but leave the page stale.
@@ -40,6 +44,11 @@ void registerTodayFeature(GetIt sl) {
         dayUpdates: sl.isRegistered<NotificationActionHandler>()
             ? sl<NotificationActionHandler>().dayUpdates
             : null,
+        shutdown: sl(),
+        // Resolved per call: the week feature registers after this one.
+        mainTaskIdeas: (date) => sl.isRegistered<OpenWeekTitles>()
+            ? sl<OpenWeekTitles>().openTitles(date)
+            : const [],
       ),
       dispose: (c) => c.close(),
     );

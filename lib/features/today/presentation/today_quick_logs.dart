@@ -34,6 +34,8 @@ VoidCallback registerTodayQuickLogs(QuickLogRegistry registry, TodayCubit Functi
       return a.openEnglish(context, on: a.cubit.liveDate);
     }),
     registry.register(QuickLogKind.sleep, (context, _) => actions().sleepNow(context)),
+    // The 21:30 notification and `daab://log/shutdown` open the ritual.
+    registry.register(QuickLogKind.shutdown, (context, _) => actions().openShutdown(context)),
   ];
   return () {
     for (final u in undo) {

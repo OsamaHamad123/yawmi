@@ -7,9 +7,12 @@ import '../../../core/l10n/strings_ar.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
+import 'ritual/ritual_cubit.dart';
+import 'ritual/shutdown_sheet.dart';
 import 'sheets/counter_sheet.dart';
 import 'sheets/english_checks_sheet.dart';
 import 'sheets/expense_sheet.dart';
+import 'sheets/main_task_sheet.dart';
 import 'sheets/prayer_sheet.dart';
 import 'sheets/time_sheet.dart';
 import 'today_cubit.dart';
@@ -140,6 +143,55 @@ class TodayActions {
       context,
       TodayStrings.expenseDeleted,
       onUndo: () => unawaited(cubit.restoreExpense(removed)),
+    );
+  }
+
+  // ------------------------------------------------------------ day ritual
+
+  /// The evening ritual (E2): today's main task done? → tomorrow's main
+  /// task → energy. Always about the logical "now" day, whatever is on
+  /// screen (it is also opened from the 21:30 notification).
+  Future<void> openShutdown(BuildContext context) async {
+    final day = cubit.ritualDate;
+    final tomorrowDate = Dates.addDays(day, 1);
+    final today = cubit.dayOn(day);
+    final ritual = RitualCubit(
+      onFinish: cubit.completeShutdown,
+      todayTask: today.mainTask,
+      todayDone: today.mainTaskDone,
+      tomorrowTask: cubit.dayOn(tomorrowDate).mainTask,
+      energy: today.energy,
+      ideas: cubit.mainTaskIdeas(tomorrowDate),
+    );
+    final saved = await showShutdownSheet(context, ritual);
+    if (saved == null || !context.mounted) return;
+    final task = saved.tomorrowTask;
+    _toast(context, task == null ? RitualStrings.savedNoTask : RitualStrings.savedTomorrow(task));
+  }
+
+  Future<void> skipShutdown() => cubit.skipShutdown();
+
+  /// Write / pick / clear the main task of the date on screen (B7).
+  Future<void> openMainTask(BuildContext context) async {
+    final date = cubit.state.date;
+    final edit = await showMainTaskSheet(
+      context,
+      current: cubit.state.day.mainTask,
+      ideas: cubit.mainTaskIdeas(date),
+    );
+    if (edit == null) return;
+    await cubit.setMainTask(edit.task, on: date);
+  }
+
+  Future<void> toggleMainTask(BuildContext context) async {
+    final date = cubit.state.date;
+    final done = !cubit.state.day.mainTaskDone;
+    await cubit.setMainTaskDone(done: done, on: date);
+    if (!done || !context.mounted) return;
+    _toast(
+      context,
+      RitualStrings.mainTaskDoneToast,
+      onUndo: () => unawaited(cubit.setMainTaskDone(done: false, on: date)),
     );
   }
 

@@ -33,16 +33,35 @@ abstract final class NotificationsStrings {
   static const prayedAction = 'صلّيت ✓';
   static const prayedFailedBody = 'ما قدرنا نسجّل، افتح التطبيق';
 
-  // 07:30
+  // 07:30 morning brief (L6): `المهمة: X · يوم جيم · النوم ١١:٠٠`
   static const morningTitle = 'شو مطلوب منك اليوم';
-  static String morningBody(int open) => open == 0
-      ? 'ما في شي مفتوح هالأسبوع، يومك حلو'
-      : 'عندك ${arNum(open)} ${open == 1 ? 'مهمة مفتوحة' : 'مهام مفتوحة'} هالأسبوع';
-  static const morningBodyGeneric = 'افتح هالأسبوع وشوف شو باقي';
+  static const _taskMax = 60;
+  static String morningBrief({
+    required String? task,
+    required int? openTasks,
+    required bool gymDay,
+    required String sleepAt,
+  }) {
+    final String first;
+    if (task != null && task.isNotEmpty) {
+      final short = task.length > _taskMax ? '${task.substring(0, _taskMax).trimRight()}…' : task;
+      first = 'المهمة: $short';
+    } else if (openTasks != null && openTasks > 0) {
+      first = 'اختار مهمة أساسية من ${arNum(openTasks)} مفتوحة';
+    } else {
+      first = 'اختار مهمتك الأساسية';
+    }
+    return [first, if (gymDay) 'يوم جيم' else 'راحة من الجيم', 'النوم $sleepAt'].join(' · ');
+  }
 
-  // 21:30
+  // 21:30 (L3): names what is missing.
   static const logTitle = 'ما سجّلت يومك';
-  static const logBody = 'دقيقة وحدة: صلاة، قرآن، نوم';
+  static const logTitlePartial = 'ناقص شوي من يومك';
+  static const logBody = 'دقيقة وحدة: صلاة، قرآن، وبطاقة بكرة';
+  static const missingPrayers = 'الصلاة';
+  static const missingQuran = 'القرآن';
+  static const missingShutdown = 'بطاقة بكرة';
+  static String missing(List<String> items) => 'ناقص: ${items.join('، ')}';
 
   // Wind-down
   static const windDownTitle = 'ابدأ تطفي الشاشات';
