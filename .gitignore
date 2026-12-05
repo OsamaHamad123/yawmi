@@ -57,5 +57,5 @@ android/key.properties
 docs/CONTEXT.md
 docs/roadmaps/
 KICKOFF.txt
-supabase/migrations/*_seed_roadmap.sql
+supabase/migrations/*_seed_roadmap*.sql
 *.iml
