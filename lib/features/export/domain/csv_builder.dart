@@ -31,6 +31,7 @@ abstract final class CsvBuilder {
     'main_task',
     'main_task_done',
     'energy',
+    'tarawih',
   ];
   static const expensesHeader = [
     'date',
@@ -77,6 +78,7 @@ abstract final class CsvBuilder {
           _text(d.mainTask),
           _b(d.mainTaskDone),
           d.energy ?? '',
+          _b(d.tarawih),
         ],
     ]);
   }

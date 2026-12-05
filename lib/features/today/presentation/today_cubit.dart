@@ -15,6 +15,8 @@ import '../../../core/time/day_clock.dart';
 import '../../../core/utils/dates.dart';
 import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile_repository.dart';
+import '../../ramadan/domain/ramadan_day.dart';
+import '../../ramadan/domain/ramadan_prefs.dart';
 import '../domain/day_repository.dart';
 import '../domain/day_ritual.dart';
 import '../domain/english_check.dart';
@@ -51,6 +53,7 @@ class TodayCubit extends Cubit<TodayState> {
     ShutdownLog? shutdown,
     this._mainTaskIdeas,
     this._onQuranPages,
+    this._ramadanPrefs,
   }) : // Injectable "now" so tests can be 02:00 or 23:00 on demand.
        _clock = clock ?? DateTime.now,
        _shutdown = shutdown ?? InMemoryShutdownLog(),
@@ -82,6 +85,10 @@ class TodayCubit extends Cubit<TodayState> {
   /// Told how many pages a day's Quran count moved (+N / −N), so the
   /// khatma position (F5) follows the stepper. Null when not wired.
   final Future<void> Function(int delta)? _onQuranPages;
+  /// Hijri offset + Ramadan mode (F3/F4), read on every derive so a
+  /// Settings change shows on the next tick. Null = feature not wired
+  /// (tests): no Hijri line, never Ramadan.
+  final RamadanPrefs Function()? _ramadanPrefs;
   static const _uuid = Uuid();
 
   /// Before the areas cache is filled, assume both start in phase 2
@@ -234,6 +241,11 @@ class TodayCubit extends Cubit<TodayState> {
       late: _lateOf(s.day),
     );
 
+    final ramadanPrefs = _ramadanPrefs?.call();
+    TodayTargets targetsOn(DateTime d) => ramadanPrefs != null && ramadanPrefs.isOn(d)
+        ? RamadanRules.targets(_targets)
+        : _targets;
+
     NowSuggestion? suggestion;
     var slot = SleepWakeSlot.both;
     if (live) {
@@ -262,7 +274,7 @@ class TodayCubit extends Cubit<TodayState> {
           sleepLogged: logicalDay.sleepAt != null,
           gymLogged: logicalDay.gym,
           liveStatuses: statuses,
-          targets: _targets,
+          targets: targetsOn(logical),
           shutdownDone: shutdownDone,
           mainTask: logicalDay.mainTask,
         ),
@@ -280,7 +292,10 @@ class TodayCubit extends Cubit<TodayState> {
         suggestion: () => suggestion,
         live: live,
         sleepWake: slot,
-        gymDay: _targets.isGymDay(s.date),
+        gymDay: targetsOn(s.date).isGymDay(s.date),
+        hijri: () => ramadanPrefs?.hijriOf(s.date),
+        ramadan: () =>
+            ramadanPrefs == null ? null : RamadanRules.dayOf(s.date, times, ramadanPrefs),
       ),
     );
   }
@@ -439,6 +454,9 @@ class TodayCubit extends Cubit<TodayState> {
 
   Future<void> setGym({required bool done, DateTime? on}) =>
       _edit(on, (d) => d.copyWith(gym: done));
+
+  /// Ramadan (F4): tarawih yes/no on the date on screen.
+  Future<void> toggleTarawih() => _update((d) => d.copyWith(tarawih: !d.tarawih));
 
   Future<void> setFocus(int sessions, {DateTime? on}) =>
       _edit(on, (d) => d.copyWith(focusSessions: math.max(0, sessions)));

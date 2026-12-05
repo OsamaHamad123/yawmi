@@ -4,7 +4,9 @@ import '../../../core/models/day_log.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/money_enums.dart';
 import '../../../core/prayer/prayer_times_service.dart';
+import '../../../core/time/hijri_date.dart';
 import '../../../core/utils/dates.dart';
+import '../../ramadan/domain/ramadan_day.dart';
 import '../domain/now_suggestion.dart';
 import '../domain/prayer_status.dart';
 
@@ -32,6 +34,8 @@ class TodayState extends Equatable {
     this.live = true,
     this.sleepWake = SleepWakeSlot.wake,
     this.gymDay = false,
+    this.hijri,
+    this.ramadan,
   });
 
   /// The date being viewed/edited (local, time stripped).
@@ -70,6 +74,12 @@ class TodayState extends Equatable {
   final bool live;
   final SleepWakeSlot sleepWake;
   final bool gymDay;
+
+  /// Hijri date of [date] (F3); null when the Ramadan feature isn't wired.
+  final HijriDate? hijri;
+
+  /// Ramadan mode info for [date] (F4); null when the mode is off.
+  final RamadanDay? ramadan;
 
   /// Placeholder until `load()` runs (synchronously, from cache).
   factory TodayState.initial(DateTime today) =>
@@ -114,6 +124,8 @@ class TodayState extends Equatable {
     bool? live,
     SleepWakeSlot? sleepWake,
     bool? gymDay,
+    HijriDate? Function()? hijri,
+    RamadanDay? Function()? ramadan,
   }) => TodayState(
     date: date ?? this.date,
     today: today ?? this.today,
@@ -133,6 +145,8 @@ class TodayState extends Equatable {
     live: live ?? this.live,
     sleepWake: sleepWake ?? this.sleepWake,
     gymDay: gymDay ?? this.gymDay,
+    hijri: hijri != null ? hijri() : this.hijri,
+    ramadan: ramadan != null ? ramadan() : this.ramadan,
   );
 
   @override
@@ -155,5 +169,7 @@ class TodayState extends Equatable {
     live,
     sleepWake,
     gymDay,
+    hijri,
+    ramadan,
   ];
 }

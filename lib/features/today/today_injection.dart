@@ -4,6 +4,7 @@ import '../../core/router/quick_log.dart';
 import '../../core/time/day_clock.dart';
 import '../notifications/data/notification_action_handler.dart';
 import '../quran/domain/quran_position_tracker.dart';
+import '../ramadan/domain/ramadan_prefs.dart';
 import '../week/domain/open_week_titles.dart';
 import 'data/local_shutdown_log.dart';
 import 'data/supabase_day_repository.dart';
@@ -56,6 +57,8 @@ void registerTodayFeature(GetIt sl) {
             await sl<QuranPositionTracker>().onPagesRead(delta);
           }
         },
+        // Device-only prefs, re-read on every derive (cheap Hive read).
+        ramadanPrefs: () => RamadanPrefs.fromStore(sl()),
       ),
       dispose: (c) => c.close(),
     );

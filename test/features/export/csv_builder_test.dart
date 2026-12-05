@@ -17,6 +17,7 @@ void main() {
         mainTask: 'CV',
         mainTaskDone: true,
         energy: 4,
+        tarawih: true,
       ),
       DayLog(userId: 'u', date: DateTime(2026, 12, 6), fajr: true, gym: true, sleepAt: '23:30:00'),
     ]);
@@ -24,11 +25,11 @@ void main() {
     final lines = csv.substring(1).split('\r\n').where((l) => l.isNotEmpty).toList();
     expect(
       lines[0],
-      'date,fajr,dhuhr,asr,maghrib,isha,quran_pages,gym,sleep_at,wake_at,focus_sessions,english_minutes,note,late_prayers,english_checks,main_task,main_task_done,energy',
+      'date,fajr,dhuhr,asr,maghrib,isha,quran_pages,gym,sleep_at,wake_at,focus_sessions,english_minutes,note,late_prayers,english_checks,main_task,main_task_done,energy,tarawih',
     );
-    expect(lines[1], '2026-12-06,1,0,0,0,0,0,1,23:30:00,,0,0,,,,,0,');
+    expect(lines[1], '2026-12-06,1,0,0,0,0,0,1,23:30:00,,0,0,,,,,0,,0');
     // A comma inside an Arabic note must be quoted.
-    expect(lines[2], '2026-12-07,0,0,0,0,0,3,0,,,0,0,"يوم حلو, الحمد لله",fajr isha,,CV,1,4');
+    expect(lines[2], '2026-12-07,0,0,0,0,0,3,0,,,0,0,"يوم حلو, الحمد لله",fajr isha,,CV,1,4,1');
   });
 
   test('expenses and income use Postgres enum values', () {
