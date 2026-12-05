@@ -10,6 +10,7 @@ import 'sync_cubit.dart';
 import 'widgets/data_section.dart';
 import 'widgets/general_sections.dart';
 import 'widgets/notifications_section.dart';
+import 'widgets/privacy_section.dart';
 import 'widgets/sign_out_button.dart';
 
 /// Pushed from the account icon (context.push), so the AppBar shows a back
@@ -73,6 +74,7 @@ class SettingsView extends StatelessWidget {
             MoneySection(state: state),
             AppearanceSection(haptics: state.haptics),
             DataSection(exporting: state.exporting),
+            const PrivacySection(),
             const AboutSection(),
             SignOutButton(signingOut: state.signingOut),
           ],

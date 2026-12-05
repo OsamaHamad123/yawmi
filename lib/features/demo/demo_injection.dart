@@ -1,0 +1,33 @@
+import 'package:get_it/get_it.dart';
+
+import '../../core/storage/local_store.dart';
+import '../../core/sync/sync_queue.dart';
+import '../auth/domain/auth_repository.dart';
+import '../notifications/domain/notification_scheduler.dart';
+import 'data/demo_auth_repository.dart';
+import 'data/demo_sync_remote.dart';
+
+/// Demo mode (`--dart-define=DEMO=true`): swaps the pieces that would talk
+/// to the outside world, after the normal registration. Lazy singletons
+/// aren't built yet at this point, so replacing them is safe.
+///
+/// - Auth: always signed in as a fake user (no sign-in screen).
+/// - Sync: the queue drains into [DemoSyncRemote] (nothing is sent).
+/// - Notifications: none (fake prayer / log reminders on a real phone
+///   would be confusing).
+/// Repository reads still try Supabase, but the client points at an
+/// unreachable local address (see main), so they fail fast and the
+/// screens keep the seeded cache.
+void registerDemoOverrides(GetIt sl) {
+  sl
+    ..unregister<AuthRepository>()
+    ..registerLazySingleton<AuthRepository>(DemoAuthRepository.new)
+    ..unregister<SyncQueue>()
+    ..registerLazySingleton<SyncQueue>(
+      () => SyncQueue.withRemote(sl<LocalStore>(), DemoSyncRemote()),
+    )
+    ..unregister<NotificationScheduler>()
+    ..registerLazySingleton<NotificationScheduler>(
+      NoopNotificationScheduler.new,
+    );
+}

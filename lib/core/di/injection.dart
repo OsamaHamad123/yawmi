@@ -1,8 +1,11 @@
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/account/account_injection.dart';
+import '../../features/app_lock/app_lock_injection.dart';
 import '../../features/auth/data/supabase_auth_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
+import '../../features/backup/backup_injection.dart';
 import '../../features/export/export_injection.dart';
 import '../../features/focus/focus_injection.dart';
 import '../../features/home_widget/home_widget_injection.dart';
@@ -56,4 +59,7 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerHomeWidgetFeature(sl);
   // After today + notifications: replaces Today's +1 focus quick log.
   registerFocusFeature(sl);
+  registerAccountFeature(sl);
+  registerBackupFeature(sl);
+  registerAppLockFeature(sl);
 }

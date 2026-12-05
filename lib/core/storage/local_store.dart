@@ -1,14 +1,32 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'cipher_key_store.dart';
+import 'encrypted_boxes.dart';
 
 /// Tiny offline cache on top of Hive: every box stores JSON strings.
 ///
 /// Why JSON strings instead of Hive TypeAdapters? Our models already have
 /// `toJson/fromJson` (for Supabase), so reusing them means zero adapters,
 /// zero extra codegen, and the cache format equals the server format.
+///
+/// Encrypted at rest: [init] opens every box with an AES key kept in the
+/// platform keystore and migrates plain boxes of older installs (see
+/// [EncryptedBoxes]). [initForTest] stays unencrypted (fast, no keystore).
 class LocalStore {
+  /// [keys]: where the encryption key lives (the platform keystore by
+  /// default). [subDir]: the folder under the app documents directory (the
+  /// demo build uses its own, so it never touches the real cache).
+  LocalStore({this._keys, this.subDir = 'yawmi'});
+
+  final CipherKeyStore? _keys;
+  final String subDir;
+
   /// Every box is opened once at startup so reads are synchronous
   /// (that is what makes Today open in < 1s from cache).
   static const boxes = <String>[
@@ -31,10 +49,22 @@ class LocalStore {
   final Map<String, Box<String>> _open = {};
 
   Future<void> init() async {
-    await Hive.initFlutter('yawmi');
-    for (final name in boxes) {
-      _open[name] = await Hive.openBox<String>(name);
-    }
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = '${docs.path}${Platform.pathSeparator}$subDir';
+    // Absolute path: initFlutter uses it as-is (and still registers the
+    // Flutter adapters); we need the folder for the migration's renames.
+    await Hive.initFlutter(dir);
+    _open.addAll(
+      await EncryptedBoxes.open(dir: dir, names: boxes, keys: _keys ?? SecureCipherKeyStore()),
+    );
+  }
+
+  /// Like [init] but from [dir] (a temp folder): tests of the encryption
+  /// and its migration, without path_provider.
+  @visibleForTesting
+  Future<void> initEncryptedForTest(String dir, CipherKeyStore keys) async {
+    Hive.init(dir);
+    _open.addAll(await EncryptedBoxes.open(dir: dir, names: boxes, keys: keys));
   }
 
   /// For tests: use an in-memory directory.

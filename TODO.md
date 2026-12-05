@@ -13,7 +13,7 @@ stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 - [x] Release signing from `android/key.properties` (falls back to debug key with a warning). Owner still has to create the keystore: `docs/release.md`.
 - [x] Remove unused `permission_handler`.
 - [x] Local data at rest: backup disabled via `dataExtractionRules`.
-- [ ] Local data at rest: encrypt Hive boxes (`HiveAesCipher` + `flutter_secure_storage`).
+- [x] Local data at rest: encrypt Hive boxes (`HiveAesCipher` + `flutter_secure_storage`), crash-safe migration of old installs (`EncryptedBoxes`).
 - [x] CSV export: don't silently fall back to partial cache; escape `= + - @` (formula injection).
 
 ## Phase 1: foundation
@@ -48,14 +48,25 @@ stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 - [ ] **Needs a real build check:** `flutter build apk --release` with R8 minify + resource shrinking now on. Verify by hand: scheduled notification fires (also after reboot), workmanager job runs, home widget updates. Add `-keep` rules to `android/app/proguard-rules.pro` if anything breaks.
 - [ ] When a notification small icon is added and loaded by name from Dart (e.g. `ic_stat_daab`), add `android/app/src/main/res/raw/keep.xml` with `tools:keep="@drawable/ic_stat_*"`, otherwise resource shrinking removes it in release.
 - [ ] CI: `dart format --output=none --set-exit-if-changed lib test`. Deferred on purpose: the first run reformats the whole repo and would conflict with the parallel v2 workstreams. Do it once, in a single commit, after they merge.
-- [ ] CI: `flutter test --coverage` + upload lcov + gradual minimum (60% → 75%) on `lib/core/**` and `lib/features/*/domain/**`.
+- [x] CI: `flutter test --coverage` + upload `coverage/lcov.info` as an artifact.
+- [ ] CI: gradual coverage minimum (60% → 75%) on `lib/core/**` and `lib/features/*/domain/**`.
 - [ ] CI: golden job (`--tags golden`, excluded from CI for now because Linux renders text differently) uploading failures as artifacts; tag DST tests `tz` so the Cairo job can run only those.
-- [ ] CI: design-system guardrail script (screens use only `lib/core/design_system/`).
-- [ ] CI: `flutter build appbundle --release --analyze-size` on PRs (unsigned) to catch R8 errors and track size.
+- [x] CI: design-system guardrail `tool/check_design_system.dart` (no `phosphor_flutter` / raw colors in `presentation/`; escape hatch `// ds-allow: <why>`).
+- [ ] Guardrail v2: also flag `BorderRadius.circular(<literal>)`, `EdgeInsets.all(<literal>)`, `fontWeight:` (05-tech-plan §3.4), with a shrinking allowlist.
+- [x] CI: `flutter build appbundle --release --analyze-size` on PRs (debug-signed, arm64) to catch R8 errors; size JSON uploaded as an artifact.
 - [ ] CI: Supabase `db lint` + migrations on a local stack + pgTAP RLS tests.
 - [ ] Release workflow on tag `v*`: sign from GitHub secrets (base64 keystore), `versionCode = run_number`, `--obfuscate --split-debug-info`, upload AAB to Play internal track.
 - [ ] Nightly emulator integration test (startup budget for Today; sign-in → log → offline → online).
-- [ ] Play policy: in-app account deletion, privacy policy URL, Data safety form, crash reporting (declared).
+- [x] Play policy: in-app account deletion (Settings → احذف حسابي, RPC `delete_my_account`).
+- [ ] **Apply** `supabase/migrations/20261207000400_delete_account.sql`, then test it with a throwaway account (steps in the file).
+- [ ] Play policy: account-deletion web link, privacy policy URL, Data safety form, crash reporting (declared).
+
+## Privacy & demo (WS-Q)
+- [x] N1 JSON backup (share sheet) + restore (idempotent upsert) in Settings.
+- [ ] Backup: add WS-P's `receivables`, `recurring_expenses`, `income_allocations` to `BackupFormat.tables` once their migration is applied (conflict key + stable order column).
+- [x] A9 demo mode (`--dart-define=DEMO=true`, `docs/demo-mode.md`). README screenshots still to take with it.
+- [x] A10 optional biometric app lock (cold start + 5 min in background).
+- [ ] **Needs a real device:** app lock prompt on Android 9 and on 8 or lower (local_auth asks for an AppCompat `LaunchTheme` there; ours is `Theme.Light.NoTitleBar`), Hive key in the Keystore survives app update, and the plain→encrypted migration on a phone that has v2.0 data with pending writes.
 
 ## Known stubs & pins
 - `hive_ce_flutter` pinned < 2.5 (2.5+ compiles C via native hooks on Windows hosts, which needs MSVC). Dependabot ignores >= 2.5.

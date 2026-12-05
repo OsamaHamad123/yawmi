@@ -38,7 +38,52 @@ jobs:
             exit 1
           fi
       - run: flutter analyze
-      - run: flutter test --exclude-tags golden
+      # Screens use only lib/core/design_system/ (no phosphor_flutter, no raw
+      # colors). Plain `dart` (not `dart run`): no package build hooks needed.
+      - name: Design-system guardrail
+        run: dart tool/check_design_system.dart
+      - run: flutter test --exclude-tags golden --coverage
+      # No minimum yet: the report is there to watch the trend (TODO.md).
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: warn
+
+  # Release build on PRs: catches R8/ProGuard and resource-shrinking errors
+  # before they reach a real release, and tracks the app size. Unsigned by
+  # the upload key (no secrets on PRs): Gradle falls back to the debug key
+  # when android/key.properties is absent. --analyze-size needs a single ABI.
+  build-appbundle:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: true
+      - run: flutter pub get
+      - name: Build release appbundle (debug-signed) + size analysis
+        run: >-
+          flutter build appbundle --release
+          --target-platform android-arm64
+          --analyze-size
+          --code-size-directory=build/code-size
+      - name: Upload size analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appbundle-size-analysis
+          path: build/code-size/
+          if-no-files-found: warn
 
   # Date logic (logical day, program week, prayer times, DST in Egypt) must
   # hold in the user's real timezone, not just UTC on the runner.
