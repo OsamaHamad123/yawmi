@@ -32,10 +32,8 @@ class TodayTopBar extends StatelessWidget {
   /// Formatted Hijri date (F3), shown before the week line; null = hidden.
   final String? hijri;
 
-  String _caption() {
-    final program = programStarted ? TodayStrings.weekPhase(week, phase) : TodayStrings.beforeStart;
-    return hijri == null ? program : RamadanStrings.headerLine(hijri!, program);
-  }
+  String _program() =>
+      programStarted ? TodayStrings.weekPhase(week, phase) : TodayStrings.beforeStart;
 
   @override
   Widget build(BuildContext context) {
@@ -60,17 +58,18 @@ class TodayTopBar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  TodayFormat.longDate(date),
-                  textAlign: TextAlign.center,
-                  style: ds.type.title,
-                ),
+                Text(TodayFormat.longDate(date), textAlign: TextAlign.center, style: ds.type.title),
+                // Hijri date and program week on their own lines: one joined
+                // line wrapped mid-phrase on phones (a lone "٢" on line 2).
                 if (!big)
-                  Text(
-                    _caption(),
-                    textAlign: TextAlign.center,
-                    style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
-                  ),
+                  for (final line in [?hijri, _program()])
+                    Text(
+                      line,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
+                    ),
               ],
             ),
           ),
@@ -108,10 +107,7 @@ class PastDayBanner extends StatelessWidget {
       liveRegion: true,
       child: Container(
         padding: EdgeInsetsDirectional.only(start: ds.space.x4, end: ds.space.x1),
-        decoration: BoxDecoration(
-          color: ds.colors.surface2,
-          borderRadius: ds.radii.cardBorder,
-        ),
+        decoration: BoxDecoration(color: ds.colors.surface2, borderRadius: ds.radii.cardBorder),
         child: Row(
           children: [
             Expanded(

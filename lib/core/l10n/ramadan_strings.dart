@@ -23,9 +23,6 @@ abstract final class RamadanStrings {
   static String hijriDate(int day, int month, int year) =>
       '${arNum(day)} ${hijriMonths[month - 1]} ${arNum(year)}';
 
-  /// Header caption: "٢٤ جمادى الآخرة ١٤٤٨ · الأسبوع ١ · المرحلة ١".
-  static String headerLine(String hijri, String rest) => '$hijri · $rest';
-
   // Today card
   static const cardTitle = 'رمضان كريم';
   static String cardTitleDay(int day) => 'رمضان · اليوم ${arNum(day)}';

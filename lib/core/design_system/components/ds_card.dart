@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/tokens.dart';
@@ -43,18 +45,29 @@ class DsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.ds;
     final c = ds.colors;
+    final pad = padding ?? EdgeInsetsDirectional.all(ds.space.x4);
+    // Cards whose rows bring their own side padding pass a padding with no
+    // sides; the title still needs the standard inset, or it touches the edge.
+    final sides = pad.resolve(Directionality.of(context));
+    final titleInset = EdgeInsets.only(
+      left: math.max(0, ds.space.x4 - sides.left),
+      right: math.max(0, ds.space.x4 - sides.right),
+    );
     Widget body = Padding(
-      padding: padding ?? EdgeInsetsDirectional.all(ds.space.x4),
+      padding: pad,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (title != null) ...[
-            DsSectionTitle(
-              title!,
-              trailing: trailing,
-              actionLabel: actionLabel,
-              onAction: onAction,
+            Padding(
+              padding: titleInset,
+              child: DsSectionTitle(
+                title!,
+                trailing: trailing,
+                actionLabel: actionLabel,
+                onAction: onAction,
+              ),
             ),
             SizedBox(height: ds.space.x3),
           ],
