@@ -13,6 +13,7 @@ import 'package:yawmi/features/notifications/domain/notification_scheduler.dart'
 import 'package:yawmi/features/profile/domain/profile.dart';
 import 'package:yawmi/features/profile/domain/profile_repository.dart';
 import 'package:yawmi/features/today/domain/day_repository.dart';
+import 'package:yawmi/features/today/domain/english_check.dart';
 import 'package:yawmi/features/today/domain/expense_repository.dart';
 import 'package:yawmi/features/today/domain/now_suggestion.dart';
 import 'package:yawmi/features/today/domain/prayer_status.dart';
@@ -192,13 +193,17 @@ void main() {
       await cubit.close();
     });
 
-    test('english steps by 5 and floors at 0', () async {
+    test('english checks toggle, stay normalized, keep minutes untouched', () async {
+      cachedDay = cachedDay.copyWith(englishMinutes: 20);
       final cubit = await loaded();
-      await cubit.incrementEnglish();
-      expect(cubit.state.day.englishMinutes, 5);
-      await cubit.decrementEnglish();
-      await cubit.decrementEnglish();
-      expect(cubit.state.day.englishMinutes, 0);
+      await cubit.toggleEnglishCheck(EnglishCheck.writing);
+      await cubit.toggleEnglishCheck(EnglishCheck.shadowing);
+      expect(cubit.state.day.englishChecks, ['shadowing', 'writing']);
+      await cubit.setEnglishCheck(EnglishCheck.shadowing, done: true);
+      expect(cubit.state.day.englishChecks, ['shadowing', 'writing']);
+      await cubit.toggleEnglishCheck(EnglishCheck.writing);
+      expect(cubit.state.day.englishChecks, ['shadowing']);
+      expect(cubit.state.day.englishMinutes, 20, reason: 'history column is never written');
       await cubit.close();
     });
 

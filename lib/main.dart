@@ -13,6 +13,7 @@ import 'core/storage/local_store.dart';
 import 'core/sync/sync_queue.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/auth/domain/auth_repository.dart';
+import 'features/focus/presentation/focus_cubit.dart';
 import 'features/home_widget/data/home_widget_sync.dart';
 import 'features/notifications/data/notification_action_handler.dart';
 import 'features/notifications/domain/notification_scheduler.dart';
@@ -62,6 +63,9 @@ Future<void> _warmUp() async {
   // Home-screen widget: follows Today + auth, handles widget taps.
   unawaited(sl<HomeWidgetSync>().start());
   if (!sl<AuthRepository>().isSignedIn) return;
+  // A focus session that ended while the app was dead is counted now, and
+  // a running one gets its countdown + notification back.
+  unawaited(sl<FocusCubit>().load());
   await Future.wait([
     sync.flush(),
     sl<ProfileRepository>().refresh(),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/models/day_log.dart';
+import '../../domain/english_check.dart';
 import '../today_state.dart';
 import 'balanced_rows.dart';
 import 'today_format.dart';
@@ -22,8 +23,6 @@ class HabitActions {
     required this.onFocusMinus,
     required this.onFocusSheet,
     required this.onEnglishTap,
-    required this.onEnglishMinus,
-    required this.onEnglishSheet,
   });
 
   final VoidCallback onQuranTap;
@@ -37,9 +36,8 @@ class HabitActions {
   final VoidCallback onFocusTap;
   final VoidCallback onFocusMinus;
   final VoidCallback onFocusSheet;
+  /// Opens the English checks sheet (K2).
   final VoidCallback onEnglishTap;
-  final VoidCallback onEnglishMinus;
-  final VoidCallback onEnglishSheet;
 }
 
 /// Today's habit tiles: tap = the quick action, long-press = its sheet.
@@ -47,10 +45,14 @@ class HabitActions {
 /// one sleep-or-wake tile by time of day), and the rows rebalance so there
 /// is no empty slot. 3 columns, 2 above 130% text, 1 above 170% (UX §9.4).
 class HabitGrid extends StatelessWidget {
-  const HabitGrid({super.key, required this.state, required this.actions});
+  const HabitGrid({super.key, required this.state, required this.actions, this.focusLive});
 
   final TodayState state;
   final HabitActions actions;
+
+  /// A focus session is running / paused: what the focus tile shows instead
+  /// of the count ("باقي ١٢ د"). Null = no session.
+  final String? focusLive;
 
   @override
   Widget build(BuildContext context) {
@@ -143,34 +145,36 @@ class HabitGrid extends StatelessWidget {
     icon: DsIcons.target,
     activeIcon: DsIconsFill.target,
     title: TodayStrings.focus,
-    value: arNum(d.focusSessions),
-    caption: TodayStrings.sessionsUnit(d.focusSessions),
+    value: focusLive ?? arNum(d.focusSessions),
+    caption: focusLive == null ? TodayStrings.sessionsUnit(d.focusSessions) : null,
     done: d.focusSessions > 0,
+    // A running session gets the amber "now" dot.
+    highlight: focusLive != null,
     onTap: a.onFocusTap,
     onLongPress: a.onFocusSheet,
     semanticLabel: TodayStrings.focusSemantics(d.focusSessions),
-    semanticHint: TodayStrings.hintAddSession,
+    semanticHint: FocusStrings.openTimer,
     semanticActions: {
       TodayStrings.actionDecrease: a.onFocusMinus,
       TodayStrings.actionEdit: a.onFocusSheet,
     },
   );
 
-  Widget _english(DayLog d, HabitActions a) => DsHabitTile(
-    key: const ValueKey('tile-english'),
-    icon: DsIcons.translate,
-    activeIcon: DsIconsFill.translate,
-    title: TodayStrings.english,
-    value: arNum(d.englishMinutes),
-    caption: TodayStrings.minutesShort,
-    done: d.englishMinutes > 0,
-    onTap: a.onEnglishTap,
-    onLongPress: a.onEnglishSheet,
-    semanticLabel: TodayStrings.englishSemantics(d.englishMinutes),
-    semanticHint: TodayStrings.hintAddMinutes(5),
-    semanticActions: {
-      TodayStrings.actionDecrease: a.onEnglishMinus,
-      TodayStrings.actionEdit: a.onEnglishSheet,
-    },
-  );
+  Widget _english(DayLog d, HabitActions a) {
+    final done = EnglishCheck.doneCount(d.englishChecks);
+    final total = EnglishCheck.values.length;
+    return DsHabitTile(
+      key: const ValueKey('tile-english'),
+      icon: DsIcons.translate,
+      activeIcon: DsIconsFill.translate,
+      title: TodayStrings.english,
+      value: EnglishStrings.tileValue(done, total),
+      caption: EnglishStrings.tileCaption,
+      done: done > 0,
+      onTap: a.onEnglishTap,
+      onLongPress: a.onEnglishTap,
+      semanticLabel: EnglishStrings.semantics(done, total),
+      semanticHint: EnglishStrings.hintOpen,
+    );
+  }
 }

@@ -38,6 +38,12 @@ abstract class DayLog with _$DayLog {
     /// SupabaseDayRepository), so it never blocks the other columns.
     @Default(<String>[]) List<String> latePrayers,
 
+    /// English daily practice done today (K2), by id (`shadowing`,
+    /// `roleplay`, `writing`; see `EnglishCheck`). Replaces the minutes
+    /// stepper; [englishMinutes] stays for history. Column added by
+    /// migration 20261207000200; synced in its own op like [latePrayers].
+    @Default(<String>[]) List<String> englishChecks,
+
     /// Set by a DB trigger; never sent.
     @JsonKey(includeToJson: false) DateTime? updatedAt,
   }) = _DayLog;
@@ -53,18 +59,32 @@ abstract class DayLog with _$DayLog {
   /// from a schema that has it (see [fromServer]).
   static const lateColumn = 'late_prayers';
 
-  /// A row pulled from the server, merged with the [cached] copy: before the
-  /// `late_prayers` migration the server row has no such key, and the late
-  /// marks only exist locally, so they are kept instead of being wiped.
-  /// [keepLocalLate]: the local value is newer (an unsent / parked write).
+  /// Column name of [englishChecks] (migration 20261207000200).
+  static const englishChecksColumn = 'english_checks';
+
+  /// Columns added after the first release: each is synced in its own op
+  /// tagged `requiresColumn`, and kept from the cache while the server row
+  /// does not have it yet (see [fromServer]).
+  static const optionalColumns = [lateColumn, englishChecksColumn];
+
+  /// A row pulled from the server, merged with the [cached] copy: before a
+  /// column's migration (see [optionalColumns]) the server row has no such
+  /// key, and the value only exists locally, so it is kept instead of being
+  /// wiped. [keepLocal]: the local values are newer (an unsent / parked
+  /// write for this row).
   factory DayLog.fromServer(
     Map<String, dynamic> row, {
     Map<String, dynamic>? cached,
-    bool keepLocalLate = false,
+    bool keepLocal = false,
   }) {
-    final local = cached?[lateColumn];
-    final keep = local != null && (keepLocalLate || !row.containsKey(lateColumn));
-    return DayLog.fromJson(keep ? {...row, lateColumn: local} : row);
+    final merged = {...row};
+    for (final column in optionalColumns) {
+      final local = cached?[column];
+      if (local != null && (keepLocal || !row.containsKey(column))) {
+        merged[column] = local;
+      }
+    }
+    return DayLog.fromJson(merged);
   }
 
   /// Valid prayer names, deduplicated, in prayer order (stable, so two
@@ -87,5 +107,6 @@ abstract class DayLog with _$DayLog {
       wakeAt == null &&
       focusSessions == 0 &&
       englishMinutes == 0 &&
+      englishChecks.isEmpty &&
       (note == null || note!.isEmpty);
 }
