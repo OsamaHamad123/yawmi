@@ -38,7 +38,7 @@ abstract final class SettingsStrings {
   static const morning = 'خطة اليوم';
   static const morningTime = '٧:٣٠ الصبح';
   static const logReminder = 'تذكير التسجيل';
-  static const logReminderTime = '٩:٣٠ المسا، إذا ما سجّلت';
+  static const logReminderTime = '٩:٣٠ المسا، إذا في شي ناقص';
   static const windDown = 'وقت تطفي الشاشات';
   static const windDownTime = 'الوقت';
   static const weeklyReview = 'المراجعة الأسبوعية';

@@ -10,10 +10,14 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/models/day_log.dart';
 import '../../../core/prayer/prayer_times_service.dart';
+import '../../../core/router/deep_links.dart';
+import '../../../core/router/quick_log.dart';
 import '../../../core/storage/local_store.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../profile/domain/profile_repository.dart';
+import '../../today/data/local_shutdown_log.dart';
+import '../../today/domain/day_ritual.dart';
 import '../../week/domain/open_tasks_counter.dart';
 import '../background/notifications_background.dart';
 import '../domain/notification_ids.dart';
@@ -41,8 +45,10 @@ class LocalNotificationScheduler implements NotificationScheduler {
     required this._cityId,
     this._openTasks,
     this._rememberContext = true,
+    this._onOpenLink,
     FlutterLocalNotificationsPlugin? plugin,
-  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+       _shutdown = LocalShutdownLog(_store);
 
   /// App side: live auth/profile, today's open-task count for 07:30.
   factory LocalNotificationScheduler.fromLocator(GetIt sl) => LocalNotificationScheduler(
@@ -54,6 +60,15 @@ class LocalNotificationScheduler implements NotificationScheduler {
         openTasks: sl.isRegistered<OpenTasksCounter>()
             ? () => sl<OpenTasksCounter>().openThisWeek()
             : null,
+        // A tapped reminder carries a `daab://log/...` link (the 21:30 one
+        // opens the evening ritual): hand it to the shell like a deep link.
+        onOpenLink: (payload) {
+          final uri = Uri.tryParse(payload);
+          final link = uri == null ? null : DeepLinks.parse(uri);
+          if (link is QuickLogLink && sl.isRegistered<PendingQuickLog>()) {
+            sl<PendingQuickLog>().value = link.request;
+          }
+        },
       );
 
   /// Background side: cache only (no Supabase in that isolate).
@@ -78,7 +93,9 @@ class LocalNotificationScheduler implements NotificationScheduler {
   final String? Function() _cityId;
   final int Function()? _openTasks;
   final bool _rememberContext;
+  final void Function(String payload)? _onOpenLink;
   final FlutterLocalNotificationsPlugin _plugin;
+  final LocalShutdownLog _shutdown;
   bool _ready = false;
 
   static const _fallbackZone = 'Africa/Cairo';
@@ -149,13 +166,35 @@ class LocalNotificationScheduler implements NotificationScheduler {
         // Registered from every isolate that initializes the plugin, so the
         // stored callback handle always points at the current build.
         onDidReceiveBackgroundNotificationResponse: onNotificationActionInBackground,
+        // App side only: a plain tap on a reminder (no action button).
+        onDidReceiveNotificationResponse: _onOpenLink == null ? null : _onTap,
       );
       await _android?.createNotificationChannel(_prayersChannel);
       await _android?.createNotificationChannel(_remindersChannel);
       _ready = true;
+      await _handleLaunchTap();
     } catch (e) {
       // Notifications are a nice-to-have: never let them crash startup.
       debugPrint('Notifications init failed: $e');
+    }
+  }
+
+  void _onTap(NotificationResponse r) {
+    final payload = r.payload;
+    if (r.actionId != null || payload == null) return;
+    _onOpenLink?.call(payload);
+  }
+
+  /// Cold start from a tapped reminder: the tap callback isn't called for
+  /// the notification that launched the app, so ask the plugin.
+  Future<void> _handleLaunchTap() async {
+    if (_onOpenLink == null) return;
+    try {
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      final response = launch?.notificationResponse;
+      if ((launch?.didNotificationLaunchApp ?? false) && response != null) _onTap(response);
+    } catch (e) {
+      debugPrint('Notification launch details failed: $e');
     }
   }
 
@@ -218,14 +257,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
         await _store.setString(userIdKey, uid);
         if (cityId != null) await _store.setString(cityKey, cityId);
       }
-      final city = PrayerCities.byId(cityId);
-      final plan = NotificationPlanner.plan(NotificationPlanInput(
-        now: DateTime.now(),
-        prefs: NotificationPrefs.fromStore(_store),
-        prayerTimes: (day) => _prayers.forDate(day, city: city),
-        isUntouched: _isUntouched,
-        openTasksToday: _safeOpenTasks(),
-      ));
+      final plan = NotificationPlanner.plan(_input(DateTime.now(), cityId));
 
       // Pending only: a prayer notification already on screen (not acted on
       // yet) must survive the daily rebuild.
@@ -244,10 +276,39 @@ class LocalNotificationScheduler implements NotificationScheduler {
     await _plugin.cancelAll();
   }
 
+  /// Everything the planner reads, from the cache (works in the background
+  /// isolate too).
+  NotificationPlanInput _input(DateTime now, String? cityId) {
+    final city = PrayerCities.byId(cityId);
+    return NotificationPlanInput(
+      now: now,
+      prefs: NotificationPrefs.fromStore(_store),
+      prayerTimes: (day) => _prayers.forDate(day, city: city),
+      dayLog: _dayLog,
+      shutdownDone: (day) => DayRitual.shutdownDone(
+        logged: _shutdown.isDone(day),
+        tomorrow: _dayLog(Dates.addDays(day, 1)) ?? DayLog.empty('', Dates.addDays(day, 1)),
+      ),
+      openTasksToday: _safeOpenTasks(),
+    );
+  }
+
+  /// Rebuilds [date]'s 21:30 nudge: it names what is *still* missing, and
+  /// goes away once nothing is (L3). Cheap enough to run on every log.
   @override
   Future<void> onDayLogged(DateTime date) async {
     if (!_ready) return;
-    await _plugin.cancel(id: NotificationIds.logReminder(Dates.dateOnly(date)));
+    final day = Dates.dateOnly(date);
+    await _plugin.cancel(id: NotificationIds.logReminder(day));
+    try {
+      final now = DateTime.now();
+      final offset = Dates.daysBetween(Dates.dateOnly(now), day);
+      if (offset < 0 || offset >= NotificationPlanInput.defaultDaysAhead) return;
+      final n = NotificationPlanner.evening(_input(now, _cityId()), day, offset);
+      if (n != null) await _schedule(n);
+    } catch (e) {
+      debugPrint('Evening nudge refresh failed: $e');
+    }
   }
 
   /// Background "صلّيت ✓" failed: replace the notification with a hint to
@@ -294,13 +355,13 @@ class LocalNotificationScheduler implements NotificationScheduler {
     }
   }
 
-  bool _isUntouched(DateTime day) {
+  DayLog? _dayLog(DateTime day) {
     final json = _store.get('days', Dates.key(day));
-    if (json == null) return true;
+    if (json == null) return null;
     try {
-      return DayLog.fromJson(json).isUntouched;
+      return DayLog.fromJson(json);
     } catch (_) {
-      return true;
+      return null;
     }
   }
 }

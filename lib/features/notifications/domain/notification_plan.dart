@@ -1,8 +1,10 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/l10n/notifications_strings.dart';
+import '../../../core/models/day_log.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
+import '../../today/domain/now_suggestion.dart';
 import 'notification_ids.dart';
 import 'notification_prefs.dart';
 import 'prayer_action.dart';
@@ -49,10 +51,14 @@ class NotificationPlanInput {
     required this.now,
     required this.prefs,
     required this.prayerTimes,
-    required this.isUntouched,
+    required this.dayLog,
+    this.shutdownDone = _never,
+    this.targets = const TodayTargets(),
     this.openTasksToday,
     this.daysAhead = defaultDaysAhead,
   });
+
+  static bool _never(DateTime _) => false;
 
   /// Today + the next 6 days. The daily background job keeps it rolling.
   static const defaultDaysAhead = 7;
@@ -61,10 +67,18 @@ class NotificationPlanInput {
   final NotificationPrefs prefs;
   final DayPrayerTimes Function(DateTime day) prayerTimes;
 
-  /// Whether nothing was logged yet for a day (drives the 21:30 nag).
-  final bool Function(DateTime day) isUntouched;
+  /// The cached `days` row of a date (null = nothing cached). Drives the
+  /// 21:30 nudge (what is missing) and the 07:30 brief (main task).
+  final DayLog? Function(DateTime day) dayLog;
+
+  /// Whether the evening ritual of a (logical) date is done or skipped.
+  final bool Function(DateTime day) shutdownDone;
+
+  /// Gym days + sleep target (the 07:30 brief).
+  final TodayTargets targets;
 
   /// Open tasks this week, when known (null in the background isolate).
+  /// Only used by the brief when no main task is set.
   final int? openTasksToday;
   final int daysAhead;
 }
@@ -74,6 +88,11 @@ abstract final class NotificationPlanner {
   static const morningHour = 7, morningMinute = 30;
   static const logHour = 21, logMinute = 30;
   static const reviewHour = 10;
+
+  /// Deep links carried by reminder payloads (opened on tap, see
+  /// LocalNotificationScheduler): the evening one opens the ritual.
+  static const eveningPayload = 'daab://log/shutdown';
+  static const morningPayload = 'daab://today';
 
   static List<PlannedNotification> plan(NotificationPlanInput input) {
     final now = input.now;
@@ -86,35 +105,8 @@ abstract final class NotificationPlanner {
       // a 24h step from local midnight lands on 23:00 of the same day.
       final day = DateTime(today.year, today.month, today.day + offset);
       out.addAll(_prayers(input, day, offset));
-      if (prefs.morning) {
-        final at = DateTime(day.year, day.month, day.day, morningHour, morningMinute);
-        if (at.isAfter(now)) {
-          // Only today's count is trustworthy; later days get a generic body
-          // and are rebuilt by the next reschedule anyway.
-          final open = offset == 0 ? input.openTasksToday : null;
-          out.add(PlannedNotification(
-            id: NotificationIds.morning(offset),
-            at: at,
-            title: NotificationsStrings.morningTitle,
-            body: open == null
-                ? NotificationsStrings.morningBodyGeneric
-                : NotificationsStrings.morningBody(open),
-            channel: NotificationChannelKind.reminders,
-          ));
-        }
-      }
-      if (prefs.logReminder) {
-        final at = DateTime(day.year, day.month, day.day, logHour, logMinute);
-        if (at.isAfter(now) && (offset > 0 || input.isUntouched(day))) {
-          out.add(PlannedNotification(
-            id: NotificationIds.logReminder(day),
-            at: at,
-            title: NotificationsStrings.logTitle,
-            body: NotificationsStrings.logBody,
-            channel: NotificationChannelKind.reminders,
-          ));
-        }
-      }
+      if (morning(input, day, offset) case final n?) out.add(n);
+      if (evening(input, day, offset) case final n?) out.add(n);
     }
 
     if (prefs.windDown) {
@@ -151,6 +143,92 @@ abstract final class NotificationPlanner {
     }
     return out;
   }
+
+  /// 07:30 "morning brief" (02-features L6): the day's main task + gym day
+  /// or not + tonight's sleep target. Null when off or already past.
+  static PlannedNotification? morning(NotificationPlanInput input, DateTime day, int offset) {
+    if (!input.prefs.morning) return null;
+    final at = DateTime(day.year, day.month, day.day, morningHour, morningMinute);
+    if (!at.isAfter(input.now)) return null;
+    final task = input.dayLog(day)?.mainTask;
+    final t = input.targets;
+    return PlannedNotification(
+      id: NotificationIds.morning(offset),
+      at: at,
+      title: NotificationsStrings.morningTitle,
+      body: NotificationsStrings.morningBrief(
+        // Only today's count is trustworthy; later days are rebuilt anyway.
+        task: task,
+        openTasks: offset == 0 ? input.openTasksToday : null,
+        gymDay: t.isGymDay(day),
+        sleepAt: NotificationsStrings.clock(
+          DateTime(day.year, day.month, day.day, t.sleepHour, t.sleepMinute),
+        ),
+      ),
+      channel: NotificationChannelKind.reminders,
+      payload: morningPayload,
+    );
+  }
+
+  /// 21:30 nudge (L3): names what is still missing on [day] (prayers whose
+  /// time came, Quran, the Tomorrow card) and is skipped when nothing is.
+  /// Later days can't be known yet: a generic body, rebuilt daily anyway.
+  static PlannedNotification? evening(NotificationPlanInput input, DateTime day, int offset) {
+    if (!input.prefs.logReminder) return null;
+    final at = DateTime(day.year, day.month, day.day, logHour, logMinute);
+    if (!at.isAfter(input.now)) return null;
+    final log = input.dayLog(day) ?? DayLog.empty('', day);
+    final String title;
+    final String body;
+    if (offset > 0) {
+      title = NotificationsStrings.logTitle;
+      body = NotificationsStrings.logBody;
+    } else {
+      final missing = missingAt(input, day, at, log);
+      if (missing.isEmpty) return null;
+      title = log.isUntouched ? NotificationsStrings.logTitle : NotificationsStrings.logTitlePartial;
+      body = NotificationsStrings.missing(missing);
+    }
+    return PlannedNotification(
+      id: NotificationIds.logReminder(day),
+      at: at,
+      title: title,
+      body: body,
+      channel: NotificationChannelKind.reminders,
+      payload: eveningPayload,
+    );
+  }
+
+  /// What the 21:30 nudge lists, in display order. All five prayers
+  /// missing collapse into one word ("الصلاة") to keep the line short.
+  static List<String> missingAt(
+    NotificationPlanInput input,
+    DateTime day,
+    DateTime at,
+    DayLog log,
+  ) {
+    final times = input.prayerTimes(day);
+    final prayers = [
+      for (final p in Prayer.values)
+        if (!times[p].isAfter(at) && !_logged(log, p)) p,
+    ];
+    return [
+      if (prayers.length == Prayer.values.length)
+        NotificationsStrings.missingPrayers
+      else
+        for (final p in prayers) prayerName(p),
+      if (log.quranPages == 0) NotificationsStrings.missingQuran,
+      if (!input.shutdownDone(day)) NotificationsStrings.missingShutdown,
+    ];
+  }
+
+  static bool _logged(DayLog d, Prayer p) => switch (p) {
+        Prayer.fajr => d.fajr,
+        Prayer.dhuhr => d.dhuhr,
+        Prayer.asr => d.asr,
+        Prayer.maghrib => d.maghrib,
+        Prayer.isha => d.isha,
+      };
 
   static Iterable<PlannedNotification> _prayers(
     NotificationPlanInput input,
