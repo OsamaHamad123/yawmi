@@ -38,7 +38,7 @@ jobs:
             exit 1
           fi
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --exclude-tags golden
 
   # Date logic (logical day, program week, prayer times, DST in Egypt) must
   # hold in the user's real timezone, not just UTC on the runner.
@@ -57,7 +57,7 @@ jobs:
       - run: dart run build_runner build --delete-conflicting-outputs
       - name: Show timezone
         run: date
-      - run: flutter test
+      - run: flutter test --exclude-tags golden
 
   # Public repo: block accidental commits of keys, keystore passwords, etc.
   secret-scan:

@@ -1,6 +1,12 @@
 // Golden baselines for the key components, light + dark, RTL.
 // Regenerate: flutter test test/design_system --update-goldens
-// Text uses the test font (boxes) on purpose: deterministic on every OS.
+// Text uses the test font (boxes) on purpose, but icon glyphs still
+// anti-alias differently per OS (the 200% prayer strip differed by ~2% on
+// Linux). Baselines are made on Windows, so CI (Linux) skips this tag:
+// `flutter test --exclude-tags golden`.
+@Tags(['golden'])
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yawmi/core/design_system/design_system.dart';

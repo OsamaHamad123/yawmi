@@ -1,0 +1,3 @@
+tags:
+  # Pixel baselines made on Windows; see golden_test.dart.
+  golden:
