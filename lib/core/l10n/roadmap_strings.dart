@@ -31,6 +31,24 @@ abstract final class RoadmapStrings {
       done == 0 ? '${ArCount.items(total)} بالخطة' : '${WeekStrings.doneOf(done, total)} خلصوا';
   static const fullPlan = 'الخطة كاملة';
 
+  // Journey (H4): the year as stations instead of 10 cards at 0%.
+  static const journeyTitle = 'رحلة السنة';
+  static const youAreHere = 'أنت هنا';
+  static const startsHere = 'بتبدأ من هون';
+  static const previewTitle = 'معاينة رحلتك';
+  static const previewNote = 'هاي خريطة السنة. بتمشيها محطة محطة، وما في شي مطلوب قبل البداية.';
+  static String weeksRange(int from, int to) => 'الأسابيع ${arNum(from)}–${arNum(to)}';
+  static String weekOfStation(int i, int n) => 'الأسبوع ${arNum(i)} من ${arNum(n)}';
+  static String joining(List<String> names) => 'بينضم: ${names.join('، ')}';
+  static String journeyProgress(int week) => 'الأسبوع ${arNum(week)} من رحلة السنة';
+  static const nextStepsTitle = 'الخطوة الجاية';
+  static const stepNow = 'هلأ';
+  static const stepNext = 'الجاي';
+  static const stepFirst = 'أول خطوة';
+  static const milestone = 'المحطة';
+  static const allStepsDone = 'خلّصت كل خطوات هالمجال';
+  static String startsInPhase(int n) => 'بتبدأ في المرحلة ${arNum(n)}';
+
   // Area detail
   static const tabWeeks = 'الأسابيع';
   static const tabMonths = 'الشهور';

@@ -90,25 +90,56 @@ void main() {
   });
   tearDown(sl.reset);
 
-  testWidgets('areas list: active with this week, later areas folded (no wall of zeros)', (
+  testWidgets('journey: header, next step per active area, later phases folded, «أنت هنا»', (
     tester,
   ) async {
     _register(DateTime(2026, 12, 14)); // week 2
     await _pump(tester, const RoadmapPage());
 
-    expect(find.text('الدين والروح'), findsOneWidget);
-    expect(find.text(RoadmapStrings.thisWeekDone(1, 1)), findsOneWidget); // r2 done
-    expect(find.text(RoadmapStrings.thisWeekItems(1)), findsOneWidget); // health: none done
-    expect(find.textContaining('٠'), findsNothing);
-    // Inactive areas: one folded row.
-    expect(find.text(RoadmapStrings.laterAreas(2)), findsOneWidget);
-    expect(find.text('الإنجليزي'), findsNothing);
-
-    await tester.tap(find.text(RoadmapStrings.laterAreas(2)));
+    expect(find.text(S.week(2)), findsOneWidget);
+    // Religion: week 2 is done (r2) → the next one, not "now".
+    expect(find.text('${RoadmapStrings.stepNext}: ${planDigits('بند r3')}'), findsOneWidget);
+    expect(find.text('${RoadmapStrings.milestone}: ${planDigits('بند rms')}'), findsOneWidget);
+    // Health: its week-2 item is open → "now".
+    expect(find.text('${RoadmapStrings.stepNow}: ${planDigits('بند h2')}'), findsOneWidget);
+    // Inactive areas: one line per start phase, names folded underneath.
+    expect(find.text(RoadmapStrings.startsInPhase(2)), findsOneWidget);
+    expect(find.text(RoadmapStrings.startsInPhase(3)), findsOneWidget);
+    expect(find.text(RoadmapStrings.phaseStartsAt(2, 5)), findsNothing);
+    await tester.tap(find.text(RoadmapStrings.startsInPhase(2)));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('الإنجليزي'), findsOneWidget);
     expect(find.text(RoadmapStrings.phaseStartsAt(2, 5)), findsOneWidget);
-    expect(find.text(RoadmapStrings.phaseStartsAt(3, 9)), findsOneWidget);
+
+    final here = find.text(RoadmapStrings.youAreHere);
+    await tester.scrollUntilVisible(here, 200, scrollable: find.byType(Scrollable).first);
+    expect(here, findsOneWidget);
+    expect(find.textContaining(RoadmapStrings.weekOfStation(2, 4)), findsOneWidget);
+  });
+
+  testWidgets('journey before the start: calm preview, "first step", starts-here tag', (
+    tester,
+  ) async {
+    _register(DateTime(2026, 12, 3));
+    await _pump(tester, const RoadmapPage());
+
+    expect(find.text(RoadmapStrings.previewTitle), findsOneWidget);
+    expect(find.text(WeekStrings.startsOn(start)), findsOneWidget);
+    expect(find.byType(DsProgressBar), findsNothing);
+    expect(find.textContaining(RoadmapStrings.stepFirst), findsWidgets);
+    final tag = find.text(RoadmapStrings.startsHere);
+    await tester.scrollUntilVisible(tag, 200, scrollable: find.byType(Scrollable).first);
+    expect(tag, findsOneWidget);
+    expect(find.text(RoadmapStrings.youAreHere), findsNothing);
+  });
+
+  testWidgets('journey after week 12: month headline, all areas active', (tester) async {
+    _register(DateTime(2027, 2, 28)); // week 13 → month 4
+    await _pump(tester, const RoadmapPage());
+
+    expect(find.text(WeekStrings.monthN(4)), findsWidgets); // header (+ timeline station)
+    expect(find.text('${S.week(13)} · ${S.phase(3)}'), findsOneWidget);
+    expect(find.text('${RoadmapStrings.stepNow}: ${planDigits('بند rm4')}'), findsOneWidget);
+    expect(find.text(RoadmapStrings.startsInPhase(2)), findsNothing);
   });
 
   testWidgets('area detail: current week open, past folded with x من y, tabs, status', (

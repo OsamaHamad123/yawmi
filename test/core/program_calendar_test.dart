@@ -33,6 +33,38 @@ void main() {
       expect(ProgramCalendar.monthForWeek(200), 12);
     });
 
+    test('month edges: 12/13, 16/17, 44/45, 48/49+', () {
+      expect(ProgramCalendar.monthForWeek(1), isNull);
+      expect(ProgramCalendar.monthForWeek(44), 11);
+      expect(ProgramCalendar.monthForWeek(45), 12);
+      expect(ProgramCalendar.monthForWeek(48), 12);
+      expect(ProgramCalendar.monthForWeek(49), 12);
+      expect(ProgramCalendar.monthForWeek(53), 12);
+    });
+
+    test('month ↔ week round trip for every month', () {
+      for (var m = ProgramCalendar.firstMonth; m <= ProgramCalendar.lastMonth; m++) {
+        final first = ProgramCalendar.firstWeekOfMonth(m);
+        final last = ProgramCalendar.lastWeekOfMonth(m);
+        expect(last - first, 3);
+        for (var w = first; w <= last; w++) {
+          expect(ProgramCalendar.monthForWeek(w), m, reason: 'week $w');
+        }
+      }
+      expect(ProgramCalendar.firstWeekOfMonth(4), 13);
+      expect(ProgramCalendar.firstWeekOfMonth(5), 17);
+      expect(ProgramCalendar.lastWeekOfMonth(12), 48);
+    });
+
+    test('periodStartWeek', () {
+      expect(ProgramCalendar.periodStartWeek(3), 3);
+      expect(ProgramCalendar.periodStartWeek(12), 12);
+      expect(ProgramCalendar.periodStartWeek(13), 13);
+      expect(ProgramCalendar.periodStartWeek(16), 13);
+      expect(ProgramCalendar.periodStartWeek(17), 17);
+      expect(ProgramCalendar.periodStartWeek(60), 45);
+    });
+
     test('weekStart is the Sunday of the program week', () {
       expect(cal.weekStart(DateTime(2026, 12, 16)), DateTime(2026, 12, 13));
     });

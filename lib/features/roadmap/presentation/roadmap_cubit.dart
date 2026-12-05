@@ -48,11 +48,15 @@ class RoadmapCubit extends Cubit<RoadmapState> {
   }
 
   RoadmapState _fromCache() {
-    final week = ProgramCalendar(_profile.current().programStart).week(_today());
+    final calendar = ProgramCalendar(_profile.current().programStart);
+    final today = _today();
+    final week = calendar.week(today);
     return RoadmapState(
       loading: false,
       week: week,
       phase: ProgramCalendar.phaseForWeek(week),
+      started: calendar.hasStarted(today),
+      programStart: calendar.start,
       areas: _areas.cached(),
       items: _roadmap.cachedItems(),
       progress: _roadmap.cachedProgress(),

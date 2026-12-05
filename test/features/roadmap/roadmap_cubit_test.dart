@@ -66,6 +66,19 @@ void main() {
       expect(s.last.total, 0);
       expect(c.state.byPeriod('a', RoadmapKind.week).keys, [1, 2]);
       expect(c.state.itemsOf('a', RoadmapKind.milestone).single.id, 'ms');
+      expect(c.state.started, isTrue);
+      expect(c.state.programStart, start);
+    },
+  );
+
+  blocTest<RoadmapCubit, RoadmapState>(
+    'before program_start the state is a preview of week 1',
+    build: () => RoadmapCubit(profile, areas, roadmap, today: () => DateTime(2026, 12, 2)),
+    act: (c) => c.load(),
+    verify: (c) {
+      expect(c.state.started, isFalse);
+      expect(c.state.week, 1);
+      expect(c.state.phase, 1);
     },
   );
 

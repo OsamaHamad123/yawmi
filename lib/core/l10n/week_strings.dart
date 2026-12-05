@@ -48,7 +48,10 @@ abstract final class WeekStrings {
   static String weekN(int week) => 'الأسبوع ${arNum(week)}';
   static String previewWeek(int week) => 'معاينة الأسبوع ${arNum(week)}';
   static String phaseN(int phase) => 'المرحلة ${arNum(phase)}';
-  static String monthNote(int month) => 'خطة الشهر ${arNum(month)}';
+  static String monthN(int month) => 'الشهر ${arNum(month)}';
+
+  /// Under the month headline: these items are the month's, not the week's.
+  static const monthlyNote = 'البنود صارت شهرية: عندك الشهر كله لتخلّصها';
 
   /// "٣ من ٩" — Arabic reads naturally with "من", not a slash + "تم".
   static String doneOf(int done, int total) => '${arNum(done)} من ${arNum(total)}';
