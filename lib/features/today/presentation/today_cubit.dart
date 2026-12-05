@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -16,12 +17,23 @@ import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../domain/day_repository.dart';
 import '../domain/expense_repository.dart';
+import '../domain/now_suggestion.dart';
+import '../domain/prayer_status.dart';
+import '../domain/prayer_timing_repository.dart';
 import 'today_state.dart';
 
-/// Drives the Today screen: one day's log + its expenses.
+/// Result of logging a prayer from the NowCard / a shortcut.
+typedef PrayerLogResult = ({PrayerWindow window, bool alreadyLogged});
+
+/// Drives the Today screen: one day's log + its expenses, plus what the
+/// NowCard suggests and the state of each prayer pill.
 ///
 /// Every action is optimistic: emit the new state first, then persist
 /// (cache + sync queue). The UI never waits for the network.
+///
+/// One instance lives for the whole session (lazy singleton): the Today
+/// page and the shell's quick-log sheets share it, so a "+1 page" from the
+/// (+) button shows on the page at once.
 class TodayCubit extends Cubit<TodayState> {
   // Private named params (Dart 3.10+): callers still write `days:` etc.
   TodayCubit({
@@ -31,17 +43,23 @@ class TodayCubit extends Cubit<TodayState> {
     required this._areas,
     required this._prayers,
     required this._notifications,
+    PrayerTimingRepository? timing,
+    this._targets = const TodayTargets(),
     DateTime Function()? clock,
     DayClock? dayClock,
-  }) :
-        // Injectable "now" so tests can be 02:00 or 23:00 on demand.
-        _clock = clock ?? DateTime.now,
-        super(TodayState.initial(Dates.dateOnly((clock ?? DateTime.now)()))) {
+    Stream<DateTime>? dayUpdates,
+  }) : _timing = timing ?? MemoryPrayerTimingRepository(),
+       // Injectable "now" so tests can be 02:00 or 23:00 on demand.
+       _clock = clock ?? DateTime.now,
+       super(TodayState.initial(Dates.dateOnly((clock ?? DateTime.now)()))) {
     // Day rollover while open / on resume (see _rollOver).
     _daySub = dayClock?.changes.listen((_) => _rollOver());
+    // "صلّيت ✓" from a notification wrote the cache behind our back.
+    _updatesSub = dayUpdates?.listen(_onExternalUpdate);
   }
 
   StreamSubscription<DayInfo>? _daySub;
+  StreamSubscription<DateTime>? _updatesSub;
 
   /// The logical date at the last check; Today follows the day only if the
   /// user was looking at it (not at an older date they navigated to).
@@ -53,6 +71,8 @@ class TodayCubit extends Cubit<TodayState> {
   final AreasRepository _areas;
   final PrayerTimesService _prayers;
   final NotificationScheduler _notifications;
+  final PrayerTimingRepository _timing;
+  final TodayTargets _targets;
   final DateTime Function() _clock;
   static const _uuid = Uuid();
 
@@ -63,11 +83,23 @@ class TodayCubit extends Cubit<TodayState> {
 
   DateTime get _today => Dates.dateOnly(_clock());
 
+  /// The cubit's clock (widgets format "أذّن من ١٢ د" against it).
+  DateTime now() => _clock();
+
+  /// The date a quick log (from the (+) sheet, a shortcut) writes on: the
+  /// date on screen if it is the live day, else the logical "now" date.
+  DateTime get liveDate => state.live ? state.date : Dates.logicalDate(_clock());
+
   /// Synchronous first paint from cache, then a network refresh.
   Future<void> load() {
     _lastLogical = Dates.logicalDate(_clock());
     _emitFromCache(_today);
     return refresh();
+  }
+
+  /// Loads once; later calls only re-derive (quick logs call this).
+  void ensureLoaded() {
+    if (!state.loaded) unawaited(load());
   }
 
   /// Day rollover (app left open, or resumed the next morning).
@@ -95,9 +127,16 @@ class TodayCubit extends Cubit<TodayState> {
     return true;
   }
 
+  void _onExternalUpdate(DateTime date) {
+    if (isClosed || !state.loaded) return;
+    // Re-read the shown day from cache; other dates only feed the NowCard.
+    _emitFromCache(state.date, expenses: state.expenses);
+  }
+
   @override
   Future<void> close() async {
     await _daySub?.cancel();
+    await _updatesSub?.cancel();
     return super.close();
   }
 
@@ -122,22 +161,26 @@ class TodayCubit extends Cubit<TodayState> {
     }
   }
 
+  PrayerCity get _city => PrayerCities.byId(_profile.current().city);
+
+  DayPrayerTimes _timesOn(DateTime date) => _prayers.forDate(date, city: _city);
+
+  DateTime _fajrAfter(DateTime date) => _timesOn(Dates.addDays(date, 1))[Prayer.fajr];
+
   void _emitFromCache(DateTime date, {DayLog? day, List<Expense>? expenses}) {
     final profile = _profile.current();
     final calendar = ProgramCalendar(profile.programStart);
     final phase = calendar.phase(date);
     final areas = _areas.cached();
-    final times = _prayers.forDate(date, city: PrayerCities.byId(profile.city));
-    final today = _today;
-    emit(
+    final times = _timesOn(date);
+    _emitDerived(
       state.copyWith(
         loaded: true,
         date: date,
-        today: today,
+        today: _today,
         day: day ?? _days.cachedDay(date),
         expenses: expenses ?? _expenses.cachedForDate(date),
         prayerTimes: times,
-        nextPrayer: () => _nextPrayer(date, times),
         programStarted: calendar.hasStarted(date),
         week: calendar.week(date),
         phase: phase,
@@ -146,6 +189,84 @@ class TodayCubit extends Cubit<TodayState> {
       ),
     );
   }
+
+  /// Recomputes everything that depends on "now" (pills, NowCard, which
+  /// sleep/wake tile) and emits.
+  void _emitDerived(TodayState s) {
+    if (isClosed) return;
+    final now = _clock();
+    final times = s.prayerTimes ?? _timesOn(s.date);
+    final calendarDay = Dates.dateOnly(now);
+    final logical = Dates.logicalDate(now);
+    final key = Dates.key(s.date);
+    final live = key == Dates.key(calendarDay) || key == Dates.key(logical);
+
+    final statuses = PrayerTiming.statuses(
+      times: times,
+      nextFajr: _fajrAfter(s.date),
+      now: now,
+      logged: loggedPrayers(
+        fajr: s.day.fajr,
+        dhuhr: s.day.dhuhr,
+        asr: s.day.asr,
+        maghrib: s.day.maghrib,
+        isha: s.day.isha,
+      ),
+      late: _timing.lateOn(s.date),
+    );
+
+    NowSuggestion? suggestion;
+    var slot = SleepWakeSlot.both;
+    if (live) {
+      DayLog dayOn(DateTime d) => Dates.key(d) == key ? s.day : _days.cachedDay(d);
+      final todayTimes = _timesOn(calendarDay);
+      final tomorrowFajr = _fajrAfter(calendarDay);
+      final current = PrayerTiming.current(
+        now: now,
+        yesterday: _timesOn(Dates.addDays(calendarDay, -1)),
+        today: todayTimes,
+        tomorrowFajr: tomorrowFajr,
+      );
+      final logicalDay = dayOn(logical);
+      suggestion = NowRules.suggest(
+        NowInputs(
+          now: now,
+          current: current,
+          currentLogged: _isLogged(dayOn(current.date), current.prayer),
+          todayTimes: todayTimes,
+          tomorrowFajr: tomorrowFajr,
+          wakeLogged: dayOn(calendarDay).wakeAt != null,
+          sleepLogged: logicalDay.sleepAt != null,
+          gymLogged: logicalDay.gym,
+          liveStatuses: statuses,
+          targets: _targets,
+        ),
+      );
+      final evening = !now.isBefore(todayTimes[Prayer.maghrib]) ||
+          now.hour < Dates.logicalDayStartHour;
+      slot = evening ? SleepWakeSlot.sleep : SleepWakeSlot.wake;
+    }
+
+    emit(
+      s.copyWith(
+        prayerTimes: times,
+        nextPrayer: () => key == Dates.key(calendarDay) ? times.nextAfter(now) : null,
+        statuses: statuses,
+        suggestion: () => suggestion,
+        live: live,
+        sleepWake: slot,
+        gymDay: _targets.isGymDay(s.date),
+      ),
+    );
+  }
+
+  static bool _isLogged(DayLog d, Prayer p) => switch (p) {
+    Prayer.fajr => d.fajr,
+    Prayer.dhuhr => d.dhuhr,
+    Prayer.asr => d.asr,
+    Prayer.maghrib => d.maghrib,
+    Prayer.isha => d.isha,
+  };
 
   bool _isActive(List<Area> areas, String id, int phase) {
     final start = areas
@@ -158,22 +279,12 @@ class TodayCubit extends Cubit<TodayState> {
     );
   }
 
-  Prayer? _nextPrayer(DateTime date, DayPrayerTimes times) {
-    if (Dates.key(date) != Dates.key(_today)) return null;
-    return times.nextAfter(_clock());
-  }
-
-  /// Called every minute by the page so the next-prayer highlight moves
-  /// and "today" rolls over at midnight.
+  /// Called every minute by the page so pills and the NowCard move along
+  /// with time and "today" rolls over at midnight.
   void tick() {
     if (!state.loaded || state.prayerTimes == null) return;
     if (_rollOver()) return;
-    emit(
-      state.copyWith(
-        today: _today,
-        nextPrayer: () => _nextPrayer(state.date, state.prayerTimes!),
-      ),
-    );
+    _emitDerived(state.copyWith(today: _today));
   }
 
   /// Moves by [delta] days; never into the future.
@@ -186,52 +297,126 @@ class TodayCubit extends Cubit<TodayState> {
     await refresh();
   }
 
+  /// Back to the live day (the "ارجع لليوم" banner).
+  Future<void> goToToday() async {
+    _emitFromCache(_today);
+    await refresh();
+  }
+
   // ---------------------------------------------------------------- day log
 
   Future<void> _update(DayLog Function(DayLog d) change) async {
     final next = change(state.day);
-    emit(state.copyWith(day: next));
+    _emitDerived(state.copyWith(day: next));
     await _days.saveDay(next);
     unawaited(_notifications.onDayLogged(next.date));
   }
 
-  Future<void> togglePrayer(Prayer p) => _update(
-        (d) => switch (p) {
-          Prayer.fajr => d.copyWith(fajr: !d.fajr),
-          Prayer.dhuhr => d.copyWith(dhuhr: !d.dhuhr),
-          Prayer.asr => d.copyWith(asr: !d.asr),
-          Prayer.maghrib => d.copyWith(maghrib: !d.maghrib),
-          Prayer.isha => d.copyWith(isha: !d.isha),
-        },
-      );
+  /// Edits [on] (default: the date on screen). Another date is edited in
+  /// the cache directly; the NowCard is re-derived either way.
+  Future<void> _edit(DateTime? on, DayLog Function(DayLog d) change) async {
+    final target = on ?? state.date;
+    if (Dates.key(target) == Dates.key(state.date)) return _update(change);
+    final next = change(_days.cachedDay(target));
+    await _days.saveDay(next);
+    _emitDerived(state);
+    unawaited(_notifications.onDayLogged(target));
+  }
 
-  Future<void> incrementQuran() => _update((d) => d.copyWith(quranPages: d.quranPages + 1));
+  static DayLog _withPrayer(DayLog d, Prayer p, bool v) => switch (p) {
+    Prayer.fajr => d.copyWith(fajr: v),
+    Prayer.dhuhr => d.copyWith(dhuhr: v),
+    Prayer.asr => d.copyWith(asr: v),
+    Prayer.maghrib => d.copyWith(maghrib: v),
+    Prayer.isha => d.copyWith(isha: v),
+  };
+
+  /// Tap on a pill: logs (on time or late, decided by the clock) / unlogs.
+  Future<void> togglePrayer(Prayer p) =>
+      setPrayer(p, done: !state.logged(p));
+
+  /// Sets [p] on [on] (default: the date on screen). [late] null = decide
+  /// from the clock: logged after the next prayer's adhan = late.
+  Future<void> setPrayer(Prayer p, {required bool done, bool? late, DateTime? on}) async {
+    final date = on ?? state.date;
+    final isLate = done &&
+        (late ?? PrayerTiming.isLate(p, _timesOn(date), _fajrAfter(date), _clock()));
+    // Started before the day write and not awaited first: the store updates
+    // its in-memory copy synchronously, so the optimistic emit below
+    // already shows on time / late without waiting for disk.
+    final mark = _timing.setLate(date, p, late: isLate);
+    await _edit(date, (d) => _withPrayer(d, p, done));
+    await mark;
+  }
+
+  /// "صلّيت ✓" from the NowCard or a shortcut: [prayer] null = the prayer
+  /// whose time is in now. Logs it on the date it belongs to (Isha at 00:30
+  /// goes to yesterday).
+  Future<PrayerLogResult> logPrayerNow([Prayer? prayer]) async {
+    final now = _clock();
+    final day = Dates.dateOnly(now);
+    final yesterday = _timesOn(Dates.addDays(day, -1));
+    final today = _timesOn(day);
+    final tomorrowFajr = _fajrAfter(day);
+    final window = prayer == null
+        ? PrayerTiming.current(now: now, yesterday: yesterday, today: today, tomorrowFajr: tomorrowFajr)
+        : PrayerTiming.latest(
+            prayer: prayer,
+            now: now,
+            yesterday: yesterday,
+            today: today,
+            tomorrowFajr: tomorrowFajr,
+          );
+    final current = Dates.key(window.date) == Dates.key(state.date)
+        ? state.day
+        : _days.cachedDay(window.date);
+    if (_isLogged(current, window.prayer)) return (window: window, alreadyLogged: true);
+    await setPrayer(window.prayer, done: true, on: window.date);
+    return (window: window, alreadyLogged: false);
+  }
+
+  Future<void> setQuran(int pages, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(quranPages: math.max(0, pages)));
+
+  Future<void> addQuran(int delta, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(quranPages: math.max(0, d.quranPages + delta)));
+
+  Future<void> incrementQuran() => addQuran(1);
 
   Future<void> decrementQuran() async {
     if (state.day.quranPages <= 0) return;
-    await _update((d) => d.copyWith(quranPages: d.quranPages - 1));
+    await addQuran(-1);
   }
 
   Future<void> toggleGym() => _update((d) => d.copyWith(gym: !d.gym));
 
-  Future<void> incrementFocus() =>
-      _update((d) => d.copyWith(focusSessions: d.focusSessions + 1));
+  Future<void> setGym({required bool done, DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(gym: done));
+
+  Future<void> setFocus(int sessions, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(focusSessions: math.max(0, sessions)));
+
+  Future<void> addFocus(int delta, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(focusSessions: math.max(0, d.focusSessions + delta)));
+
+  Future<void> incrementFocus() => addFocus(1);
 
   Future<void> decrementFocus() async {
     if (state.day.focusSessions <= 0) return;
-    await _update((d) => d.copyWith(focusSessions: d.focusSessions - 1));
+    await addFocus(-1);
   }
 
-  Future<void> incrementEnglish() =>
-      _update((d) => d.copyWith(englishMinutes: d.englishMinutes + englishStep));
+  Future<void> setEnglish(int minutes, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(englishMinutes: math.max(0, minutes)));
+
+  Future<void> addEnglish(int delta, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(englishMinutes: math.max(0, d.englishMinutes + delta)));
+
+  Future<void> incrementEnglish() => addEnglish(englishStep);
 
   Future<void> decrementEnglish() async {
     if (state.day.englishMinutes <= 0) return;
-    await _update(
-      (d) => d.copyWith(
-        englishMinutes: (d.englishMinutes - englishStep).clamp(0, 1 << 30),
-      ),
-    );
+    await addEnglish(-englishStep);
   }
 
   /// Time pickers edit the date currently on screen.
@@ -241,13 +426,24 @@ class TodayCubit extends Cubit<TodayState> {
   Future<void> setWakeAt(int hour, int minute) =>
       _update((d) => d.copyWith(wakeAt: _time(hour, minute)));
 
+  /// Raw `HH:mm:ss` (or null = clear) on [on]; used by undo and "امسح".
+  Future<void> setSleepRaw(String? value, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(sleepAt: value));
+
+  Future<void> setWakeRaw(String? value, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(wakeAt: value));
+
+  /// `sleep_at` / `wake_at` currently stored on [date].
+  DayLog dayOn(DateTime date) =>
+      Dates.key(date) == Dates.key(state.date) ? state.day : _days.cachedDay(date);
+
   /// "رايح أنام": before 05:00 it belongs to last night (CLAUDE.md →
   /// logical day), regardless of which date is on screen.
   /// Returns the date it was written on so the UI can say so.
   Future<DateTime> sleepNow() async {
     final now = _clock();
     final target = Dates.logicalDate(now);
-    await _writeOn(target, (d) => d.copyWith(sleepAt: Dates.timeKey(now)));
+    await _edit(target, (d) => d.copyWith(sleepAt: Dates.timeKey(now)));
     return target;
   }
 
@@ -256,49 +452,46 @@ class TodayCubit extends Cubit<TodayState> {
   Future<DateTime> wakeNow() async {
     final now = _clock();
     final target = Dates.dateOnly(now);
-    await _writeOn(target, (d) => d.copyWith(wakeAt: Dates.timeKey(now)));
+    await _edit(target, (d) => d.copyWith(wakeAt: Dates.timeKey(now)));
     return target;
-  }
-
-  Future<void> _writeOn(DateTime target, DayLog Function(DayLog d) change) async {
-    if (Dates.key(target) == Dates.key(state.date)) return _update(change);
-    // Another date than the one on screen: edit its cached copy directly.
-    final next = change(_days.cachedDay(target));
-    await _days.saveDay(next);
-    unawaited(_notifications.onDayLogged(target));
   }
 
   String _time(int hour, int minute) => Dates.timeKey(DateTime(2000, 1, 1, hour, minute));
 
   // ---------------------------------------------------------------- expenses
 
-  /// Saves an expense on the date on screen. Returns false for a bad amount.
-  Future<bool> addExpense({
+  /// Saves an expense on [on] (default: the date on screen). Returns the
+  /// saved row (for undo), or null for a bad amount.
+  Future<Expense?> addExpense({
     required double amount,
     required Currency currency,
     required ExpenseCategory category,
     String? note,
+    DateTime? on,
   }) async {
-    if (amount.isNaN || amount <= 0) return false;
+    if (amount.isNaN || amount <= 0) return null;
     final trimmed = note?.trim();
     final expense = Expense(
       id: _uuid.v4(),
       userId: state.day.userId,
-      date: state.date,
+      date: Dates.dateOnly(on ?? state.date),
       createdAt: _clock().toUtc(), // timestamptz: send an instant, not local wall time
       amount: amount,
       currency: currency,
       category: category,
       note: (trimmed == null || trimmed.isEmpty) ? null : trimmed,
     );
-    emit(state.copyWith(expenses: [expense, ...state.expenses]));
+    if (Dates.key(expense.date) == Dates.key(state.date)) {
+      emit(state.copyWith(expenses: [expense, ...state.expenses]));
+    }
     await _expenses.add(expense);
-    return true;
+    return expense;
   }
 
   /// Removes it optimistically; returns the row so the UI can offer undo.
-  Future<Expense?> deleteExpense(String id) async {
-    final removed = state.expenses.where((e) => e.id == id).firstOrNull;
+  /// Ids not on screen (a quick-log undo on another date) still delete.
+  Future<Expense?> deleteExpense(String id, {Expense? known}) async {
+    final removed = state.expenses.where((e) => e.id == id).firstOrNull ?? known;
     if (removed == null) return null;
     emit(state.copyWith(expenses: state.expenses.where((e) => e.id != id).toList()));
     await _expenses.delete(id);

@@ -5,6 +5,12 @@ import '../../../core/models/expense.dart';
 import '../../../core/models/money_enums.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
+import '../domain/now_suggestion.dart';
+import '../domain/prayer_status.dart';
+
+/// Which sleep/wake tile(s) the grid shows (UX §4.2: one contextual tile on
+/// the live day, both on a past day where there is no NowCard).
+enum SleepWakeSlot { wake, sleep, both }
 
 class TodayState extends Equatable {
   const TodayState({
@@ -21,6 +27,11 @@ class TodayState extends Equatable {
     this.week = 1,
     this.phase = 1,
     this.refreshing = false,
+    this.statuses = const {},
+    this.suggestion,
+    this.live = true,
+    this.sleepWake = SleepWakeSlot.wake,
+    this.gymDay = false,
   });
 
   /// The date being viewed/edited (local, time stripped).
@@ -29,6 +40,7 @@ class TodayState extends Equatable {
   /// The real calendar today, so the UI can block "next" into the future.
   final DateTime today;
   final DayLog day;
+
   /// Null only before the first [TodayCubit.load] emit.
   final DayPrayerTimes? prayerTimes;
 
@@ -47,6 +59,18 @@ class TodayState extends Equatable {
   final int phase;
   final bool refreshing;
 
+  /// Pill state per prayer of [date] (on time / late / missed / due / …).
+  final Map<Prayer, PrayerStatus> statuses;
+
+  /// NowCard content; null on a past day.
+  final NowSuggestion? suggestion;
+
+  /// [date] is the day being lived: the calendar date, or last night's date
+  /// between midnight and 05:00. False = editing a past day (banner shown).
+  final bool live;
+  final SleepWakeSlot sleepWake;
+  final bool gymDay;
+
   /// Placeholder until `load()` runs (synchronously, from cache).
   factory TodayState.initial(DateTime today) =>
       TodayState(date: today, today: today, day: DayLog.empty('', today));
@@ -63,6 +87,14 @@ class TodayState extends Equatable {
     return out;
   }
 
+  bool logged(Prayer p) => switch (p) {
+    Prayer.fajr => day.fajr,
+    Prayer.dhuhr => day.dhuhr,
+    Prayer.asr => day.asr,
+    Prayer.maghrib => day.maghrib,
+    Prayer.isha => day.isha,
+  };
+
   TodayState copyWith({
     DateTime? date,
     DateTime? today,
@@ -77,37 +109,51 @@ class TodayState extends Equatable {
     int? week,
     int? phase,
     bool? refreshing,
-  }) =>
-      TodayState(
-        date: date ?? this.date,
-        today: today ?? this.today,
-        day: day ?? this.day,
-        prayerTimes: prayerTimes ?? this.prayerTimes,
-        nextPrayer: nextPrayer != null ? nextPrayer() : this.nextPrayer,
-        loaded: loaded ?? this.loaded,
-        expenses: expenses ?? this.expenses,
-        showFocus: showFocus ?? this.showFocus,
-        showEnglish: showEnglish ?? this.showEnglish,
-        programStarted: programStarted ?? this.programStarted,
-        week: week ?? this.week,
-        phase: phase ?? this.phase,
-        refreshing: refreshing ?? this.refreshing,
-      );
+    Map<Prayer, PrayerStatus>? statuses,
+    NowSuggestion? Function()? suggestion,
+    bool? live,
+    SleepWakeSlot? sleepWake,
+    bool? gymDay,
+  }) => TodayState(
+    date: date ?? this.date,
+    today: today ?? this.today,
+    day: day ?? this.day,
+    prayerTimes: prayerTimes ?? this.prayerTimes,
+    nextPrayer: nextPrayer != null ? nextPrayer() : this.nextPrayer,
+    loaded: loaded ?? this.loaded,
+    expenses: expenses ?? this.expenses,
+    showFocus: showFocus ?? this.showFocus,
+    showEnglish: showEnglish ?? this.showEnglish,
+    programStarted: programStarted ?? this.programStarted,
+    week: week ?? this.week,
+    phase: phase ?? this.phase,
+    refreshing: refreshing ?? this.refreshing,
+    statuses: statuses ?? this.statuses,
+    suggestion: suggestion != null ? suggestion() : this.suggestion,
+    live: live ?? this.live,
+    sleepWake: sleepWake ?? this.sleepWake,
+    gymDay: gymDay ?? this.gymDay,
+  );
 
   @override
   List<Object?> get props => [
-        date,
-        today,
-        day,
-        prayerTimes,
-        nextPrayer,
-        loaded,
-        expenses,
-        showFocus,
-        showEnglish,
-        programStarted,
-        week,
-        phase,
-        refreshing,
-      ];
+    date,
+    today,
+    day,
+    prayerTimes,
+    nextPrayer,
+    loaded,
+    expenses,
+    showFocus,
+    showEnglish,
+    programStarted,
+    week,
+    phase,
+    refreshing,
+    statuses,
+    suggestion,
+    live,
+    sleepWake,
+    gymDay,
+  ];
 }

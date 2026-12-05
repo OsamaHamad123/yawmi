@@ -1,0 +1,177 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../core/prayer/prayer_times_service.dart';
+import '../../../core/utils/dates.dart';
+import 'prayer_status.dart';
+
+/// The one thing the NowCard suggests (UX 03 §4.2, "what do I do now?").
+sealed class NowSuggestion extends Equatable {
+  const NowSuggestion();
+}
+
+/// Morning, no wake-up time yet: "صباح الخير. إمتى صحيت؟".
+final class NowWake extends NowSuggestion {
+  const NowWake();
+  @override
+  List<Object?> get props => const [];
+}
+
+/// A prayer's time is in and it isn't logged: "صلّيت الظهر ✓".
+final class NowPrayer extends NowSuggestion {
+  const NowPrayer({required this.window, required this.next, required this.nextAt});
+
+  final PrayerWindow window;
+
+  /// The prayer after it (Fajr after Isha) and when its adhan is.
+  final Prayer next;
+  final DateTime nextAt;
+
+  @override
+  List<Object?> get props => [window.date, window.prayer, next, nextAt];
+}
+
+/// Gym day, after Asr, not logged: "يوم جيم. رحت؟".
+final class NowGym extends NowSuggestion {
+  const NowGym();
+  @override
+  List<Object?> get props => const [];
+}
+
+/// The hour before the sleep target: "قرّب وقت النوم".
+final class NowWindDown extends NowSuggestion {
+  const NowWindDown({required this.targetHour, required this.targetMinute});
+  final int targetHour;
+  final int targetMinute;
+  @override
+  List<Object?> get props => [targetHour, targetMinute];
+}
+
+/// Past the sleep target, sleep not logged: "رايح تنام؟".
+final class NowSleep extends NowSuggestion {
+  const NowSleep();
+  @override
+  List<Object?> get props => const [];
+}
+
+/// Nothing to log right now: a calm line with the next adhan.
+final class NowIdle extends NowSuggestion {
+  const NowIdle({required this.next, required this.nextAt, required this.allDone});
+
+  final Prayer next;
+  final DateTime nextAt;
+
+  /// Every prayer whose time came is logged.
+  final bool allDone;
+
+  @override
+  List<Object?> get props => [next, nextAt, allDone];
+}
+
+/// Daily targets the suggestions use. Until the "targets profile" exists
+/// (02-features A5, needs a migration), these are fixed defaults.
+// TODO(targets): read gym days + sleep target from the targets profile (A5).
+class TodayTargets extends Equatable {
+  const TodayTargets({
+    this.gymWeekdays = const {DateTime.sunday, DateTime.tuesday, DateTime.thursday},
+    this.sleepHour = 23,
+    this.sleepMinute = 0,
+  });
+
+  /// `DateTime.weekday` values.
+  final Set<int> gymWeekdays;
+
+  /// Target bedtime; the wind-down card shows during the hour before it.
+  final int sleepHour;
+  final int sleepMinute;
+
+  bool isGymDay(DateTime date) => gymWeekdays.contains(date.weekday);
+
+  @override
+  List<Object?> get props => [gymWeekdays, sleepHour, sleepMinute];
+}
+
+/// What the suggestion depends on, resolved by the cubit from the cache.
+class NowInputs {
+  const NowInputs({
+    required this.now,
+    required this.current,
+    required this.currentLogged,
+    required this.todayTimes,
+    required this.tomorrowFajr,
+    required this.wakeLogged,
+    required this.sleepLogged,
+    required this.gymLogged,
+    required this.liveStatuses,
+    this.targets = const TodayTargets(),
+  });
+
+  final DateTime now;
+
+  /// The prayer window containing [now] and whether it is logged.
+  final PrayerWindow current;
+  final bool currentLogged;
+
+  /// Calendar-today's prayer times (for Asr / the next adhan).
+  final DayPrayerTimes todayTimes;
+  final DateTime tomorrowFajr;
+
+  /// `wake_at` of the calendar day, `sleep_at` of the logical day.
+  final bool wakeLogged;
+  final bool sleepLogged;
+  final bool gymLogged;
+
+  /// Statuses of the live day (for "all done so far").
+  final Map<Prayer, PrayerStatus> liveStatuses;
+  final TodayTargets targets;
+}
+
+abstract final class NowRules {
+  /// Priority (UX table): wake → due prayer → gym → wind-down → sleep → idle.
+  static NowSuggestion suggest(NowInputs i) {
+    final now = i.now;
+    final fajr = i.todayTimes[Prayer.fajr];
+    final dhuhr = i.todayTimes[Prayer.dhuhr];
+    if (!i.wakeLogged && !now.isBefore(fajr) && now.isBefore(dhuhr)) {
+      return const NowWake();
+    }
+
+    final (next, nextAt) = _next(i.current);
+    if (!i.currentLogged) {
+      return NowPrayer(window: i.current, next: next, nextAt: nextAt);
+    }
+
+    final asr = i.todayTimes[Prayer.asr];
+    if (i.targets.isGymDay(Dates.logicalDate(now)) &&
+        !i.gymLogged &&
+        !now.isBefore(asr) &&
+        _sinceBoundary(now) < _sinceBoundaryHm(i.targets.sleepHour, i.targets.sleepMinute) - 60) {
+      return const NowGym();
+    }
+
+    if (!i.sleepLogged) {
+      final t = _sinceBoundaryHm(i.targets.sleepHour, i.targets.sleepMinute);
+      final m = _sinceBoundary(now);
+      if (m >= t) return const NowSleep();
+      if (m >= t - 60) {
+        return NowWindDown(
+          targetHour: i.targets.sleepHour,
+          targetMinute: i.targets.sleepMinute,
+        );
+      }
+    }
+
+    final allDone = i.liveStatuses.values.every((s) => s != PrayerStatus.due && s != PrayerStatus.missed);
+    return NowIdle(next: next, nextAt: nextAt, allDone: allDone);
+  }
+
+  static (Prayer, DateTime) _next(PrayerWindow w) {
+    final i = Prayer.values.indexOf(w.prayer);
+    return (Prayer.values[(i + 1) % Prayer.values.length], w.end);
+  }
+
+  /// Minutes since the 05:00 logical-day boundary, so 23:30 < 00:15 < 04:00.
+  static int _sinceBoundary(DateTime t) => _sinceBoundaryHm(t.hour, t.minute);
+
+  static int _sinceBoundaryHm(int h, int m) =>
+      (h * 60 + m - Dates.logicalDayStartHour * 60) % (24 * 60);
+}
