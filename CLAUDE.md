@@ -72,6 +72,7 @@ Language of the UI: **Arabic, RTL** (Levantine/Egyptian-friendly wording, short)
 - 21:30 nudge: names what is still missing today (prayers whose time came, Quran, the Tomorrow card); skipped when nothing is. Tapping it opens the evening ritual.
 - Wind-down 1h before target sleep (22:00 by default): "ابدأ تطفي الشاشات".
 - Friday 10:00 "وقت المراجعة الأسبوعية".
+- Ramadan mode: suhoor reminder 45 min before Fajr (ids 8000..8099, part of the daily plan); Maghrib is titled as iftar.
 - Focus timer (ids 6000/6001) and receivable reminders (7000..7099) are scheduled by their features and survive `rescheduleAll` (`NotificationIds.keepOnReschedule`).
 - Anti-nag (`lib/features/notifications/domain/anti_nag.dart`): a daily reminder ignored several days in a row offers "نخففه؟" (turn off / move / keep).
 Android 13+: request POST_NOTIFICATIONS; use exact alarms only where allowed, inexact is fine otherwise.
