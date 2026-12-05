@@ -1,0 +1,26 @@
+import '../../../core/models/expense.dart';
+import '../../../core/models/income.dart';
+
+/// Read expenses (written by Today) and read/write income.
+/// All ranges are inclusive local dates.
+abstract interface class MoneyRepository {
+  String get userId;
+
+  /// USD → EGP rate from the profile, or null when not set.
+  double? get usdEgpRate;
+
+  List<Expense> cachedExpenses(DateTime from, DateTime to);
+
+  /// Pulls the range from Supabase, merges it into the cache and returns the
+  /// cached range. Falls back to the cache when offline.
+  Future<List<Expense>> refreshExpenses(DateTime from, DateTime to);
+
+  List<Income> cachedIncome(DateTime from, DateTime to);
+
+  Future<List<Income>> refreshIncome(DateTime from, DateTime to);
+
+  /// Optimistic: cache now, server write queued.
+  Future<void> addIncome(Income income);
+
+  Future<void> deleteIncome(String id);
+}

@@ -1,0 +1,64 @@
+import 'package:csv/csv.dart';
+
+import '../../../core/models/day_log.dart';
+import '../../../core/models/expense.dart';
+import '../../../core/models/income.dart';
+import '../../../core/utils/dates.dart';
+
+/// Pure CSV builders (no IO) for the export: header row in English, one row
+/// per record, oldest first.
+abstract final class CsvBuilder {
+  /// The BOM makes Excel open the file as UTF-8, otherwise Arabic notes show
+  /// up as mojibake. CRLF line endings are what Excel/RFC 4180 expect.
+  static final _csv = Csv(addBom: true);
+
+  static const daysHeader = [
+    'date', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'quran_pages', 'gym',
+    'sleep_at', 'wake_at', 'focus_sessions', 'english_minutes', 'note',
+  ];
+  static const expensesHeader = ['date', 'amount', 'currency', 'category', 'note', 'created_at'];
+  static const incomeHeader = ['date', 'amount', 'currency', 'source', 'note', 'created_at'];
+
+  // 1/0 instead of true/false: sums and averages work directly in Excel.
+  static int _b(bool v) => v ? 1 : 0;
+
+  static String days(List<DayLog> days) {
+    final sorted = [...days]..sort((a, b) => a.date.compareTo(b.date));
+    return _csv.encode([
+      daysHeader,
+      for (final d in sorted)
+        [
+          Dates.key(d.date), _b(d.fajr), _b(d.dhuhr), _b(d.asr), _b(d.maghrib), _b(d.isha),
+          d.quranPages, _b(d.gym), d.sleepAt ?? '', d.wakeAt ?? '',
+          d.focusSessions, d.englishMinutes, d.note ?? '',
+        ],
+    ]);
+  }
+
+  static String expenses(List<Expense> items) {
+    final sorted = [...items]..sort((a, b) => a.date.compareTo(b.date));
+    return _csv.encode([
+      expensesHeader,
+      for (final e in sorted)
+        [
+          Dates.key(e.date), e.amount, _json(e.toJson(), 'currency'),
+          _json(e.toJson(), 'category'), e.note ?? '', e.createdAt.toIso8601String(),
+        ],
+    ]);
+  }
+
+  static String income(List<Income> items) {
+    final sorted = [...items]..sort((a, b) => a.date.compareTo(b.date));
+    return _csv.encode([
+      incomeHeader,
+      for (final i in sorted)
+        [
+          Dates.key(i.date), i.amount, _json(i.toJson(), 'currency'),
+          _json(i.toJson(), 'source'), i.note ?? '', i.createdAt.toIso8601String(),
+        ],
+    ]);
+  }
+
+  /// Enum values exactly as stored in Postgres (`EGP`, `own_client`, …).
+  static String _json(Map<String, dynamic> json, String key) => '${json[key]}';
+}

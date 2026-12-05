@@ -1,4 +1,9 @@
 import 'package:get_it/get_it.dart';
 
-/// Registers the export feature's repositories and cubits.
-void registerExportFeature(GetIt sl) {}
+import 'data/csv_export_service.dart';
+import 'domain/export_service.dart';
+
+/// Registers the export feature's services.
+void registerExportFeature(GetIt sl) {
+  sl.registerLazySingleton<ExportService>(() => CsvExportService(sl(), sl(), sl()));
+}
