@@ -22,6 +22,7 @@ class LocalStore {
     'income',
     'settings',
     'sync_queue',
+    'sync_dead_letters',
     'meta',
   ];
 
@@ -56,6 +57,9 @@ class LocalStore {
     return jsonDecode(raw) as Map<String, dynamic>;
   }
 
+  /// Keys only (no JSON decoding): cheap counts and existence checks.
+  Iterable<String> keys(String box) => _box(box).keys.map((k) => k.toString());
+
   List<Map<String, dynamic>> values(String box) => _box(box)
       .values
       .map((raw) => jsonDecode(raw) as Map<String, dynamic>)
@@ -79,12 +83,18 @@ class LocalStore {
 
   Future<void> clear(String box) => _box(box).clear();
 
-  /// Wipes everything (used on sign-out).
-  Future<void> clearAll() async {
-    for (final b in _open.values) {
-      await b.clear();
+  /// Wipes everything except the boxes in [keep] (used on sign-out, which
+  /// keeps unsent writes: see [syncBoxes]).
+  Future<void> clearAll({Set<String> keep = const {}}) async {
+    for (final e in _open.entries) {
+      if (!keep.contains(e.key)) await e.value.clear();
     }
   }
+
+  /// Boxes that must survive sign-out: writes not yet on the server (and
+  /// the counter that orders them). Each queued op remembers its user, so
+  /// another account signing in never sends them.
+  static const syncBoxes = {'sync_queue', 'sync_dead_letters', 'meta'};
 
   // Small typed helpers for scalar settings stored in the `settings` box.
   String? getString(String key) => get('settings', key)?['v'] as String?;

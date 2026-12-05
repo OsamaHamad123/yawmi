@@ -1,0 +1,331 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive_ce.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:yawmi/core/storage/local_store.dart';
+import 'package:yawmi/core/sync/sync_queue.dart';
+import 'package:yawmi/core/sync/sync_remote.dart';
+
+/// Records every call; `nextErrors` makes the next calls throw, in order.
+class FakeRemote implements SyncRemote {
+  @override
+  String? currentUserId = 'u1';
+  final calls = <String>[];
+  final sentRows = <Map<String, dynamic>>[];
+  final nextErrors = <Object>[];
+  int refreshes = 0;
+  Completer<void>? gate;
+
+  Future<void> _maybeFail(String call) async {
+    calls.add(call);
+    final g = gate;
+    if (g != null) await g.future;
+    if (nextErrors.isNotEmpty) throw nextErrors.removeAt(0);
+  }
+
+  @override
+  Future<void> upsert(String table, Map<String, dynamic> row, {String? onConflict}) async {
+    await _maybeFail('upsert:$table:${row['id'] ?? row['date']}');
+    sentRows.add(row);
+  }
+
+  @override
+  Future<void> delete(String table, Map<String, Object> match) =>
+      _maybeFail('delete:$table:${match['id']}');
+
+  @override
+  Future<void> refreshSession() async => refreshes++;
+}
+
+PostgrestException pg(String code) => PostgrestException(message: 'x', code: code);
+
+void main() {
+  late Directory dir;
+  late LocalStore store;
+  late FakeRemote remote;
+  late DateTime now;
+
+  SyncQueue queue() {
+    final q = SyncQueue.withRemote(
+      store,
+      remote,
+      now: () => now,
+      random: Random(1),
+      maxUnknownAttempts: 3,
+    );
+    addTearDown(() async {
+      q.dispose();
+      await q.flush(); // let a running flush finish before Hive closes
+    });
+    return q;
+  }
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('yawmi_sync_test');
+    store = LocalStore();
+    await store.initForTest(dir.path);
+    remote = FakeRemote();
+    now = DateTime(2026, 12, 10, 12);
+  });
+
+  tearDown(() async {
+    await Hive.deleteFromDisk();
+    await Hive.close();
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  });
+
+  Future<void> settle(SyncQueue q) async {
+    // Let the unawaited flush started by enqueue finish.
+    await q.flush();
+    await q.flush(force: true);
+  }
+
+  test('sends ops in enqueue order and empties the queue', () async {
+    final q = queue();
+    await q.upsert('expenses', {'id': 'a'});
+    await q.delete('expenses', {'id': 'a'});
+    await q.upsert('expenses', {'id': 'b'});
+    await settle(q);
+    expect(remote.calls, ['upsert:expenses:a', 'delete:expenses:a', 'upsert:expenses:b']);
+    expect(q.pendingCount, 0);
+    q.dispose();
+  });
+
+  test('order is a persisted counter, not the wall clock', () async {
+    remote.currentUserId = null; // hold everything
+    var q = queue();
+    now = DateTime(2030); // clock jumps forward…
+    await q.upsert('expenses', {'id': 'a'});
+    now = DateTime(2020); // …then backwards
+    await q.delete('expenses', {'id': 'a'});
+    q.dispose();
+    // "Restart": a new queue reads the counter from the meta box.
+    q = queue();
+    await q.upsert('expenses', {'id': 'b'});
+    remote.currentUserId = 'u1';
+    await settle(q);
+    expect(remote.calls, ['upsert:expenses:a', 'delete:expenses:a', 'upsert:expenses:b']);
+    q.dispose();
+  });
+
+  test('legacy (pre-v2) ops without seq are sent first', () async {
+    await store.put('sync_queue', '1765000000000000_x', {
+      'table': 'days',
+      'action': 'upsert',
+      'row': {'date': 'legacy'},
+    });
+    final q = queue();
+    await q.upsert('days', {'date': 'new'});
+    await settle(q);
+    expect(remote.calls, ['upsert:days:legacy', 'upsert:days:new']);
+    q.dispose();
+  });
+
+  for (final code in ['503', '500', '429', '408', 'PGRST000', 'PGRST003', '40001', '57014', null]) {
+    test('transient error $code keeps the op and backs off', () async {
+      final q = queue();
+      remote.nextErrors.add(PostgrestException(message: 'x', code: code));
+      await q.upsert('days', {'date': 'd1'});
+      await q.flush();
+      expect(q.pendingCount, 1);
+      expect(q.deadLetterCount, 0);
+      expect(q.status.retryAt, isNotNull);
+      // Backing off: a non-forced flush does not hit the network.
+      remote.calls.clear();
+      await q.flush();
+      expect(remote.calls, isEmpty);
+      // After the backoff it goes through.
+      now = now.add(SyncQueue.maxBackoff);
+      await q.flush();
+      expect(q.pendingCount, 0);
+      expect(q.status.retryAt, isNull);
+      q.dispose();
+    });
+  }
+
+  test('network errors (non-Postgrest) are retried, never dropped', () async {
+    final q = queue();
+    remote.nextErrors.addAll([const SocketException('offline'), TimeoutException('t')]);
+    await q.upsert('days', {'date': 'd1'});
+    await q.flush();
+    await q.flush(force: true);
+    expect(q.pendingCount, 1);
+    await q.flush(force: true);
+    expect(q.pendingCount, 0);
+    q.dispose();
+  });
+
+  test('a failure stops the pass so later ops keep their order', () async {
+    final q = queue();
+    remote.currentUserId = null;
+    await q.upsert('days', {'date': 'd1'});
+    await q.upsert('days', {'date': 'd2'});
+    remote.currentUserId = 'u1';
+    remote.nextErrors.add(pg('503'));
+    await q.flush(force: true);
+    expect(remote.calls, ['upsert:days:d1']);
+    expect(q.pendingCount, 2);
+    q.dispose();
+  });
+
+  for (final code in ['PGRST301', 'PGRST303', '401']) {
+    test('auth error $code refreshes the session and retries once', () async {
+      final q = queue();
+      remote.nextErrors.add(pg(code));
+      await q.upsert('days', {'date': 'd1'});
+      await q.flush();
+      expect(remote.refreshes, 1);
+      expect(remote.calls, ['upsert:days:d1', 'upsert:days:d1']);
+      expect(q.pendingCount, 0);
+      q.dispose();
+    });
+  }
+
+  test('auth error that survives the refresh is kept for later', () async {
+    final q = queue();
+    remote.nextErrors.addAll([pg('PGRST301'), pg('PGRST301')]);
+    await q.upsert('days', {'date': 'd1'});
+    await q.flush();
+    expect(q.pendingCount, 1);
+    expect(q.deadLetterCount, 0);
+    q.dispose();
+  });
+
+  for (final code in ['23505', '23514', '22P02', '42501', 'PGRST204', '400']) {
+    test('permanent error $code moves the op to dead letters', () async {
+      final q = queue();
+      remote.currentUserId = null;
+      await q.upsert('expenses', {'id': 'bad'});
+      await q.upsert('expenses', {'id': 'good'});
+      remote.currentUserId = 'u1';
+      remote.nextErrors.add(pg(code));
+      await q.flush(force: true);
+      // The bad op does not block the good one.
+      expect(remote.calls, ['upsert:expenses:bad', 'upsert:expenses:good']);
+      expect(q.pendingCount, 0);
+      final dead = q.deadLetters().single;
+      expect(dead.table, 'expenses');
+      expect(dead.reason, SyncErrorKind.permanent);
+      q.dispose();
+    });
+  }
+
+  test('unknown errors are retried up to the cap, then dead-lettered', () async {
+    final q = queue();
+    remote.nextErrors.addAll([pg('ZZ999'), pg('ZZ999'), pg('ZZ999')]);
+    await q.upsert('days', {'date': 'd1'});
+    await q.flush();
+    await q.flush(force: true);
+    expect(q.pendingCount, 1);
+    await q.flush(force: true);
+    expect(q.pendingCount, 0);
+    expect(q.deadLetters().single.reason, SyncErrorKind.unknown);
+    q.dispose();
+  });
+
+  test('dead letters can be retried or discarded', () async {
+    final q = queue();
+    remote.nextErrors.add(pg('23505'));
+    await q.upsert('expenses', {'id': 'a'});
+    await q.flush();
+    final id = q.deadLetters().single.id;
+    await q.retryDeadLetter(id);
+    await settle(q);
+    expect(q.deadLetterCount, 0);
+    expect(q.pendingCount, 0);
+    expect(remote.calls, ['upsert:expenses:a', 'upsert:expenses:a']);
+
+    remote.nextErrors.add(pg('23505'));
+    await q.upsert('expenses', {'id': 'b'});
+    await q.flush();
+    await q.discardDeadLetter(q.deadLetters().single.id);
+    expect(q.deadLetterCount, 0);
+    q.dispose();
+  });
+
+  test('an op enqueued during a flush is sent by that same flush', () async {
+    final q = queue();
+    remote.gate = Completer<void>();
+    await q.upsert('days', {'date': 'd1'}); // flush starts, blocks on gate
+    final running = q.flush();
+    await q.upsert('days', {'date': 'd2'}); // joins the running flush
+    remote.gate!.complete();
+    remote.gate = null;
+    await running;
+    expect(remote.calls, ['upsert:days:d1', 'upsert:days:d2']);
+    expect(q.pendingCount, 0);
+    q.dispose();
+  });
+
+  test('ops of another account are held, not sent and not deleted', () async {
+    final q = queue();
+    remote.nextErrors.add(pg('503')); // u1 is offline: the op stays queued
+    await q.upsert('days', {'user_id': 'u1', 'date': 'mine'});
+    await q.flush();
+    expect(q.pendingCount, 1);
+    remote.calls.clear();
+    remote.currentUserId = 'u2';
+    await q.flush(force: true);
+    expect(remote.calls, isEmpty, reason: "never sent under u2's session");
+    expect(q.pendingCount, 1);
+    expect(q.pendingValues('days', 'date'), isEmpty, reason: 'not pending for u2');
+    remote.currentUserId = 'u1';
+    expect(q.pendingValues('days', 'date'), {'mine'});
+    await q.flush(force: true);
+    expect(q.pendingCount, 0);
+  });
+
+  test('rows written before the session was ready get the real user id', () async {
+    final q = queue();
+    remote.currentUserId = null;
+    await q.upsert('days', {'user_id': '', 'date': 'd1'});
+    remote.currentUserId = 'u1';
+    await q.flush(force: true);
+    expect(remote.sentRows.single['user_id'], 'u1');
+    q.dispose();
+  });
+
+  test('pendingValues is per table and column', () async {
+    final q = queue();
+    remote.currentUserId = null;
+    await q.upsert('expenses', {'id': 'a'});
+    await q.delete('expenses', {'id': 'b'});
+    await q.upsert('days', {'date': '2026-12-10'});
+    expect(q.pendingValues('expenses', 'id'), {'a', 'b'});
+    expect(q.isPending('days', 'date', '2026-12-10'), isTrue);
+    expect(q.isPending('days', 'date', '2026-12-11'), isFalse);
+    q.dispose();
+  });
+
+  test('backoff grows exponentially and is capped at 5 minutes', () async {
+    final q = queue();
+    final delays = <Duration>[];
+    remote.nextErrors.addAll(List.filled(12, pg('503')));
+    await q.upsert('days', {'date': 'd1'});
+    await q.flush();
+    delays.add(q.status.retryAt!.difference(now));
+    for (var i = 0; i < 10; i++) {
+      await q.flush(force: true);
+      delays.add(q.status.retryAt!.difference(now));
+    }
+    expect(delays.first, lessThan(const Duration(seconds: 3)));
+    expect(delays[3], greaterThan(delays[1]));
+    expect(delays.last, lessThanOrEqualTo(const Duration(minutes: 6)));
+    expect(delays.last, greaterThanOrEqualTo(const Duration(minutes: 4)));
+    q.dispose();
+  });
+
+  test('sign-out style clearAll keeps the queue', () async {
+    final q = queue();
+    remote.currentUserId = null;
+    await q.upsert('days', {'date': 'd1'});
+    await store.put('days', 'd1', {'x': 1});
+    await store.clearAll(keep: LocalStore.syncBoxes);
+    expect(q.pendingCount, 1);
+    expect(store.get('days', 'd1'), isNull);
+    q.dispose();
+  });
+}
