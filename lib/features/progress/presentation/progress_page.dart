@@ -16,12 +16,17 @@ import '../../stats/presentation/stats_page.dart';
 ///
 /// Top: a compact plan snapshot (WS-F) — active areas with this week's
 /// progress, later areas as one line — that opens the Roadmap. Below: the
-/// [StatsPage] embedded as-is (owned by the Money/Stats workstream).
+/// stats. The snapshot is passed into the stats list as its first child so
+/// the whole tab scrolls as one page (a fixed card above the list ate half
+/// the screen).
 class ProgressPage extends StatelessWidget {
-  const ProgressPage({super.key, this.stats = const StatsPage(), this.roadmapCubit});
+  const ProgressPage({super.key, this.statsBuilder = _defaultStats, this.roadmapCubit});
 
-  /// Injectable so widget tests don't need the stats feature's DI.
-  final Widget stats;
+  static Widget _defaultStats(Widget header) => StatsPage(header: header);
+
+  /// Builds the scrolling stats list with [header] on top. Injectable so
+  /// widget tests don't need the stats feature's DI.
+  final Widget Function(Widget header) statsBuilder;
 
   /// Injectable for tests; defaults to `sl<RoadmapCubit>()`.
   final RoadmapCubit Function()? roadmapCubit;
@@ -42,18 +47,18 @@ class ProgressPage extends StatelessWidget {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          if (createCubit != null)
-            BlocProvider<RoadmapCubit>(
-              create: (_) => createCubit()..load(),
-              child: const _PlanSnapshot(),
-            ),
-          Expanded(
-            // The outer AppBar already handled the status-bar inset.
-            child: MediaQuery.removePadding(context: context, removeTop: true, child: stats),
-          ),
-        ],
+      // The outer AppBar already handled the status-bar inset.
+      body: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: statsBuilder(
+          createCubit == null
+              ? const SizedBox.shrink()
+              : BlocProvider<RoadmapCubit>(
+                  create: (_) => createCubit()..load(),
+                  child: const _PlanSnapshot(),
+                ),
+        ),
       ),
     );
   }
@@ -70,13 +75,9 @@ class _PlanSnapshot extends StatelessWidget {
         // No spinner up here: the stats below are the main content, and
         // the cache paints this card on the next frame anyway.
         if (state.loading || state.areas.isEmpty) return const SizedBox.shrink();
+        // The stats list already pads the sides.
         return Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            ds.space.screen,
-            ds.space.x1,
-            ds.space.screen,
-            ds.space.x2,
-          ),
+          padding: EdgeInsets.only(bottom: ds.space.x4),
           child: PlanSnapshotCard(state: state, onOpen: () => context.go(Routes.roadmap)),
         );
       },

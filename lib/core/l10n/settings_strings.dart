@@ -95,7 +95,8 @@ abstract final class SettingsStrings {
   static const aboutSection = 'حول';
   static const appName = 'دأب';
   /// Keep in sync with `version:` in pubspec.yaml (no package_info dep).
-  static const appVersion = '١٫٠٫٠';
+  /// Dots, not "٫": it's a version number, not a decimal.
+  static const appVersion = '٢.٠.٠';
   static const versionLabel = 'الإصدار';
   static const aboutLine = 'يوم ورا يوم، بدون ما تفوّت مرتين.';
 

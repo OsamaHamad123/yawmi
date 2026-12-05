@@ -27,6 +27,8 @@ Future<T?> showDsSheet<T>({
     useSafeArea: true,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
+    // DsSheetFrame draws its own handle; the theme's would make two.
+    showDragHandle: false,
     backgroundColor: ds.colors.surface,
     shape: RoundedRectangleBorder(borderRadius: ds.radii.sheetBorder),
     sheetAnimationStyle: AnimationStyle(

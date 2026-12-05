@@ -57,7 +57,7 @@ void main() {
           child: Directionality(textDirection: TextDirection.rtl, child: child!),
         ),
         home: ProgressPage(
-          stats: const Placeholder(),
+          statsBuilder: (header) => ListView(children: [header, const Placeholder()]),
           roadmapCubit: () =>
               RoadmapCubit(profile, areas, roadmap, today: () => DateTime(2026, 12, 8)),
         ),

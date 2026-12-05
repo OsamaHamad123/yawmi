@@ -59,35 +59,60 @@ class _PeriodSectionState extends State<PeriodSection> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: current || allDone ? color : c.surface,
-                  border: Border.all(color: future ? c.outline : color, width: 2),
+                  border: Border.all(
+                    color: future ? c.outline : color,
+                    width: 2,
+                  ),
                 ),
               ),
               SizedBox(width: ds.space.x3),
-              Flexible(
-                child: Text(
-                  widget.label,
-                  style: ds.type.title.copyWith(color: future ? c.inkMuted : c.ink),
+              // Title + chip take all the free width, so the counter and the
+              // caret sit at the end edge on every row (a Flexible title next
+              // to a Spacer split the space and made the carets zig-zag).
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        style: ds.type.title.copyWith(
+                          color: future ? c.inkMuted : c.ink,
+                        ),
+                      ),
+                    ),
+                    if (current) ...[
+                      SizedBox(width: ds.space.x2),
+                      Container(
+                        padding: EdgeInsetsDirectional.symmetric(
+                          horizontal: ds.space.x2,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.accent.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(ds.radii.pill),
+                        ),
+                        child: Text(
+                          RoadmapStrings.currentPeriod,
+                          style: ds.type.caption,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (current) ...[
-                SizedBox(width: ds.space.x2),
-                Container(
-                  padding: EdgeInsetsDirectional.symmetric(horizontal: ds.space.x2, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: c.accent.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(ds.radii.pill),
-                  ),
-                  child: Text(RoadmapStrings.currentPeriod, style: ds.type.caption),
-                ),
-              ],
-              const Spacer(),
               if (!_open && !future && widget.total > 0)
                 Text(
                   RoadmapStrings.doneOf(widget.done, widget.total),
-                  style: ds.type.numeric(ds.type.caption).copyWith(color: c.inkMuted),
+                  style: ds.type
+                      .numeric(ds.type.caption)
+                      .copyWith(color: c.inkMuted),
                 ),
               SizedBox(width: ds.space.x1),
-              DsIcon(_open ? DsIcons.caretUp : DsIcons.caretDown, size: 18, color: c.inkMuted),
+              DsIcon(
+                _open ? DsIcons.caretUp : DsIcons.caretDown,
+                size: 18,
+                color: c.inkMuted,
+              ),
             ],
           ),
         ),
@@ -104,12 +129,20 @@ class _PeriodSectionState extends State<PeriodSection> {
           // timeline (right side in Arabic).
           Container(
             margin: const EdgeInsetsDirectional.only(start: 6),
-            padding: EdgeInsetsDirectional.only(start: ds.space.x4, bottom: ds.space.x2),
+            padding: EdgeInsetsDirectional.only(
+              start: ds.space.x4,
+              bottom: ds.space.x2,
+            ),
             decoration: BoxDecoration(
-              border: BorderDirectional(start: BorderSide(color: c.line, width: 2)),
+              border: BorderDirectional(
+                start: BorderSide(color: c.line, width: 2),
+              ),
             ),
             child: _open
-                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.children)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: widget.children,
+                  )
                 : const SizedBox(width: double.infinity),
           ),
         ],

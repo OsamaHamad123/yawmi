@@ -331,7 +331,10 @@ class NotificationsStep extends StatelessWidget {
                 ]),
                 const SizedBox(height: 8),
                 const Row(children: [
-                  Chip(label: Text(OnboardingStrings.notifPreviewDone)),
+                  Chip(
+                    avatar: Icon(Icons.check, size: 18),
+                    label: Text(OnboardingStrings.notifPreviewDone),
+                  ),
                   SizedBox(width: 8),
                   Chip(label: Text(OnboardingStrings.notifPreviewLater)),
                 ]),

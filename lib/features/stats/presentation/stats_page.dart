@@ -14,17 +14,22 @@ import 'widgets/strength_card.dart';
 /// Stats v2. Embedded in the Progress tab (which owns the AppBar), so this
 /// page has no AppBar of its own: a section title + a quiet 7/30 filter.
 class StatsPage extends StatelessWidget {
-  const StatsPage({super.key});
+  const StatsPage({super.key, this.header});
+
+  /// Scrolls with the stats, above them (the Progress tab's plan card).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
         create: (_) => sl<StatsCubit>()..load(),
-        child: const StatsView(),
+        child: StatsView(header: header),
       );
 }
 
 class StatsView extends StatelessWidget {
-  const StatsView({super.key});
+  const StatsView({super.key, this.header});
+
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +50,7 @@ class StatsView extends StatelessWidget {
                 ds.space.screen, ds.space.x2, ds.space.screen, ds.space.x12 * 2,
               ),
               children: [
+                ?header,
                 DsSectionTitle(
                   StatsStrings.title,
                   trailing: _PeriodToggle(period: state.period, onChanged: cubit.setPeriod),

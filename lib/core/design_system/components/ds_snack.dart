@@ -19,6 +19,10 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showDsUndoSnackBar(
       content: Text(message),
       behavior: SnackBarBehavior.floating,
       duration: Duration(seconds: a11y ? 10 : 4),
+      // Since Flutter 3.29 a SnackBar with an action defaults to
+      // persist: true (stays until tapped), which left "تراجع" on screen
+      // across tabs. The undo window is meant to close by itself.
+      persist: false,
       action: onUndo == null
           ? null
           : SnackBarAction(label: undoLabel, onPressed: onUndo),

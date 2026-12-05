@@ -41,7 +41,7 @@ abstract final class OnboardingStrings {
   // O5 · إذن التنبيهات
   static const notifTitle = 'خلّيني أذكّرك';
   static const notifPreviewTitle = 'الظهر أذّن';
-  static const notifPreviewDone = 'صلّيت ✓';
+  static const notifPreviewDone = 'صلّيت';
   static const notifPreviewLater = 'بعد ١٠ د';
   static const notifBullets = [
     'وقت كل صلاة، وتسجّل من الإشعار',
