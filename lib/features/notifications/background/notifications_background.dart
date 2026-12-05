@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../../core/background/background_store.dart';
 import '../../../core/background/main_isolate_bridge.dart';
+import '../../home_widget/background/home_widget_background.dart';
 import '../data/local_notification_scheduler.dart';
 import '../data/prayer_mark_store.dart';
 import '../domain/prayer_action.dart';
@@ -28,6 +29,23 @@ Future<bool> rescheduleNotificationsInBackground() async {
   });
 }
 
+/// Logs [mark] from a background isolate: the running app does it if it
+/// answers the bridge, otherwise we write the cache (synced on next start).
+/// Shared by the notification button and the home-screen widget.
+Future<void> markPrayerFromBackground(PrayerMark mark) async {
+  final handled = await MainIsolateBridge.send({
+    NotificationMessages.type: NotificationMessages.prayerDone,
+    NotificationMessages.mark: mark.toJson(),
+  });
+  if (handled) return;
+  await BackgroundStore.run((store) async {
+    await PrayerMarkStore(store).markInCache(mark);
+    final scheduler = LocalNotificationScheduler.background(store);
+    await scheduler.init();
+    await scheduler.onDayLogged(mark.date);
+  });
+}
+
 /// flutter_local_notifications calls this in a background isolate for every
 /// action button without `showsUserInterface`, whether or not the app runs.
 @pragma('vm:entry-point')
@@ -36,17 +54,8 @@ Future<void> onNotificationActionInBackground(NotificationResponse response) asy
   final mark = PrayerAction.parse(response.payload);
   if (mark == null) return;
   try {
-    final handled = await MainIsolateBridge.send({
-      NotificationMessages.type: NotificationMessages.prayerDone,
-      NotificationMessages.mark: mark.toJson(),
-    });
-    if (handled) return;
-    await BackgroundStore.run((store) async {
-      await PrayerMarkStore(store).markInCache(mark);
-      final scheduler = LocalNotificationScheduler.background(store);
-      await scheduler.init();
-      await scheduler.onDayLogged(mark.date);
-    });
+    await markPrayerFromBackground(mark);
+    await HomeWidgetBackground.showPrayerMarked(mark);
   } catch (e) {
     debugPrint('Prayer action failed: $e');
     final id = response.id;
