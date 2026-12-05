@@ -241,7 +241,7 @@ class TodayCubit extends Cubit<TodayState> {
       id: _uuid.v4(),
       userId: state.day.userId,
       date: state.date,
-      createdAt: _clock(),
+      createdAt: _clock().toUtc(), // timestamptz: send an instant, not local wall time
       amount: amount,
       currency: currency,
       category: category,

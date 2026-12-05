@@ -15,7 +15,7 @@ abstract class Expense with _$Expense {
     required String id,
     required String userId,
     @DateOnlyConverter() required DateTime date,
-    required DateTime createdAt,
+    @UtcDateTimeConverter() required DateTime createdAt,
     required double amount,
     @Default(Currency.egp) Currency currency,
     required ExpenseCategory category,

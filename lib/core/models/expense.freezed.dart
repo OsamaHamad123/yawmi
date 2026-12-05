@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Expense {
 
- String get id; String get userId;@DateOnlyConverter() DateTime get date; DateTime get createdAt; double get amount; Currency get currency; ExpenseCategory get category; String? get note;
+ String get id; String get userId;@DateOnlyConverter() DateTime get date;@UtcDateTimeConverter() DateTime get createdAt; double get amount; Currency get currency; ExpenseCategory get category; String? get note;
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $ExpenseCopyWith<$Res>  {
   factory $ExpenseCopyWith(Expense value, $Res Function(Expense) _then) = _$ExpenseCopyWithImpl;
 @useResult
 $Res call({
- String id, String userId,@DateOnlyConverter() DateTime date, DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note
+ String id, String userId,@DateOnlyConverter() DateTime date,@UtcDateTimeConverter() DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note
 });
 
 
@@ -160,7 +160,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date,  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Expense() when $default != null:
 return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note);case _:
@@ -181,7 +181,7 @@ return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date,  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)  $default,) {final _that = this;
 switch (_that) {
 case _Expense():
 return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note);case _:
@@ -201,7 +201,7 @@ return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId, @DateOnlyConverter()  DateTime date,  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId, @DateOnlyConverter()  DateTime date, @UtcDateTimeConverter()  DateTime createdAt,  double amount,  Currency currency,  ExpenseCategory category,  String? note)?  $default,) {final _that = this;
 switch (_that) {
 case _Expense() when $default != null:
 return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_that.currency,_that.category,_that.note);case _:
@@ -216,13 +216,13 @@ return $default(_that.id,_that.userId,_that.date,_that.createdAt,_that.amount,_t
 @JsonSerializable()
 
 class _Expense implements Expense {
-  const _Expense({required this.id, required this.userId, @DateOnlyConverter() required this.date, required this.createdAt, required this.amount, this.currency = Currency.egp, required this.category, this.note});
+  const _Expense({required this.id, required this.userId, @DateOnlyConverter() required this.date, @UtcDateTimeConverter() required this.createdAt, required this.amount, this.currency = Currency.egp, required this.category, this.note});
   factory _Expense.fromJson(Map<String, dynamic> json) => _$ExpenseFromJson(json);
 
 @override final  String id;
 @override final  String userId;
 @override@DateOnlyConverter() final  DateTime date;
-@override final  DateTime createdAt;
+@override@UtcDateTimeConverter() final  DateTime createdAt;
 @override final  double amount;
 @override@JsonKey() final  Currency currency;
 @override final  ExpenseCategory category;
@@ -261,7 +261,7 @@ abstract mixin class _$ExpenseCopyWith<$Res> implements $ExpenseCopyWith<$Res> {
   factory _$ExpenseCopyWith(_Expense value, $Res Function(_Expense) _then) = __$ExpenseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String userId,@DateOnlyConverter() DateTime date, DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note
+ String id, String userId,@DateOnlyConverter() DateTime date,@UtcDateTimeConverter() DateTime createdAt, double amount, Currency currency, ExpenseCategory category, String? note
 });
 
 
