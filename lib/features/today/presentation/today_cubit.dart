@@ -50,6 +50,7 @@ class TodayCubit extends Cubit<TodayState> {
     Stream<DateTime>? dayUpdates,
     ShutdownLog? shutdown,
     this._mainTaskIdeas,
+    this._onQuranPages,
   }) : // Injectable "now" so tests can be 02:00 or 23:00 on demand.
        _clock = clock ?? DateTime.now,
        _shutdown = shutdown ?? InMemoryShutdownLog(),
@@ -77,6 +78,10 @@ class TodayCubit extends Cubit<TodayState> {
   final DateTime Function() _clock;
   final ShutdownLog _shutdown;
   final List<String> Function(DateTime date)? _mainTaskIdeas;
+
+  /// Told how many pages a day's Quran count moved (+N / −N), so the
+  /// khatma position (F5) follows the stepper. Null when not wired.
+  final Future<void> Function(int delta)? _onQuranPages;
   static const _uuid = Uuid();
 
   /// Before the areas cache is filled, assume both start in phase 2
@@ -404,11 +409,24 @@ class TodayCubit extends Cubit<TodayState> {
     return (window: window, alreadyLogged: false);
   }
 
-  Future<void> setQuran(int pages, {DateTime? on}) =>
-      _edit(on, (d) => d.copyWith(quranPages: math.max(0, pages)));
+  Future<void> setQuran(int pages, {DateTime? on}) => _quranTo(on, (_) => pages);
 
-  Future<void> addQuran(int delta, {DateTime? on}) =>
-      _edit(on, (d) => d.copyWith(quranPages: math.max(0, d.quranPages + delta)));
+  Future<void> addQuran(int delta, {DateTime? on}) => _quranTo(on, (old) => old + delta);
+
+  Future<void> _quranTo(DateTime? on, int Function(int old) next) async {
+    var moved = 0;
+    await _edit(on, (d) {
+      final pages = math.max(0, next(d.quranPages));
+      moved = pages - d.quranPages;
+      return d.copyWith(quranPages: pages);
+    });
+    if (moved == 0) return;
+    try {
+      await _onQuranPages?.call(moved);
+    } catch (_) {
+      // The day log is saved; the khatma position is a bonus.
+    }
+  }
 
   Future<void> incrementQuran() => addQuran(1);
 

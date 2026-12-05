@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/models/day_log.dart';
+import '../../../quran/presentation/widgets/khatma_panel.dart';
 import '../today_cubit.dart';
 import '../today_state.dart';
 
@@ -80,6 +81,11 @@ class CounterSheet extends StatelessWidget {
                   ),
               ],
             ),
+            // F5: where he is in the mushaf, under today's count.
+            if (kind == CounterKind.quran && KhatmaPanel.isAvailable) ...[
+              SizedBox(height: ds.space.x4),
+              const KhatmaPanel(),
+            ],
             SizedBox(height: ds.space.x5),
             DsButton(
               label: TodayStrings.done,
