@@ -62,7 +62,7 @@ class SupabaseDayRepository implements DayRepository {
       final day = DayLog.fromServer(
         row,
         cached: _store.get(_box, key),
-        keepLocalLate: _sync.isParked(_table, 'date', key),
+        keepLocal: _sync.isParked(_table, 'date', key),
       );
       await _store.put(_box, key, day.toJson());
       return day;
@@ -82,29 +82,42 @@ class SupabaseDayRepository implements DayRepository {
     // A full-row upsert would overwrite what another device / Claude wrote
     // to the other columns since our cache was filled. PostgREST's upsert
     // only updates the columns present in the payload.
-    final changes = changedColumns(previous, row)
+    // A row cached before a column existed has no key for it: read that as
+    // the default `[]`, or the first edit of every old day would send a
+    // pointless `english_checks: []` op.
+    final before = previous == null
+        ? null
+        : {for (final c in DayLog.optionalColumns) c: const <Object?>[], ...previous};
+    final changes = changedColumns(before, row)
       ..remove('user_id')
       ..remove('date');
-    final lateChanged = changes.containsKey(DayLog.lateColumn);
-    final late = changes.remove(DayLog.lateColumn);
+    // Columns added by later migrations travel alone (see below).
+    final optional = <String, Object?>{
+      for (final c in DayLog.optionalColumns)
+        if (changes.containsKey(c)) c: changes.remove(c),
+    };
     final keys = {'user_id': row['user_id'], 'date': key};
-    // A brand-new row is still created even if only "late" changed.
+    // A brand-new row is still created even if only an optional column changed.
     if (changes.isNotEmpty || previous == null) {
       await _sync.upsert(_table, {...keys, ...changes}, onConflict: 'user_id,date');
     }
-    // late_prayers travels alone: until its migration is applied the server
-    // rejects it as an unknown column, and that must not dead-letter the
-    // prayer/quran/... columns. The queue parks it and retries later.
-    if (lateChanged && (previous != null || (late as List).isNotEmpty)) {
-      await _upsertLate(keys, late);
+    // late_prayers / english_checks travel alone: until their migration is
+    // applied the server rejects them as unknown columns, and that must not
+    // dead-letter the prayer/quran/... columns. The queue parks such an op
+    // and retries later. (A new row with an empty list sends nothing extra.)
+    for (final e in optional.entries) {
+      if (previous != null || (e.value as List).isNotEmpty) {
+        await _upsertOptional(keys, e.key, e.value);
+      }
     }
   }
 
-  Future<void> _upsertLate(Map<String, dynamic> keys, Object? late) => _sync.upsert(
+  Future<void> _upsertOptional(Map<String, dynamic> keys, String column, Object? value) =>
+      _sync.upsert(
         _table,
-        {...keys, DayLog.lateColumn: late},
+        {...keys, column: value},
         onConflict: 'user_id,date',
-        requiresColumn: DayLog.lateColumn,
+        requiresColumn: column,
       );
 
   @override
@@ -128,7 +141,11 @@ class SupabaseDayRepository implements DayRepository {
           await saveDay(day.copyWith(latePrayers: merged));
         } else {
           // Not cached (rare): send it, leave the cache to the next pull.
-          await _upsertLate({'user_id': _uid, 'date': dateKey}, DayLog.normalizeLate(names));
+          await _upsertOptional(
+            {'user_id': _uid, 'date': dateKey},
+            DayLog.lateColumn,
+            DayLog.normalizeLate(names),
+          );
         }
         migrated++;
       }
