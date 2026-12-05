@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Apply with the Supabase MCP `apply_migration`, `supabase db push`,
+-- APPLIED 2026-12-05 via Supabase MCP (checked: owner postgres, security definer, anon cannot execute).
 -- or paste it into the SQL editor. Verify afterwards (see the end of this file).
 --
 -- Why: Google Play requires in-app account deletion (feature N5). The app's
