@@ -17,7 +17,7 @@ abstract final class NotificationsStrings {
   static const maghrib = 'المغرب';
   static const isha = 'العشاء';
   static String prayerTitle(String prayer) => 'حان وقت $prayer';
-  static const prayerBody = 'قوم صلّي وسجّلها بيومي';
+  static const prayerBody = 'قوم صلّي وسجّلها بدأب';
 
   // 07:30
   static const morningTitle = 'شو مطلوب منك اليوم';

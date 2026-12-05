@@ -17,7 +17,7 @@ export 'today_strings.dart';
 export 'week_strings.dart';
 
 abstract final class S {
-  static const appName = 'يومي';
+  static const appName = 'دأب';
 
   // Navigation
   static const navToday = 'اليوم';
@@ -41,7 +41,7 @@ abstract final class S {
   static const usd = r'$';
 
   // Auth
-  static const signInTitle = 'أهلاً فيك بيومي';
+  static const signInTitle = 'أهلاً فيك بدأب';
   static const signInSubtitle = 'سجّل دخول مرة وحدة وخلص';
   static const email = 'الإيميل';
   static const password = 'كلمة السر';

@@ -48,6 +48,6 @@ abstract final class MoneyStrings {
   static const srcOther = 'غيره';
 
   // Export (share sheet)
-  static const exportSubject = 'بيانات يومي';
+  static const exportSubject = 'بيانات دأب';
   static const exportText = 'نسخة من أيامك ومصاريفك ودخلك (CSV)';
 }

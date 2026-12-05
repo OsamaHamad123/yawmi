@@ -75,10 +75,13 @@ Language of the UI: **Arabic, RTL** (Levantine/Egyptian-friendly wording, short)
 Android 13+: request POST_NOTIFICATIONS; use exact alarms only where allowed, inexact is fine otherwise.
 
 ## Visual identity
-- Name: **يومي** (Yawmi). Mark: a sun over a horizon line (the sun's height = time of day), same idea as the prayer buttons.
-- Colors: primary teal `#0F5C55` (dark mode `#3FB3A4`), accent coral `#D9502F` (`#F07A5A`), background sand `#F4F1EA` (dark `#111614`), surface `#FFFFFF` (dark `#1A201E`), ink `#1B1F1D` (dark `#ECE8DF`). Each area has its own color (in `areas.color`) used for chips/progress.
-- Font: Readex Pro. Large touch targets (≥ 48dp), rounded 16–18 radius cards, calm, no clutter. Light + dark themes.
-- App icon + splash from the mark (`flutter_launcher_icons`, `flutter_native_splash`).
+v2 identity, decided 2026-12-05. Full spec: `docs/redesign/04-brand.md`; plan: `docs/redesign/00-master-plan.md`.
+- Name: **دأب / Daab** (steady, unbroken persistence). The repo, package name and `applicationId` stay `yawmi` so existing installs keep working; only user-facing names change.
+- Mark: **the sprout** (direction C, `docs/redesign/brand/icon-c-sprout.svg`): an amber leaf on a paper-white stem over a ground line, on indigo. The 5-prayer dial (direction B) is a UI element on Today, not the logo.
+- Colors ("night to Fajr"): primary indigo `#3B3F9E` (dark `#A9ADFF`), icon background `#2C2F7E`, accent amber `#E9A23B` (dark `#F2B65A`) used only to mean "now / today" and never as text on light backgrounds, paper `#F6F4EF` (dark bg `#0F1117`), surface `#FFFFFF` (dark `#171A23`), ink `#14171F` (dark `#ECEEF3`). Semantic and life-area colors: see 04-brand.md.
+- Fonts: Alexandria (headings, big numbers) + IBM Plex Sans Arabic (UI text). Arabic-Indic digits everywhere via `arNum` (`lib/core/l10n/digits.dart`).
+- Icons: Phosphor (Regular; Fill when active). Haptics, no sounds. Motion 120/200/320 ms.
+- Touch targets ≥ 48dp (56–64dp for frequent actions). Light + dark themes. Design tokens + components live in `lib/core/design_system/`; screens use only those.
 
 ## Milestones (build in this order, commit after each, keep the app runnable)
 1. **M0 Setup**: `flutter create`, folder structure, lints (`very_good_analysis` or `flutter_lints` strict), env handling, git init, GitHub repo (public, name `yawmi`, use `gh repo create`), README skeleton, CI (GitHub Actions: analyze + test).
