@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'core/background/background_jobs.dart';
 import 'core/config/env.dart';
 import 'core/di/injection.dart';
 import 'core/l10n/strings_ar.dart';
@@ -11,7 +12,9 @@ import 'core/program/areas_repository.dart';
 import 'core/storage/local_store.dart';
 import 'core/sync/sync_queue.dart';
 import 'features/auth/domain/auth_repository.dart';
+import 'features/notifications/data/notification_action_handler.dart';
 import 'features/notifications/domain/notification_scheduler.dart';
+import 'features/notifications/notifications_lifecycle.dart';
 import 'features/profile/domain/profile_repository.dart';
 
 Future<void> main() async {
@@ -29,6 +32,16 @@ Future<void> main() async {
   await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseKey);
   configureDependencies(store: store, client: Supabase.instance.client);
 
+  // "صلّيت ✓" taps made while the app was closed live only in the cache:
+  // queue their sync before Today's first fetch can overwrite them.
+  if (sl<AuthRepository>().isSignedIn) {
+    try {
+      await sl<NotificationActionHandler>().replayPending();
+    } catch (e) {
+      debugPrint('Replaying notification marks failed: $e');
+    }
+  }
+
   runApp(const YawmiApp());
 
   // Everything below is background work: never block the first frame on it.
@@ -39,6 +52,10 @@ Future<void> _warmUp() async {
   final sync = sl<SyncQueue>()..startPeriodic();
   final notifications = sl<NotificationScheduler>();
   await notifications.init();
+  // Daily WorkManager job (callbackDispatcher) + background-isolate bridge
+  // + permission request after the first sign-in. See lib/core/background.
+  await BackgroundJobs.init();
+  sl<NotificationsLifecycle>().start();
   if (!sl<AuthRepository>().isSignedIn) return;
   await Future.wait([
     sync.flush(),
@@ -46,6 +63,7 @@ Future<void> _warmUp() async {
     sl<AreasRepository>().refresh(),
   ]);
   await notifications.rescheduleAll();
+  await notifications.requestPermissionIfNeverAsked();
 }
 
 class _MissingEnvApp extends StatelessWidget {
