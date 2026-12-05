@@ -9,8 +9,7 @@ import '../today_cubit.dart';
 import '../widgets/today_format.dart';
 
 /// Long-press on a pill (UX §4.3.4): on time / late / not logged.
-/// "Late" is device-only until the schema has a status column (see
-/// PrayerTimingRepository).
+/// "Late" is stored in the row (`days.late_prayers`) and synced.
 Future<void> showPrayerSheet(BuildContext context, TodayCubit cubit, Prayer prayer) {
   final s = cubit.state;
   final time = s.prayerTimes == null ? '' : TodayFormat.shortTime(s.prayerTimes![prayer]);

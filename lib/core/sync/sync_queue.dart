@@ -69,6 +69,10 @@ class DeadLetter {
 ///   an expired JWT triggers one session refresh + retry; only permanent
 ///   data errors (constraint, bad value, RLS, unknown column) leave the
 ///   queue, and they go to a dead-letter box instead of disappearing.
+/// * **Parked ops**: an upsert tagged `requiresColumn` writes a column whose
+///   migration may not be applied yet. If the server says the column is
+///   unknown, the op is parked (not dead-lettered, not blocking the queue)
+///   and retried every [parkRecheck] / app start, newest value per row wins.
 /// * **No lost wake-ups**: an op enqueued while a flush is running makes
 ///   that flush loop again instead of waiting for the next trigger.
 /// * **Per account**: each op remembers the user who wrote it; another
@@ -97,11 +101,16 @@ class SyncQueue {
 
   static const queueBox = 'sync_queue';
   static const deadBox = 'sync_dead_letters';
+  static const parkedBox = 'sync_parked';
   static const _metaBox = 'meta';
   static const _seqKey = 'sync_seq';
 
   static const minBackoff = Duration(seconds: 2);
   static const maxBackoff = Duration(minutes: 5);
+
+  /// How often parked ops (unknown column) are tried again. Also once per
+  /// app start: the first flush of a process always retries them.
+  static const parkRecheck = Duration(hours: 6);
 
   int? _seq;
   Future<void>? _running;
@@ -112,6 +121,11 @@ class SyncQueue {
   String? _lastError;
   Timer? _timer;
   Timer? _retryTimer;
+  DateTime? _lastUnpark;
+
+  /// `table.column` pairs the server rejected as unknown since the last
+  /// unpark: later ops needing them are parked without a request.
+  final _missingColumns = <String>{};
   final _status = StreamController<SyncStatus>.broadcast();
 
   // ------------------------------------------------------------------ status
@@ -147,18 +161,44 @@ class SyncQueue {
   bool isPending(String table, String column, String value) =>
       pendingValues(table, column).contains(value);
 
+  /// Ops waiting for a server migration (see [upsert] `requiresColumn`).
+  int get parkedCount => _store.keys(parkedBox).length;
+
+  /// Like [isPending], for parked ops: the row has a local value for a
+  /// column the server does not have yet.
+  bool isParked(String table, String column, String value) {
+    final uid = _remote.currentUserId;
+    return _store.values(parkedBox).any(
+          (op) =>
+              op['table'] == table &&
+              _belongsTo(op, uid) &&
+              (op['row'] as Map?)?[column]?.toString() == value,
+        );
+  }
+
   // ----------------------------------------------------------------- enqueue
 
   /// Queue an upsert of [row] into [table]. [onConflict] = comma separated
   /// key columns (e.g. `user_id,date` for `days`). Columns missing from
   /// [row] are left untouched on the server (PostgREST merge-duplicates), so
   /// a row can be sent as a patch: keys + changed columns only.
-  Future<void> upsert(String table, Map<String, dynamic> row, {String? onConflict}) =>
+  ///
+  /// [requiresColumn]: the row writes a column that may not exist on the
+  /// server yet (migration pending). Send such a column in its own op, with
+  /// its full value: an "unknown column" error then parks the op instead of
+  /// dead-lettering it, and a newer op for the same row replaces it.
+  Future<void> upsert(
+    String table,
+    Map<String, dynamic> row, {
+    String? onConflict,
+    String? requiresColumn,
+  }) =>
       _enqueue({
         'table': table,
         'action': SyncAction.upsert.name,
         'row': row,
         'on_conflict': ?onConflict,
+        'requires_column': ?requiresColumn,
       });
 
   /// Queue a delete of rows in [table] matching all of [match].
@@ -173,6 +213,9 @@ class SyncQueue {
     op['seq'] = seq;
     final uid = _remote.currentUserId;
     if (uid != null) op['uid'] = uid;
+    // This op carries the newest value: an older parked one must not
+    // replay over it later.
+    if (op['requires_column'] != null) await _store.delete(parkedBox, _parkKey(op));
     await _store.put(queueBox, _keyFor(seq), op);
     await _store.put(_metaBox, _seqKey, {'v': seq});
     _emit();
@@ -239,12 +282,21 @@ class SyncQueue {
     final uid = _remote.currentUserId;
     // No session (cold start before auth restore, or signed out): hold.
     if (uid == null) return true;
+    await _maybeUnpark();
     for (final entry in _ordered()) {
       final op = entry.value;
       if (!_belongsTo(op, uid)) continue; // another account's write: keep it
-      final outcome = await _send(op, uid);
+      final needs = _requirement(op);
+      final outcome = needs != null && _missingColumns.contains(needs)
+          ? const _Parked() // known missing: don't spend a request on it
+          : await _send(op, uid);
       switch (outcome) {
+        case _Parked():
+          if (needs != null) _missingColumns.add(needs);
+          await _store.put(parkedBox, _parkKey(op), op);
+          await _store.delete(queueBox, entry.key);
         case _Sent():
+          if (needs != null) await _store.delete(parkedBox, _parkKey(op));
           await _store.delete(queueBox, entry.key);
           _failures = 0;
           _retryAt = null;
@@ -269,6 +321,43 @@ class SyncQueue {
       }
     }
     return false;
+  }
+
+  /// `table.column` an op needs on the server, or null.
+  static String? _requirement(Map<String, dynamic> op) {
+    final col = op['requires_column'] as String?;
+    return col == null ? null : '${op['table']}.$col';
+  }
+
+  /// One parked op per (account, table, column, row key): newest wins.
+  static String _parkKey(Map<String, dynamic> op) {
+    final row = (op['row'] as Map?) ?? const {};
+    final keys = ((op['on_conflict'] as String?) ?? 'id')
+        .split(',')
+        .map((k) => k.trim())
+        .where((k) => k != 'user_id') // may be '' before the session is ready
+        .map((k) => row[k]);
+    return [op['uid'] ?? '', op['table'], op['requires_column'], ...keys].join('|');
+  }
+
+  /// Moves parked ops back into the queue once per process start and then
+  /// every [parkRecheck]. If the column is still missing, the first one
+  /// fails and parks the rest again without a request.
+  Future<void> _maybeUnpark() async {
+    final last = _lastUnpark;
+    if (last != null && _now().difference(last) < parkRecheck) return;
+    _lastUnpark = _now();
+    final parked = _store.entries(parkedBox);
+    if (parked.isEmpty) return;
+    _missingColumns.clear();
+    final ops = parked.values.toList()
+      ..sort((a, b) => (a['seq'] as int? ?? 0).compareTo(b['seq'] as int? ?? 0));
+    for (final op in ops) {
+      final seq = _nextSeq();
+      await _store.put(queueBox, _keyFor(seq), {...op, 'seq': seq}); // keeps its uid
+    }
+    await _store.put(_metaBox, _seqKey, {'v': _seq});
+    await _store.clear(parkedBox);
   }
 
   List<MapEntry<String, Map<String, dynamic>>> _ordered() {
@@ -306,6 +395,9 @@ class SyncQueue {
           // Still unauthorised after a refresh: the session is gone, wait.
           if (kind == SyncErrorKind.auth) kind = SyncErrorKind.transient;
         }
+      }
+      if (op['requires_column'] != null && isMissingColumnError(error)) {
+        return const _Parked();
       }
       return switch (kind) {
         SyncErrorKind.permanent => _Rejected(kind, error),
@@ -427,6 +519,11 @@ final class _Rejected extends _Outcome {
   const _Rejected(this.kind, this.error);
   final SyncErrorKind kind;
   final Object error;
+}
+
+/// The server lacks a column this op needs (migration not applied yet).
+final class _Parked extends _Outcome {
+  const _Parked();
 }
 
 final class _Retry extends _Outcome {

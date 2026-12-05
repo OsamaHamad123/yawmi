@@ -53,5 +53,13 @@ void main() {
     test('a column reset to null counts as a change', () {
       expect(changedColumns({'sleep_at': '23:00:00'}, {'sleep_at': null}), {'sleep_at': null});
     });
+
+    test('lists (JSON arrays) compare by content', () {
+      expect(changedColumns({'late_prayers': ['fajr']}, {'late_prayers': ['fajr']}), isEmpty);
+      expect(
+        changedColumns({'late_prayers': ['fajr']}, {'late_prayers': <String>[]}),
+        {'late_prayers': <String>[]},
+      );
+    });
   });
 }

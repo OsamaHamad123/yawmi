@@ -83,6 +83,7 @@ void main() {
       (i) async => days.cachedDay(i.positionalArguments.first as DateTime),
     );
     when(() => days.saveDay(any())).thenAnswer((_) async {});
+    when(days.migrateLegacyLateMarks).thenAnswer((_) async => 0);
     when(() => expenses.cachedForDate(any())).thenReturn([_expense('e1')]);
     when(() => expenses.fetchForDate(any())).thenAnswer((_) async => [_expense('e1')]);
     when(() => expenses.add(any())).thenAnswer((_) async {});
@@ -329,12 +330,58 @@ void main() {
       await cubit.close();
     });
 
-    test('late marks never reach the synced day row', () async {
+    test('a late mark is stored in the day row (late_prayers)', () async {
       cachedDay = DayLog.empty(_uid, _dec10);
       final cubit = await loaded();
-      await cubit.togglePrayer(Prayer.fajr);
+      await cubit.togglePrayer(Prayer.fajr); // 14:00: late
       final saved = verify(() => days.saveDay(captureAny())).captured.single as DayLog;
-      expect(saved.toJson().keys.where((k) => k.contains('late')), isEmpty);
+      expect(saved.fajr, isTrue);
+      expect(saved.latePrayers, ['fajr']);
+      expect(saved.toJson()['late_prayers'], ['fajr']);
+      await cubit.close();
+    });
+
+    test('unmarking a prayer, or marking it on time, clears its late mark', () async {
+      cachedDay = DayLog.empty(_uid, _dec10)
+          .copyWith(fajr: true, isha: true, latePrayers: ['fajr', 'isha']);
+      final cubit = await loaded();
+      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneLate);
+      await cubit.togglePrayer(Prayer.fajr); // unlog
+      expect(cubit.state.day.latePrayers, ['isha']);
+      expect(cubit.state.day.fajr, isFalse);
+      await cubit.setPrayer(Prayer.isha, done: true, late: false);
+      expect(cubit.state.day.latePrayers, isEmpty);
+      expect(cubit.state.statuses[Prayer.isha], PrayerStatus.doneOnTime);
+      await cubit.close();
+    });
+
+    test('late marks are read from the cached row on load', () async {
+      cachedDay = DayLog.empty(_uid, _dec10).copyWith(fajr: true, latePrayers: ['fajr']);
+      final cubit = await loaded();
+      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneLate);
+      await cubit.close();
+    });
+
+    test('load folds legacy late marks, then re-reads the cache', () async {
+      cachedDay = DayLog.empty(_uid, _dec10).copyWith(fajr: true);
+      when(days.migrateLegacyLateMarks).thenAnswer((_) async {
+        cachedDay = cachedDay.copyWith(latePrayers: ['fajr']);
+        return 1;
+      });
+      when(() => days.fetchDay(any())).thenAnswer((_) => Completer<DayLog>().future);
+      final cubit = build();
+      unawaited(cubit.load());
+      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneOnTime);
+      await pumpEventQueue();
+      verify(days.migrateLegacyLateMarks).called(1);
+      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneLate);
+      await cubit.close();
+    });
+
+    test('a failing legacy migration never blocks the refresh', () async {
+      when(days.migrateLegacyLateMarks).thenThrow(StateError('disk'));
+      final cubit = await loaded();
+      verify(() => days.fetchDay(_dec10)).called(1);
       await cubit.close();
     });
 

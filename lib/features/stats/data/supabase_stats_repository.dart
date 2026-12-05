@@ -39,12 +39,13 @@ class SupabaseStatsRepository implements StatsRepository {
       final pending = _pendingDayKeys();
       final fresh = <String, Map<String, dynamic>>{};
       for (final r in rows) {
-        final log = DayLog.fromJson(r);
-        final key = Dates.key(log.date);
+        final key = Dates.key(DayLog.fromJson(r).date);
         // A day edited offline (still in the SyncQueue) is newer locally than
         // on the server: overwriting it would undo the user's edit.
         if (pending.contains(key)) continue;
-        fresh[key] = log.toJson();
+        // fromServer: keeps local late marks while the server has no
+        // late_prayers column yet (migration 20261206000400).
+        fresh[key] = DayLog.fromServer(r, cached: _store.get(_box, key)).toJson();
       }
       await _store.putAll(_box, fresh);
     } catch (_) {

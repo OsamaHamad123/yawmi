@@ -19,7 +19,6 @@ import '../domain/day_repository.dart';
 import '../domain/expense_repository.dart';
 import '../domain/now_suggestion.dart';
 import '../domain/prayer_status.dart';
-import '../domain/prayer_timing_repository.dart';
 import 'today_state.dart';
 
 /// Result of logging a prayer from the NowCard / a shortcut.
@@ -43,13 +42,11 @@ class TodayCubit extends Cubit<TodayState> {
     required this._areas,
     required this._prayers,
     required this._notifications,
-    PrayerTimingRepository? timing,
     this._targets = const TodayTargets(),
     DateTime Function()? clock,
     DayClock? dayClock,
     Stream<DateTime>? dayUpdates,
-  }) : _timing = timing ?? MemoryPrayerTimingRepository(),
-       // Injectable "now" so tests can be 02:00 or 23:00 on demand.
+  }) : // Injectable "now" so tests can be 02:00 or 23:00 on demand.
        _clock = clock ?? DateTime.now,
        super(TodayState.initial(Dates.dateOnly((clock ?? DateTime.now)()))) {
     // Day rollover while open / on resume (see _rollOver).
@@ -71,7 +68,6 @@ class TodayCubit extends Cubit<TodayState> {
   final AreasRepository _areas;
   final PrayerTimesService _prayers;
   final NotificationScheduler _notifications;
-  final PrayerTimingRepository _timing;
   final TodayTargets _targets;
   final DateTime Function() _clock;
   static const _uuid = Uuid();
@@ -94,6 +90,18 @@ class TodayCubit extends Cubit<TodayState> {
   Future<void> load() {
     _lastLogical = Dates.logicalDate(_clock());
     _emitFromCache(_today);
+    return _migrateThenRefresh();
+  }
+
+  Future<void> _migrateThenRefresh() async {
+    try {
+      // v2.0 device-only late marks -> the synced row (no-op once done).
+      if (await _days.migrateLegacyLateMarks() > 0 && !isClosed) {
+        _emitFromCache(state.date, expenses: state.expenses);
+      }
+    } catch (_) {
+      // Never block Today on it; the keys stay and are retried next load.
+    }
     return refresh();
   }
 
@@ -212,7 +220,7 @@ class TodayCubit extends Cubit<TodayState> {
         maghrib: s.day.maghrib,
         isha: s.day.isha,
       ),
-      late: _timing.lateOn(s.date),
+      late: _lateOf(s.day),
     );
 
     NowSuggestion? suggestion;
@@ -323,6 +331,19 @@ class TodayCubit extends Cubit<TodayState> {
     unawaited(_notifications.onDayLogged(target));
   }
 
+  static Set<Prayer> _lateOf(DayLog d) => {
+    for (final p in Prayer.values)
+      if (d.latePrayers.contains(p.name)) p,
+  };
+
+  /// Sets [p]'s late mark in the row (`days.late_prayers`).
+  static DayLog _withLate(DayLog d, Prayer p, bool late) => d.copyWith(
+    latePrayers: DayLog.normalizeLate({
+      ...d.latePrayers.where((n) => n != p.name),
+      if (late) p.name,
+    }),
+  );
+
   static DayLog _withPrayer(DayLog d, Prayer p, bool v) => switch (p) {
     Prayer.fajr => d.copyWith(fajr: v),
     Prayer.dhuhr => d.copyWith(dhuhr: v),
@@ -341,12 +362,8 @@ class TodayCubit extends Cubit<TodayState> {
     final date = on ?? state.date;
     final isLate = done &&
         (late ?? PrayerTiming.isLate(p, _timesOn(date), _fajrAfter(date), _clock()));
-    // Started before the day write and not awaited first: the store updates
-    // its in-memory copy synchronously, so the optimistic emit below
-    // already shows on time / late without waiting for disk.
-    final mark = _timing.setLate(date, p, late: isLate);
-    await _edit(date, (d) => _withPrayer(d, p, done));
-    await mark;
+    // One row edit: unlogging also clears the late mark.
+    await _edit(date, (d) => _withLate(_withPrayer(d, p, done), p, isLate));
   }
 
   /// "صلّيت ✓" from the NowCard or a shortcut: [prayer] null = the prayer

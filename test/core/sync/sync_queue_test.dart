@@ -298,4 +298,77 @@ void main() {
     expect(store.get('days', 'd1'), isNull);
     q.dispose();
   });
+
+  group('ops needing a column that may not exist yet', () {
+    test('an untagged op with an unknown column still dead-letters', () async {
+      final q = queue();
+      remote.nextErrors.add(pg('PGRST204'));
+      await q.upsert('days', {'date': 'd1', 'x': 1}, onConflict: 'user_id,date');
+      await settle(q);
+      expect(q.deadLetterCount, 1);
+      expect(q.parkedCount, 0);
+      q.dispose();
+    });
+
+    test('a tagged op parks on 42703 and does not block later ops', () async {
+      final q = queue();
+      remote.nextErrors.add(pg('42703'));
+      await q.upsert(
+        'days',
+        {
+          'date': 'd1',
+          'late_prayers': ['fajr'],
+        },
+        onConflict: 'user_id,date',
+        requiresColumn: 'late_prayers',
+      );
+      await q.upsert('days', {'date': 'd1', 'gym': true}, onConflict: 'user_id,date');
+      await settle(q);
+      expect(q.parkedCount, 1);
+      expect(q.deadLetterCount, 0);
+      expect(q.pendingCount, 0);
+      expect(remote.sentRows.single, {'date': 'd1', 'gym': true});
+      q.dispose();
+    });
+
+    test('other errors on a tagged op follow the normal rules', () async {
+      final q = queue();
+      remote.nextErrors.add(pg('23514')); // check violation
+      await q.upsert(
+        'days',
+        {
+          'date': 'd1',
+          'late_prayers': ['x'],
+        },
+        onConflict: 'user_id,date',
+        requiresColumn: 'late_prayers',
+      );
+      await settle(q);
+      expect(q.deadLetterCount, 1);
+      expect(q.parkedCount, 0);
+      q.dispose();
+    });
+
+    test("another account's parked op is not sent", () async {
+      var q = queue();
+      remote.nextErrors.add(pg('PGRST204'));
+      await q.upsert(
+        'days',
+        {
+          'date': 'd1',
+          'late_prayers': ['fajr'],
+        },
+        onConflict: 'user_id,date',
+        requiresColumn: 'late_prayers',
+      );
+      await settle(q);
+      q.dispose();
+      remote.currentUserId = 'u2';
+      q = queue();
+      await settle(q);
+      expect(remote.sentRows, isEmpty);
+      expect(q.pendingCount, 1); // back in the queue, held for u1
+      q.dispose();
+    });
+  });
 }

@@ -57,7 +57,13 @@ class SupabaseDayRepository implements DayRepository {
         await _store.delete(_box, key);
         return cachedDay(date);
       }
-      final day = DayLog.fromJson(row);
+      // Keeps local late marks when the server has no late_prayers column
+      // yet, or when our late write is parked waiting for it.
+      final day = DayLog.fromServer(
+        row,
+        cached: _store.get(_box, key),
+        keepLocalLate: _sync.isParked(_table, 'date', key),
+      );
       await _store.put(_box, key, day.toJson());
       return day;
     } catch (_) {
@@ -79,11 +85,61 @@ class SupabaseDayRepository implements DayRepository {
     final changes = changedColumns(previous, row)
       ..remove('user_id')
       ..remove('date');
-    if (previous != null && changes.isEmpty) return;
-    await _sync.upsert(
-      _table,
-      {'user_id': row['user_id'], 'date': key, ...changes},
-      onConflict: 'user_id,date',
-    );
+    final lateChanged = changes.containsKey(DayLog.lateColumn);
+    final late = changes.remove(DayLog.lateColumn);
+    final keys = {'user_id': row['user_id'], 'date': key};
+    // A brand-new row is still created even if only "late" changed.
+    if (changes.isNotEmpty || previous == null) {
+      await _sync.upsert(_table, {...keys, ...changes}, onConflict: 'user_id,date');
+    }
+    // late_prayers travels alone: until its migration is applied the server
+    // rejects it as an unknown column, and that must not dead-letter the
+    // prayer/quran/... columns. The queue parks it and retries later.
+    if (lateChanged && (previous != null || (late as List).isNotEmpty)) {
+      await _upsertLate(keys, late);
+    }
   }
+
+  Future<void> _upsertLate(Map<String, dynamic> keys, Object? late) => _sync.upsert(
+        _table,
+        {...keys, DayLog.lateColumn: late},
+        onConflict: 'user_id,date',
+        requiresColumn: DayLog.lateColumn,
+      );
+
+  @override
+  Future<int> migrateLegacyLateMarks() async {
+    var migrated = 0;
+    final legacy = _store
+        .keys(_legacyBox)
+        .where((k) => k.startsWith(_legacyPrefix))
+        .toList();
+    for (final storeKey in legacy) {
+      final dateKey = storeKey.substring(_legacyPrefix.length);
+      final raw = _store.get(_legacyBox, storeKey)?['late'];
+      final names = raw is List ? raw.map((e) => e.toString()).toSet() : <String>{};
+      final date = DateTime.tryParse(dateKey);
+      if (date != null && names.isNotEmpty) {
+        final cached = _store.get(_box, dateKey);
+        if (cached != null) {
+          final day = DayLog.fromJson(cached);
+          final merged = DayLog.normalizeLate({...day.latePrayers, ...names});
+          // Already folded (a crash before the key was deleted): no-op.
+          await saveDay(day.copyWith(latePrayers: merged));
+        } else {
+          // Not cached (rare): send it, leave the cache to the next pull.
+          await _upsertLate({'user_id': _uid, 'date': dateKey}, DayLog.normalizeLate(names));
+        }
+        migrated++;
+      }
+      await _store.delete(_legacyBox, storeKey);
+    }
+    return migrated;
+  }
+
+  // v2.0 kept late marks device-only: settings box, `today.late.<date>`,
+  // value `{"late": ["fajr", ...]}`. Folded into the row on load.
+  static const _legacyBox = 'settings';
+  static const _legacyPrefix = 'today.late.';
 }
+

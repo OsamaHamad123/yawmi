@@ -12,4 +12,9 @@ abstract interface class DayRepository {
 
   /// Writes the cache immediately, then queues the upsert to Supabase.
   Future<void> saveDay(DayLog day);
+
+  /// One-time fold of the device-only late marks of v2.0 (settings keys
+  /// `today.late.<date>`) into the day rows, then deletes the keys.
+  /// Idempotent. Returns how many dates were folded.
+  Future<int> migrateLegacyLateMarks();
 }
