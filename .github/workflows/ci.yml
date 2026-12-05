@@ -3,6 +3,16 @@ on:
   push:
     branches: [main]
   pull_request:
+
+# Least privilege: CI only needs to read the code.
+permissions:
+  contents: read
+
+# A new push to the same branch/PR cancels the run that is now outdated.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
@@ -16,5 +26,51 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
+      # Generated freezed/json files are committed, so regenerating them must
+      # be a no-op. If this fails, run build_runner locally and commit.
+      - name: Generated files are up to date
+        run: |
+          changed="$(git status --porcelain -- '*.g.dart' '*.freezed.dart')"
+          if [ -n "$changed" ]; then
+            echo "::error::Generated files are stale. Run: dart run build_runner build --delete-conflicting-outputs"
+            echo "$changed"
+            git --no-pager diff --stat -- '*.g.dart' '*.freezed.dart'
+            exit 1
+          fi
       - run: flutter analyze
       - run: flutter test
+
+  # Date logic (logical day, program week, prayer times, DST in Egypt) must
+  # hold in the user's real timezone, not just UTC on the runner.
+  test-cairo-tz:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Africa/Cairo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: true
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - name: Show timezone
+        run: date
+      - run: flutter test
+
+  # Public repo: block accidental commits of keys, keystore passwords, etc.
+  secret-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # gitleaks-action lists the PR's commits through the API.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so every commit in the push/PR is scanned.
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

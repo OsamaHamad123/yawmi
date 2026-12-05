@@ -52,7 +52,9 @@ env/*.json
 !env/example.json
 *.jks
 *.keystore
-android/key.properties
+*.p12
+**/key.properties
+*.keystore.base64
 # Personal planning docs stay local (public repo; see README "Data & privacy")
 docs/CONTEXT.md
 docs/roadmaps/
