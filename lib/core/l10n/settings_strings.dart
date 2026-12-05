@@ -114,6 +114,38 @@ abstract final class SettingsStrings {
   static const stay = 'خليني';
   static const signOutFailed = 'ما زبط تسجيل الخروج';
 
+  // الخصوصية والأمان (WS-Q: app lock, backup, delete account)
+  static const privacySection = 'الخصوصية والأمان';
+  static const appLock = 'قفل بالبصمة';
+  static const appLockHint = 'لما تفتح التطبيق، وبعد ٥ دقايق برّا';
+  static const appLockUnavailable = 'جهازك ما فيه بصمة ولا قفل شاشة';
+  static const appLockReason = 'افتح دأب';
+  static const appLockConfirmReason = 'أكّد إنك إنت لتفعّل القفل';
+  static const appLockLocked = 'دأب مقفول';
+  static const appLockUnlock = 'افتح';
+
+  static const backup = 'نسخة احتياطية';
+  static const backupHint = 'ملف واحد فيه كل بياناتك من السيرفر';
+  static const restore = 'رجّع من نسخة احتياطية';
+  static const restoreHint = 'بيدمج الملف مع بياناتك، ما بيمسح شي';
+  static const backupOffline = 'ما قدرنا نوصل للسيرفر، جرّب لما يرجع النت';
+  static const backupFailed = 'ما زبطت النسخة الاحتياطية، جرّب كمان مرة';
+  static const restoreBadFile = 'هالملف مش نسخة احتياطية من دأب';
+  static const restoreFailed = 'ما زبط الاسترجاع، جرّب كمان مرة';
+  static String restored(int n) => 'رجّعنا ${writes(n)}';
+  static const backupSubject = 'نسخة احتياطية من دأب';
+
+  static const deleteAccount = 'احذف حسابي';
+  static const deleteAccountHint = 'بيمسح كل بياناتك من السيرفر ومن الجهاز';
+  static const deleteAccountTitle = 'حذف الحساب نهائي';
+  static const deleteAccountBody =
+      'رح ينمسح حسابك وكل شي سجّلته: الأيام، المصاريف، الدخل، المهام والخطة. ما في رجعة. إذا بدك نسخة، اعمل نسخة احتياطية قبل.';
+  static const deleteAccountConfirmWord = 'احذف';
+  static const deleteAccountTypeHint = 'اكتب «احذف» لتأكّد';
+  static const deleteAccountConfirm = 'احذف كل شي';
+  static const deleteAccountOffline = 'ما قدرنا نوصل للسيرفر، ما انحذف شي. جرّب لما يرجع النت';
+  static const deleteAccountFailed = 'ما زبط الحذف، ما انحذف شي. جرّب كمان مرة';
+
   // Counted nouns
   static String writes(int n) => _plural(n, 'تسجيل', 'تسجيلين', 'تسجيلات');
   static String categories(int n) => _plural(n, 'نوع', 'نوعين', 'أنواع');

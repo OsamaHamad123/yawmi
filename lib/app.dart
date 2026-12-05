@@ -10,6 +10,8 @@ import 'core/router/app_router.dart';
 import 'core/router/quick_log.dart';
 import 'core/sync/sync_queue.dart';
 import 'core/theme/app_theme.dart';
+import 'features/app_lock/presentation/app_lock_cubit.dart';
+import 'features/app_lock/presentation/app_lock_gate.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/onboarding/domain/onboarding_repository.dart';
 
@@ -59,6 +61,10 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       routerConfig: _router,
+      // Biometric app lock (optional, Settings): covers every route.
+      builder: sl.isRegistered<AppLockCubit>()
+          ? (context, child) => AppLockGate(cubit: sl<AppLockCubit>(), child: child!)
+          : null,
     );
   }
 }
