@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Daab launcher + splash colors (docs/redesign/04-brand.md §4).
+     Mirrors lib/core/design_system/tokens/palette.dart. -->
 <resources>
-    <color name="yawmi_teal">#0F5C55</color>
-    <color name="yawmi_coral">#D9502F</color>
-    <color name="yawmi_sand">#F4F1EA</color>
-    <color name="yawmi_night">#111614</color>
-    <color name="ic_launcher_background">#0F5C55</color>
+    <color name="daab_paper">#F6F4EF</color>
+    <color name="daab_night">#0F1117</color>
+    <color name="daab_indigo_deep">#2C2F7E</color>
+    <color name="daab_amber">#E9A23B</color>
+    <!-- Follows the system theme: values-night/yawmi_colors.xml overrides it. -->
+    <color name="splash_background">@color/daab_paper</color>
+    <color name="ic_launcher_background">@color/daab_indigo_deep</color>
 </resources>
