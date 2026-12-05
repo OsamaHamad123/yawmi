@@ -1,5 +1,5 @@
--- NOT APPLIED YET. Apply with the Supabase MCP `apply_migration`, or paste
--- into the SQL editor. Verify afterwards:
+-- APPLIED 2026-12-05 via Supabase MCP.
+-- Verify:
 --   select column_name, data_type, column_default
 --   from information_schema.columns
 --   where table_schema = 'public' and table_name = 'days' and column_name = 'english_checks';
