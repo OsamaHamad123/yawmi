@@ -1,4 +1,4 @@
--- APPLIED 2026-12-05 (Supabase MCP apply_migration). Until it is, the app keeps `tarawih` on the device: the
+-- APPLIED 2026-12-05 (Supabase MCP apply_migration). Before that, the app kept `tarawih` on the device: the
 -- column is sent in its own upsert tagged `requiresColumn`, and the
 -- SyncQueue parks it (instead of dead-lettering it) while the server says
 -- the column is unknown. Applying late loses nothing.
