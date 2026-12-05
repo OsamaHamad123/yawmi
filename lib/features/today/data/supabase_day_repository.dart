@@ -92,7 +92,7 @@ class SupabaseDayRepository implements DayRepository {
       ..remove('user_id')
       ..remove('date');
     // Gated columns (late_prayers, english_checks, main_task, main_task_done,
-    // energy) each travel alone: until their migration is applied the server
+    // energy, tarawih) each travel alone: until their migration is applied the server
     // rejects them as unknown columns, and that must not dead-letter the
     // prayer/quran/... columns. The queue parks such an op and retries it.
     final gated = {

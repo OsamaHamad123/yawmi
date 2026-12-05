@@ -34,6 +34,7 @@ _DayLog _$DayLogFromJson(Map<String, dynamic> json) => _DayLog(
   mainTask: json['main_task'] as String?,
   mainTaskDone: json['main_task_done'] as bool? ?? false,
   energy: (json['energy'] as num?)?.toInt(),
+  tarawih: json['tarawih'] as bool? ?? false,
   updatedAt: json['updated_at'] == null
       ? null
       : DateTime.parse(json['updated_at'] as String),
@@ -59,4 +60,5 @@ Map<String, dynamic> _$DayLogToJson(_DayLog instance) => <String, dynamic>{
   'main_task': instance.mainTask,
   'main_task_done': instance.mainTaskDone,
   'energy': instance.energy,
+  'tarawih': instance.tarawih,
 };

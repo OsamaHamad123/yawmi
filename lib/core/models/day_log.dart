@@ -53,6 +53,10 @@ abstract class DayLog with _$DayLog {
     /// Self-rated energy 1..5 (B10), null = not answered.
     int? energy,
 
+    /// Tarawih prayed tonight (F4 Ramadan mode), a plain yes/no. Column
+    /// from migration 20261208000100; synced like [latePrayers].
+    @Default(false) bool tarawih,
+
     /// Set by a DB trigger; never sent.
     @JsonKey(includeToJson: false) DateTime? updatedAt,
   }) = _DayLog;
@@ -74,6 +78,9 @@ abstract class DayLog with _$DayLog {
   /// Column name of [englishChecks] (migration 20261207000200).
   static const englishChecksColumn = 'english_checks';
 
+  /// Column name of [tarawih] (migration 20261208000100).
+  static const tarawihColumn = 'tarawih';
+
   /// Columns added after the init schema whose migration may not be applied
   /// on the server yet. Each one is synced in its own upsert tagged
   /// `requiresColumn`, so a missing column parks that op instead of
@@ -84,6 +91,7 @@ abstract class DayLog with _$DayLog {
     mainTaskColumn,
     mainTaskDoneColumn,
     energyColumn,
+    tarawihColumn,
   ];
 
   /// Max length of [mainTask] (the DB checks 200; the UI stays well below).
@@ -129,5 +137,6 @@ abstract class DayLog with _$DayLog {
       focusSessions == 0 &&
       englishMinutes == 0 &&
       englishChecks.isEmpty &&
+      !tarawih &&
       (note == null || note!.isEmpty);
 }
