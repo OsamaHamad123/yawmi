@@ -8,6 +8,7 @@ library;
 import 'digits.dart';
 
 export 'digits.dart';
+export 'home_widget_strings.dart';
 export 'money_strings.dart';
 export 'notifications_strings.dart';
 export 'onboarding_strings.dart';

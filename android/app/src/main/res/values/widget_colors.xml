@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget colors (light). Mirrors palette.dart; the dark set is
+     in values-night/widget_colors.xml. Referenced from layouts/drawables only,
+     so the launcher resolves them with the current day/night mode. -->
+<resources>
+    <color name="daab_widget_bg">#FFFFFFFF</color>
+    <color name="daab_widget_chip">#FFEEEBE3</color>
+    <color name="daab_widget_outline">#FFC9C4B8</color>
+    <color name="daab_widget_ink">#FF14171F</color>
+    <color name="daab_widget_muted">#FF5B6172</color>
+    <color name="daab_widget_primary">#FF3B3F9E</color>
+    <color name="daab_widget_on_primary">#FFFFFFFF</color>
+    <!-- "Now" only (the prayer that is due); never used for text. -->
+    <color name="daab_widget_amber">#FFE9A23B</color>
+</resources>

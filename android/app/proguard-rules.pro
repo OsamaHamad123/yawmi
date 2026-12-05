@@ -32,6 +32,11 @@
 # AppWidgetProviders / receivers are referenced from the manifest (kept by AAPT
 # rules automatically); keep the plugin's background callback classes too.
 -keep class es.antonborri.home_widget.** { *; }
+# Our widget providers: the manifest keeps them, but Dart also names them as
+# strings (HomeWidgetGateway.providers → Class.forName in the plugin), so
+# their names must never be obfuscated. Widget resources are all referenced
+# through R / XML, so resource shrinking keeps them without res/raw/keep.xml.
+-keep class com.osamahamad.yawmi.widget.** { *; }
 
 # --- Flutter deferred components (Play Core) ------------------------------------
 # The Flutter embedding references Play Core classes we don't ship.

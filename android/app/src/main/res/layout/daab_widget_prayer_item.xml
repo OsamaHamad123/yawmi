@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One prayer in the medium/large widget row. Added 5 times at runtime with
+     RemoteViews.addView (DaabPrayerRow.kt), so ids stay unique per child.
+     The whole cell is the tap target (≥ 48dp tall). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/daab_prayer_item"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:minHeight="48dp"
+    android:orientation="vertical">
+
+    <ImageView
+        android:id="@+id/daab_prayer_dot"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:background="@drawable/daab_widget_dot_todo"
+        android:importantForAccessibility="no"
+        android:padding="4dp"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/daab_prayer_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:maxLines="1"
+        android:text="@string/daab_widget_preview_prayer"
+        android:textColor="@color/daab_widget_ink"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/daab_prayer_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:text="@string/daab_widget_preview_time"
+        android:textColor="@color/daab_widget_muted"
+        android:textSize="10sp"
+        android:visibility="gone" />
+</LinearLayout>

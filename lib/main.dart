@@ -13,6 +13,7 @@ import 'core/storage/local_store.dart';
 import 'core/sync/sync_queue.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/auth/domain/auth_repository.dart';
+import 'features/home_widget/data/home_widget_sync.dart';
 import 'features/notifications/data/notification_action_handler.dart';
 import 'features/notifications/domain/notification_scheduler.dart';
 import 'features/notifications/notifications_lifecycle.dart';
@@ -58,6 +59,8 @@ Future<void> _warmUp() async {
   // + permission request after the first sign-in. See lib/core/background.
   await BackgroundJobs.init();
   sl<NotificationsLifecycle>().start();
+  // Home-screen widget: follows Today + auth, handles widget taps.
+  unawaited(sl<HomeWidgetSync>().start());
   if (!sl<AuthRepository>().isSignedIn) return;
   await Future.wait([
     sync.flush(),
