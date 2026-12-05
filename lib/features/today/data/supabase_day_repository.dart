@@ -142,4 +142,3 @@ class SupabaseDayRepository implements DayRepository {
   static const _legacyBox = 'settings';
   static const _legacyPrefix = 'today.late.';
 }
-
