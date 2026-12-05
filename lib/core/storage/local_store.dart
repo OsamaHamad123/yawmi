@@ -49,6 +49,9 @@ class LocalStore {
     'area_counters',
     'wins',
     'body_checkins',
+    // Weekly focus from the Friday planning ritual (H6): see
+    // supabase_week_focus_repository.
+    'week_plans',
     // Custom yes/no habits (B12): see custom_habits_repository.
     'habits',
     'habit_checks',

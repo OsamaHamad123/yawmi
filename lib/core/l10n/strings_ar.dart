@@ -21,6 +21,7 @@ export 'roadmap_strings.dart';
 export 'settings_strings.dart';
 export 'stats_strings.dart';
 export 'today_strings.dart';
+export 'week_plan_strings.dart';
 export 'week_strings.dart';
 export 'weekly_log_strings.dart';
 

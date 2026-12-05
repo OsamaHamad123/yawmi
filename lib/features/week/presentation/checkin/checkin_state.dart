@@ -3,18 +3,21 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/l10n/week_strings.dart';
 import '../../../../core/program/area.dart';
 import '../../../weekly_log/domain/checkin_extras.dart';
+import '../../domain/task.dart';
 import '../../domain/weekly_checkin.dart';
 import '../../domain/weekly_review.dart';
 
 /// A next-week roadmap item that can become a focus pick.
 class FocusOption extends Equatable {
-  const FocusOption({required this.title, required this.areaId});
+  const FocusOption({required this.id, required this.title, required this.areaId});
 
+  /// `roadmap_items.id`: what the weekly plan (H6) stores.
+  final String id;
   final String title;
   final String areaId;
 
   @override
-  List<Object?> get props => [title, areaId];
+  List<Object?> get props => [id, title, areaId];
 }
 
 enum CheckinStatus { loading, editing, saving, saved, error }
@@ -32,10 +35,13 @@ enum CheckinStep {
   /// G3: monthly, on the first Friday of a month.
   body,
   obstacles,
-  focus;
+  focus,
+
+  /// H6: carry this week's open free tasks over to next week.
+  carryOver;
 
   /// Steps that may be skipped with nothing filled ("تخطّي").
-  bool get optional => this == counters || this == body;
+  bool get optional => this == counters || this == body || this == carryOver;
 }
 
 class CheckinState extends Equatable {
@@ -49,6 +55,8 @@ class CheckinState extends Equatable {
     this.counterAreas = const [],
     this.bodyMonth,
     this.extras = const CheckinExtras(),
+    this.carryOptions = const [],
+    this.carry = const [],
   });
 
   static const maxFocus = 3;
@@ -75,6 +83,12 @@ class CheckinState extends Equatable {
   final DateTime? bodyMonth;
   final CheckinExtras extras;
 
+  /// H6: this week's open free tasks (empty = no carry-over step).
+  final List<Task> carryOptions;
+
+  /// Ids of [carryOptions] to move to next week on finish.
+  final List<String> carry;
+
   List<CheckinStep> get stepKinds => [
     CheckinStep.numbers,
     CheckinStep.wins,
@@ -82,6 +96,7 @@ class CheckinState extends Equatable {
     if (bodyMonth != null) CheckinStep.body,
     CheckinStep.obstacles,
     CheckinStep.focus,
+    if (carryOptions.isNotEmpty) CheckinStep.carryOver,
   ];
 
   int get stepCount => stepKinds.length;
@@ -95,6 +110,7 @@ class CheckinState extends Equatable {
   bool get canSkip => switch (current) {
     CheckinStep.counters => !extras.hasCountersFor(counterAreas.map((a) => a.id)),
     CheckinStep.body => !extras.hasBody,
+    CheckinStep.carryOver => carry.isEmpty,
     _ => false,
   };
 
@@ -117,6 +133,7 @@ class CheckinState extends Equatable {
     int? step,
     WeeklyCheckin? checkin,
     CheckinExtras? extras,
+    List<String>? carry,
   }) => CheckinState(
     status: status ?? this.status,
     step: step ?? this.step,
@@ -127,6 +144,8 @@ class CheckinState extends Equatable {
     counterAreas: counterAreas,
     bodyMonth: bodyMonth,
     extras: extras ?? this.extras,
+    carryOptions: carryOptions,
+    carry: carry ?? this.carry,
   );
 
   @override
@@ -140,5 +159,7 @@ class CheckinState extends Equatable {
     counterAreas,
     bodyMonth,
     extras,
+    carryOptions,
+    carry,
   ];
 }

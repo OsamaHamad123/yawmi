@@ -15,6 +15,7 @@ import 'widgets/area_items_group.dart';
 import 'widgets/checkin_card.dart';
 import 'widgets/free_tasks_section.dart';
 import 'widgets/review_card.dart';
+import 'widgets/week_focus_card.dart';
 import 'widgets/week_header.dart';
 
 class WeekPage extends StatelessWidget {
@@ -70,6 +71,16 @@ class _WeekBody extends StatelessWidget {
         ),
         children: [
           WeekHeader(position: position, done: state.doneCount, total: state.totalCount),
+          // H1: last Friday's picks (H6) come first.
+          if (state.focus.isNotEmpty) ...[
+            gap,
+            WeekFocusCard(
+              items: state.focus,
+              statusOf: state.statusOf,
+              metrics: metrics,
+              onCycleStatus: started ? cubit.cycleStatus : null,
+            ),
+          ],
           if (state.showCheckinCard) ...[gap, CheckinCard(onStart: () => _openCheckin(context))],
           if (state.review != null) ...[gap, ReviewCard(review: state.review!)],
           if (started && state.allDone) ...[

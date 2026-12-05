@@ -11,6 +11,7 @@ import '../../stats/domain/stats_repository.dart';
 import '../domain/reviews_repository.dart';
 import '../domain/task.dart';
 import '../domain/tasks_repository.dart';
+import '../domain/week_focus_repository.dart';
 import '../domain/week_log_stats.dart';
 import '../domain/week_plan.dart';
 import '../domain/weekly_checkin.dart';
@@ -26,6 +27,7 @@ class WeekCubit extends Cubit<WeekState> {
     this._days, {
     DateTime Function()? today,
     DateTime Function()? now,
+    this._focus,
   }) : _today = today ?? Dates.today,
        _now = now ?? DateTime.now,
        super(const WeekState()) {
@@ -51,6 +53,9 @@ class WeekCubit extends Cubit<WeekState> {
   /// Read-only `days` access (owned by Today, cached by Stats): the item
   /// metrics need the week's logs, nothing else.
   final StatsRepository _days;
+
+  /// H1: the focus picked last Friday. Null in tests that don't use it.
+  final WeekFocusRepository? _focus;
   final DateTime Function() _today;
   final DateTime Function() _now;
   late final StreamSubscription<void> _progressSub;
@@ -71,6 +76,7 @@ class WeekCubit extends Cubit<WeekState> {
         _tasks.refreshForWeek(weekStart),
         _reviews.refresh(weekStart),
         _days.refreshDays(weekStart, Dates.addDays(weekStart, 6)),
+        ?_focus?.refresh(weekStart),
       ]);
       // A refreshed profile may move program_start → different week.
       final fresh = _position();
@@ -79,6 +85,7 @@ class WeekCubit extends Cubit<WeekState> {
           _tasks.refreshForWeek(fresh.weekStart),
           _reviews.refresh(fresh.weekStart),
           _days.refreshDays(fresh.weekStart, Dates.addDays(fresh.weekStart, 6)),
+          ?_focus?.refresh(fresh.weekStart),
         ]);
       }
     } catch (_) {
@@ -120,6 +127,23 @@ class WeekCubit extends Cubit<WeekState> {
     await _tasks.restore(task);
   }
 
+  /// H3: moves an open task to next week (next Sunday). Returns the moved
+  /// task, or null when there is no week yet.
+  Future<Task?> moveTaskToNextWeek(Task task) async {
+    final pos = state.position;
+    if (pos == null) return null;
+    emit(state.copyWith(tasks: state.tasks.where((t) => t.id != task.id).toList()));
+    return _tasks.moveToWeek(task, Dates.addDays(pos.weekStart, 7));
+  }
+
+  /// Undo of [moveTaskToNextWeek]: [task] as it was before the move.
+  Future<void> undoMoveTask(Task task) async {
+    final tasks = [...state.tasks.where((t) => t.id != task.id), task]
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    emit(state.copyWith(tasks: tasks));
+    await _tasks.moveToWeek(task, task.weekStart);
+  }
+
   WeekPosition _position() =>
       WeekPosition.of(ProgramCalendar(_profile.current().programStart), _today());
 
@@ -127,7 +151,8 @@ class WeekCubit extends Cubit<WeekState> {
     final pos = _position();
     final all = _areas.cached();
     final active = WeekPlan.activeAreas(all, pos.phase);
-    final items = WeekPlan.itemsForWeek(_roadmap.cachedItems(), pos.week);
+    final allItems = _roadmap.cachedItems();
+    final items = WeekPlan.itemsForWeek(allItems, pos.week);
     final groups = [
       for (final area in active)
         AreaItems(area: area, items: items.where((i) => i.areaId == area.id).toList()),
@@ -140,6 +165,7 @@ class WeekCubit extends Cubit<WeekState> {
       groups: groups,
       progress: _roadmap.cachedProgress(),
       tasks: _tasks.cachedForWeek(pos.weekStart),
+      focus: WeekPlan.focusItems(allItems, _focus?.cached(pos.weekStart)?.focusItemIds),
       review: _reviews.cached(pos.weekStart),
       stats: WeekLogStats.of(
         weekStart: pos.weekStart,

@@ -78,7 +78,8 @@ void main() {
     act: (c) => c.load(),
     verify: (c) {
       final s = c.state;
-      expect(s.stepKinds, CheckinStep.values);
+      // Every step except the H6 carry-over (no tasks repository here).
+      expect(s.stepKinds, CheckinStep.values.where((k) => k != CheckinStep.carryOver));
       expect(s.counterAreas.map((a) => a.id), ['business', 'content']); // english: phase 2
       expect(s.bodyMonth, DateTime(2027));
       expect(log.refreshes, 1);

@@ -61,4 +61,12 @@ abstract final class WeekPlan {
         )
         .toList();
   }
+
+  /// H1: the roadmap items behind the weekly focus [ids], in the order
+  /// picked. Unknown ids (an item removed from the plan) are skipped.
+  static List<RoadmapItem> focusItems(List<RoadmapItem> items, List<String>? ids) {
+    if (ids == null || ids.isEmpty) return const [];
+    final byId = {for (final i in items) i.id: i};
+    return [for (final id in ids) ?byId[id]];
+  }
 }
