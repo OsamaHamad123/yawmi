@@ -5,6 +5,7 @@ import 'data/supabase_reviews_repository.dart';
 import 'data/supabase_tasks_repository.dart';
 import 'domain/cached_open_tasks_counter.dart';
 import 'domain/open_tasks_counter.dart';
+import 'domain/open_week_titles.dart';
 import 'domain/reviews_repository.dart';
 import 'domain/tasks_repository.dart';
 import 'presentation/checkin/checkin_cubit.dart';
@@ -21,7 +22,11 @@ void registerWeekFeature(GetIt sl) {
     ..registerLazySingleton<ReviewsRepository>(
       () => SupabaseReviewsRepository(sl(), sl(), sl(), sl()),
     )
-    ..registerLazySingleton<OpenTasksCounter>(() => CachedOpenTasksCounter(sl(), sl(), sl(), sl()))
+    ..registerLazySingleton<CachedOpenTasksCounter>(
+      () => CachedOpenTasksCounter(sl(), sl(), sl(), sl()),
+    )
+    ..registerLazySingleton<OpenTasksCounter>(() => sl<CachedOpenTasksCounter>())
+    ..registerLazySingleton<OpenWeekTitles>(() => sl<CachedOpenTasksCounter>())
     ..registerFactory<WeekCubit>(() => WeekCubit(sl(), sl(), sl(), sl(), sl(), sl()))
     ..registerFactory<CheckinCubit>(() => CheckinCubit(sl(), sl(), sl(), sl(), sl()));
 
