@@ -23,6 +23,9 @@ class SupabaseMoneyRepository implements MoneyRepository {
   static const _income = 'income';
 
   @override
+  late final Stream<void> changes = _store.watch(const [_expenses, _income, 'profile']);
+
+  @override
   String get userId => _auth.userId ?? '';
 
   @override
@@ -39,11 +42,8 @@ class SupabaseMoneyRepository implements MoneyRepository {
       .toList();
 
   @override
-  List<Income> cachedIncome(DateTime from, DateTime to) => _store
-      .values(_income)
-      .map(Income.fromJson)
-      .where((i) => _inRange(i.date, from, to))
-      .toList();
+  List<Income> cachedIncome(DateTime from, DateTime to) =>
+      _store.values(_income).map(Income.fromJson).where((i) => _inRange(i.date, from, to)).toList();
 
   @override
   Future<List<Expense>> refreshExpenses(DateTime from, DateTime to) async {

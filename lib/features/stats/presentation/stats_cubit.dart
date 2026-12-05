@@ -10,20 +10,25 @@ import '../domain/stats_repository.dart';
 import 'stats_state.dart';
 
 class StatsCubit extends Cubit<StatsState> {
-  /// [localChanges]: see MoneyCubit. Any local write (a prayer logged on
-  /// Today) re-reads the cache so the Progress tab is never stale.
+  /// Listens to [StatsRepository.changes] (see MoneyCubit): a prayer logged
+  /// on Today or a pull by another screen re-reads the cache, debounced by
+  /// [refreshDebounce], so the Progress tab is never stale.
   StatsCubit(
     this._repo, {
     DateTime Function()? today,
-    Stream<Object?>? localChanges,
-  })  : _today = today ?? Dates.today,
-        super(const StatsState()) {
-    _changes = localChanges?.listen((_) => _reloadCache());
+    Duration refreshDebounce = const Duration(milliseconds: 200),
+  }) : _today = today ?? Dates.today,
+       super(const StatsState()) {
+    _changes = _repo.changes.listen((_) {
+      _debounce?.cancel();
+      _debounce = Timer(refreshDebounce, _reloadCache);
+    });
   }
 
   final StatsRepository _repo;
   final DateTime Function() _today;
-  StreamSubscription<Object?>? _changes;
+  late final StreamSubscription<void> _changes;
+  Timer? _debounce;
 
   /// Habit strength needs more history than the 30-day view. ~4 months
   /// of tiny rows is cheap.
@@ -54,11 +59,11 @@ class StatsCubit extends Cubit<StatsState> {
   void setPeriod(int period) => _emit(period);
 
   static bool Function(DayLog) _rule(StatsHabit h) => switch (h) {
-        StatsHabit.prayers => (d) => d.prayersDone == 5,
-        StatsHabit.quran => (d) => d.quranPages > 0,
-        StatsHabit.focus => (d) => d.focusSessions > 0,
-        StatsHabit.english => (d) => d.englishMinutes > 0,
-      };
+    StatsHabit.prayers => (d) => d.prayersDone == 5,
+    StatsHabit.quran => (d) => d.quranPages > 0,
+    StatsHabit.focus => (d) => d.focusSessions > 0,
+    StatsHabit.english => (d) => d.englishMinutes > 0,
+  };
 
   void _emit(int period) {
     if (isClosed) return;
@@ -69,18 +74,21 @@ class StatsCubit extends Cubit<StatsState> {
       if (!flags.contains(true)) continue; // never done: nothing to praise yet
       habits[h] = HabitScore.compute(flags);
     }
-    emit(StatsState(
-      status: StatsStatus.ready,
-      period: period,
-      summary: StatsCalculator.summarize(_days, today: today, period: period),
-      habits: habits,
-      gymThisWeek: StatsCalculator.streaks(_days, today: today).gymThisWeek,
-    ));
+    emit(
+      StatsState(
+        status: StatsStatus.ready,
+        period: period,
+        summary: StatsCalculator.summarize(_days, today: today, period: period),
+        habits: habits,
+        gymThisWeek: StatsCalculator.streaks(_days, today: today).gymThisWeek,
+      ),
+    );
   }
 
   @override
   Future<void> close() async {
-    await _changes?.cancel();
+    _debounce?.cancel();
+    await _changes.cancel();
     return super.close();
   }
 }

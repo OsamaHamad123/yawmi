@@ -56,7 +56,8 @@ void main() {
     exporter = _MockExport();
     when(() => profiles.current()).thenReturn(profile);
     when(() => profiles.refresh()).thenAnswer((_) async => profile);
-    when(() => profiles.update(any())).thenAnswer((i) async => i.positionalArguments.first as Profile);
+    when(() => profiles.update(any()))
+        .thenAnswer((i) async => i.positionalArguments.first as Profile);
     when(() => scheduler.rescheduleAll()).thenAnswer((_) async {});
     when(() => scheduler.cancelAll()).thenAnswer((_) async {});
   });
@@ -72,22 +73,18 @@ void main() {
 
   blocTest<SettingsCubit, SettingsState>(
     'load emits the refreshed profile',
-    setUp: () => when(() => profiles.refresh())
-        .thenAnswer((_) async => profile.copyWith(city: 'Giza')),
+    setUp: () =>
+        when(() => profiles.refresh()).thenAnswer((_) async => profile.copyWith(city: 'Giza')),
     build: build,
     act: (c) => c.load(),
-    expect: () => [
-      isA<SettingsState>().having((s) => s.profile.city, 'city', 'Giza'),
-    ],
+    expect: () => [isA<SettingsState>().having((s) => s.profile.city, 'city', 'Giza')],
   );
 
   blocTest<SettingsCubit, SettingsState>(
     'setCity saves the profile and reschedules prayers',
     build: build,
     act: (c) => c.setCity(PrayerCities.byId('Alexandria')),
-    expect: () => [
-      isA<SettingsState>().having((s) => s.profile.city, 'city', 'Alexandria'),
-    ],
+    expect: () => [isA<SettingsState>().having((s) => s.profile.city, 'city', 'Alexandria')],
     verify: (_) {
       verify(() => profiles.update(profile.copyWith(city: 'Alexandria'))).called(1);
       verify(() => scheduler.rescheduleAll()).called(1);
@@ -98,9 +95,7 @@ void main() {
     'setUsdRate updates profile without touching notifications',
     build: build,
     act: (c) => c.setUsdRate(50.5),
-    expect: () => [
-      isA<SettingsState>().having((s) => s.profile.usdEgpRate, 'rate', 50.5),
-    ],
+    expect: () => [isA<SettingsState>().having((s) => s.profile.usdEgpRate, 'rate', 50.5)],
     verify: (_) => verifyNever(() => scheduler.rescheduleAll()),
   );
 
@@ -134,8 +129,7 @@ void main() {
     build: build,
     act: (c) => c.requestPermission(),
     expect: () => [
-      isA<SettingsState>()
-          .having((s) => s.message, 'message', SettingsMessage.permissionDenied),
+      isA<SettingsState>().having((s) => s.message, 'message', SettingsMessage.permissionDenied),
     ],
   );
 
@@ -153,12 +147,25 @@ void main() {
   );
 
   blocTest<SettingsCubit, SettingsState>(
+    'offline export shares nothing and says so (the page offers a retry)',
+    setUp: () =>
+        when(() => exporter.exportAll()).thenThrow(const ExportOfflineException('SocketException')),
+    build: () => build(export: exporter),
+    act: (c) => c.export(),
+    expect: () => [
+      isA<SettingsState>().having((s) => s.exporting, 'exporting', true),
+      isA<SettingsState>()
+          .having((s) => s.exporting, 'exporting', false)
+          .having((s) => s.message, 'message', SettingsMessage.exportOffline),
+    ],
+  );
+
+  blocTest<SettingsCubit, SettingsState>(
     'export without an ExportService says it is unavailable',
     build: build,
     act: (c) => c.export(),
     expect: () => [
-      isA<SettingsState>()
-          .having((s) => s.message, 'message', SettingsMessage.exportUnavailable),
+      isA<SettingsState>().having((s) => s.message, 'message', SettingsMessage.exportUnavailable),
     ],
   );
 
@@ -170,9 +177,7 @@ void main() {
     },
     build: build,
     act: (c) => c.signOut(),
-    expect: () => [
-      isA<SettingsState>().having((s) => s.signingOut, 'signingOut', true),
-    ],
+    expect: () => [isA<SettingsState>().having((s) => s.signingOut, 'signingOut', true)],
     verify: (_) {
       verify(() => scheduler.cancelAll()).called(1);
       verify(() => auth.signOut()).called(1);

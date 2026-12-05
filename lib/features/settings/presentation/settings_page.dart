@@ -19,24 +19,25 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
-        providers: [
-          BlocProvider(create: (_) => sl<SettingsCubit>()..load()),
-          BlocProvider(create: (_) => sl<SyncSectionCubit>()),
-        ],
-        child: const SettingsView(),
-      );
+    providers: [
+      BlocProvider(create: (_) => sl<SettingsCubit>()..load()),
+      BlocProvider(create: (_) => sl<SyncSectionCubit>()),
+    ],
+    child: const SettingsView(),
+  );
 }
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 
   static String _text(SettingsMessage m) => switch (m) {
-        SettingsMessage.permissionGranted => SettingsStrings.permissionGranted,
-        SettingsMessage.permissionDenied => SettingsStrings.permissionDenied,
-        SettingsMessage.exportFailed => SettingsStrings.exportFailed,
-        SettingsMessage.exportUnavailable => SettingsStrings.exportUnavailable,
-        SettingsMessage.signOutFailed => SettingsStrings.signOutFailed,
-      };
+    SettingsMessage.permissionGranted => SettingsStrings.permissionGranted,
+    SettingsMessage.permissionDenied => SettingsStrings.permissionDenied,
+    SettingsMessage.exportFailed => SettingsStrings.exportFailed,
+    SettingsMessage.exportUnavailable => SettingsStrings.exportUnavailable,
+    SettingsMessage.exportOffline => SettingsStrings.exportOffline,
+    SettingsMessage.signOutFailed => SettingsStrings.signOutFailed,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -46,12 +47,23 @@ class SettingsView extends StatelessWidget {
       body: BlocConsumer<SettingsCubit, SettingsState>(
         listenWhen: (a, b) => b.message != null && a.message != b.message,
         listener: (context, state) {
-          showDsUndoSnackBar(context, message: _text(state.message!));
-          context.read<SettingsCubit>().clearMessage();
+          final cubit = context.read<SettingsCubit>();
+          final message = state.message!;
+          showDsUndoSnackBar(
+            context,
+            message: _text(message),
+            // Offline export: one tap to try again instead of hunting the row.
+            onUndo: message == SettingsMessage.exportOffline ? cubit.export : null,
+            undoLabel: SettingsStrings.retry,
+          );
+          cubit.clearMessage();
         },
         builder: (context, state) => ListView(
           padding: EdgeInsetsDirectional.fromSTEB(
-            ds.space.screen, ds.space.x2, ds.space.screen, ds.space.x8,
+            ds.space.screen,
+            ds.space.x2,
+            ds.space.screen,
+            ds.space.x8,
           ),
           children: [
             const AccountSection(),

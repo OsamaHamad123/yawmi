@@ -22,19 +22,20 @@ class _MockLimits extends Mock implements BudgetLimitsStore {}
 class _MockProfiles extends Mock implements ProfileRepository {}
 
 Expense _exp(DateTime d, double amount, Currency c, ExpenseCategory cat) => Expense(
-      id: '${d.month}-${d.day}-$amount-${cat.name}',
-      userId: 'u',
-      date: d,
-      createdAt: d,
-      amount: amount,
-      currency: c,
-      category: cat,
-    );
+  id: '${d.month}-${d.day}-$amount-${cat.name}',
+  userId: 'u',
+  date: d,
+  createdAt: d,
+  amount: amount,
+  currency: c,
+  category: cat,
+);
 
 void main() {
   final today = DateTime(2026, 12, 10); // 21 days left in December
   late _MockRepo repo;
   late _MockLimits limits;
+  late StreamController<void> changes;
 
   final food = _exp(DateTime(2026, 12, 10), 100, Currency.egp, ExpenseCategory.food);
   final expenses = [
@@ -63,6 +64,8 @@ void main() {
   setUp(() {
     repo = _MockRepo();
     limits = _MockLimits();
+    changes = StreamController<void>.broadcast();
+    when(() => repo.changes).thenAnswer((_) => changes.stream);
     when(() => repo.userId).thenReturn('u');
     when(() => repo.usdEgpRate).thenReturn(50);
     when(() => repo.cachedExpenses(any(), any())).thenReturn(expenses);
@@ -77,12 +80,14 @@ void main() {
     when(() => limits.write(any())).thenAnswer((_) async {});
   });
 
-  MoneyCubit build({StreamController<Object?>? changes}) => MoneyCubit(
-        repo,
-        limits: limits,
-        localChanges: changes?.stream,
-        today: () => today,
-      );
+  tearDown(() => changes.close());
+
+  MoneyCubit build() => MoneyCubit(
+    repo,
+    limits: limits,
+    today: () => today,
+    refreshDebounce: const Duration(milliseconds: 20),
+  );
 
   test('loads last month too, for the limit suggestions', () async {
     final cubit = build();
@@ -165,13 +170,15 @@ void main() {
     build: build,
     act: (c) async {
       await c.load();
-      unawaited(c.addIncome(
-        amount: 200,
-        currency: Currency.usd,
-        source: IncomeSource.hourly,
-        date: today,
-        note: '  ',
-      ));
+      unawaited(
+        c.addIncome(
+          amount: 200,
+          currency: Currency.usd,
+          source: IncomeSource.hourly,
+          date: today,
+          note: '  ',
+        ),
+      );
     },
     skip: 1,
     expect: () => [
@@ -182,23 +189,47 @@ void main() {
     ],
   );
 
-  test('a local write elsewhere (sync queue event) re-reads the cache', () async {
-    final changes = StreamController<Object?>();
-    final cubit = build(changes: changes);
+  blocTest<MoneyCubit, MoneyState>(
+    'a cache change elsewhere (e.g. the (+) sheet) reloads once, debounced, no spinner',
+    build: build,
+    act: (c) async {
+      await c.load();
+      clearInteractions(repo);
+      when(() => repo.cachedExpenses(any(), any()))
+          .thenReturn([...expenses, food.copyWith(id: 'new')]);
+      // A burst (e.g. a pull writing many rows) = one re-read.
+      for (var i = 0; i < 5; i++) {
+        changes.add(null);
+      }
+    },
+    wait: const Duration(milliseconds: 60),
+    skip: 1, // load: the cache and the refresh are equal, so one state
+    expect: () => [
+      isA<MoneyState>()
+          .having((s) => s.status, 'status', MoneyStatus.ready)
+          .having((s) => s.month!.spend.egp, 'new expense counted', 600),
+    ],
+    verify: (_) {
+      verify(() => repo.cachedExpenses(any(), any())).called(1);
+      verifyNever(() => repo.refreshExpenses(any(), any()));
+    },
+  );
+
+  test('close cancels the subscription and a pending reload', () async {
+    final cubit = build();
     await cubit.load();
-    when(() => repo.cachedExpenses(any(), any())).thenReturn([...expenses, food.copyWith(id: 'new')]);
     changes.add(null);
-    await Future<void>.delayed(Duration.zero);
-    expect(cubit.state.month!.spend.egp, 600);
     await cubit.close();
-    await changes.close();
+    expect(changes.hasListener, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 40)); // no emit after close
   });
 
   test('setRate updates the profile', () async {
     final profiles = _MockProfiles();
     final p = Profile(userId: 'u', programStart: DateTime(2026, 12, 6));
     when(profiles.current).thenReturn(p);
-    when(() => profiles.update(any())).thenAnswer((i) async => i.positionalArguments.first as Profile);
+    when(() => profiles.update(any()))
+        .thenAnswer((i) async => i.positionalArguments.first as Profile);
     final cubit = MoneyCubit(repo, profiles: profiles, today: () => today);
     await cubit.setRate(48.5);
     verify(() => profiles.update(p.copyWith(usdEgpRate: 48.5))).called(1);

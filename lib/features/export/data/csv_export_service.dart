@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,67 +10,84 @@ import '../../../core/l10n/strings_ar.dart';
 import '../../../core/models/day_log.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
-import '../../../core/storage/local_store.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../domain/csv_builder.dart';
 import '../domain/export_service.dart';
 
+/// One page of [table] rows owned by [uid], ordered by date, rows
+/// [from]..[to] inclusive (PostgREST `range`). Injectable for tests.
+typedef ExportPageFetcher = Future<List<Map<String, dynamic>>> Function(
+  String table,
+  String uid,
+  int from,
+  int to,
+);
+
+/// Everything one export contains.
+typedef ExportData = ({List<DayLog> days, List<Expense> expenses, List<Income> income});
+
 /// Builds 3 CSV files (days, expenses, income) and opens the share sheet,
 /// so Osama can save them to Drive or open them in Excel.
 class CsvExportService implements ExportService {
-  CsvExportService(this._client, this._store, this._auth);
+  CsvExportService(SupabaseClient client, this._auth, {ExportPageFetcher? fetchPage})
+    : _fetchPage =
+          fetchPage ??
+          ((table, uid, from, to) =>
+              client.from(table).select().eq('user_id', uid).order('date').range(from, to));
 
-  final SupabaseClient _client;
-  final LocalStore _store;
   final AuthRepository _auth;
+  final ExportPageFetcher _fetchPage;
 
   /// PostgREST caps a response at 1000 rows by default, so we page.
-  static const _pageSize = 1000;
+  static const pageSize = 1000;
 
   @override
   Future<void> exportAll() async {
-    final days = await _all('days', DayLog.fromJson);
-    final expenses = await _all('expenses', Expense.fromJson);
-    final income = await _all('income', Income.fromJson);
+    final data = await collect();
 
     final dir = await getTemporaryDirectory();
     final stamp = Dates.key(Dates.today());
     final files = <XFile>[
-      await _write(dir, 'yawmi_days_$stamp.csv', CsvBuilder.days(days)),
-      await _write(dir, 'yawmi_expenses_$stamp.csv', CsvBuilder.expenses(expenses)),
-      await _write(dir, 'yawmi_income_$stamp.csv', CsvBuilder.income(income)),
+      await _write(dir, 'yawmi_days_$stamp.csv', CsvBuilder.days(data.days)),
+      await _write(dir, 'yawmi_expenses_$stamp.csv', CsvBuilder.expenses(data.expenses)),
+      await _write(dir, 'yawmi_income_$stamp.csv', CsvBuilder.income(data.income)),
     ];
 
-    await SharePlus.instance.share(ShareParams(
-      files: files,
-      subject: MoneyStrings.exportSubject,
-      text: MoneyStrings.exportText,
-    ));
+    await SharePlus.instance.share(
+      ShareParams(files: files, subject: MoneyStrings.exportSubject, text: MoneyStrings.exportText),
+    );
   }
 
-  /// Every row of [table] from Supabase; if the network fails, the local
-  /// cache (which may be partial, but is better than nothing).
+  /// The full history from the server, or [ExportOfflineException].
+  @visibleForTesting
+  Future<ExportData> collect() async => (
+    days: await _all('days', DayLog.fromJson),
+    expenses: await _all('expenses', Expense.fromJson),
+    income: await _all('income', Income.fromJson),
+  );
+
+  /// Every row of [table] from Supabase.
+  ///
+  /// No fallback to the local cache any more: it only holds what the screens
+  /// pulled (Stats ~120 days, Money ~2 months) plus local writes, so a file
+  /// built from it looked complete while missing older history. A backup you
+  /// can't trust is worse than "try again when online".
   Future<List<T>> _all<T>(String table, T Function(Map<String, dynamic>) fromJson) async {
     final uid = _auth.userId;
     // No session: `user_id = ''` would "succeed" with zero rows.
-    if (uid == null) return _store.values(table).map(fromJson).toList();
+    if (uid == null) throw const ExportOfflineException('no session');
+    final rows = <Map<String, dynamic>>[];
     try {
-      final rows = <Map<String, dynamic>>[];
-      for (var from = 0;; from += _pageSize) {
-        final page = await _client
-            .from(table)
-            .select()
-            .eq('user_id', uid)
-            .order('date')
-            .range(from, from + _pageSize - 1);
+      for (var from = 0; ; from += pageSize) {
+        final page = await _fetchPage(table, uid, from, from + pageSize - 1);
         rows.addAll(page);
-        if (page.length < _pageSize) break;
+        if (page.length < pageSize) break;
       }
-      return rows.map(fromJson).toList();
-    } catch (_) {
-      return _store.values(table).map(fromJson).toList();
+    } catch (e) {
+      throw ExportOfflineException(e);
     }
+    return rows.map(fromJson).toList();
   }
 
   /// Written as raw UTF-8 bytes so nothing rewrites the CRLF line endings.

@@ -16,14 +16,16 @@ Future<void> _pump(WidgetTester tester, Widget page) async {
     ..physicalSize = const Size(360, 640)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    theme: AppTheme.light(googleFonts: false),
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
-      child: Directionality(textDirection: TextDirection.rtl, child: child!),
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light(googleFonts: false),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
+        child: Directionality(textDirection: TextDirection.rtl, child: child!),
+      ),
+      home: page,
     ),
-    home: page,
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
@@ -33,7 +35,10 @@ void main() {
 
   setUpAll(() => registerFallbackValue(DateTime(2026)));
 
-  setUp(() => repo = _MockRepo());
+  setUp(() {
+    repo = _MockRepo();
+    when(() => repo.changes).thenAnswer((_) => const Stream.empty());
+  });
 
   void serve(List<DayLog> days) {
     when(() => repo.cachedDays(any(), any())).thenReturn(days);
@@ -88,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.state.period, 30);
     expect(tester.takeException(), isNull);
-    await c.close();
+    await tester.runAsync(c.close); // cancel() completes in the real zone
   });
 
   testWidgets('nothing logged: one friendly line instead of a wall of zeros', (tester) async {
@@ -97,6 +102,6 @@ void main() {
     await _pump(tester, BlocProvider.value(value: c, child: const StatsView()));
     expect(find.text(StatsStrings.noData), findsOneWidget);
     expect(find.text(StatsStrings.prayers), findsNothing);
-    await c.close();
+    await tester.runAsync(c.close); // cancel() completes in the real zone
   });
 }

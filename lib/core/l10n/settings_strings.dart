@@ -69,6 +69,8 @@ abstract final class SettingsStrings {
   static const exportHint = 'أيام، مصاريف ودخل، لتحفظها بـ Drive أو Excel';
   static const exportUnavailable = 'التصدير مش جاهز لهلأ';
   static const exportFailed = 'ما زبط التصدير، جرّب كمان مرة';
+  static const exportOffline =
+      'ما قدرنا نوصل للسيرفر، فما صدّرنا شي: الملف كان رح يكون فيه بس اللي على جهازك. تأكد من النت وجرّب كمان مرة';
 
   // المزامنة
   static const syncSection = 'المزامنة';
@@ -81,19 +83,20 @@ abstract final class SettingsStrings {
   static String deadLetterTitle(String table, bool delete) =>
       '${delete ? 'حذف من' : 'حفظ بـ'} ${tableName(table)}';
   static String tableName(String t) => switch (t) {
-        'days' => 'الأيام',
-        'expenses' => 'المصاريف',
-        'income' => 'الدخل',
-        'tasks' => 'المهام',
-        'item_progress' => 'الخطة',
-        'profiles' => 'الإعدادات',
-        'weekly_reviews' => 'المراجعات',
-        _ => t,
-      };
+    'days' => 'الأيام',
+    'expenses' => 'المصاريف',
+    'income' => 'الدخل',
+    'tasks' => 'المهام',
+    'item_progress' => 'الخطة',
+    'profiles' => 'الإعدادات',
+    'weekly_reviews' => 'المراجعات',
+    _ => t,
+  };
 
   // حول
   static const aboutSection = 'حول';
   static const appName = 'دأب';
+
   /// Keep in sync with `version:` in pubspec.yaml (no package_info dep).
   /// Dots, not "٫": it's a version number, not a decimal.
   static const appVersion = '٢.٠.٠';
