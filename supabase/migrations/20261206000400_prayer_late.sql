@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Review, then apply.
+-- APPLIED 2026-12-05 via Supabase MCP (checked in a rolled-back block: invalid names are rejected, existing rows got {}).
 --
 -- Why: v2 lets the user mark a prayed prayer as "late" (prayed after the
 -- next prayer's adhan). Until now that mark lived only on the device
