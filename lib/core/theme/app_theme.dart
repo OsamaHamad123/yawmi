@@ -13,19 +13,22 @@ abstract final class AppTheme {
   /// Minimum touch target. Prefer `context.ds.space.minTouch`.
   static const minTouch = 48.0;
 
-  /// [googleFonts] false skips font loading (unit tests have no network).
+  /// Fonts are bundled assets, so there is nothing to load or fetch.
+  ///
+  /// [googleFonts] is ignored. It only keeps the many existing
+  /// `AppTheme.light(googleFonts: false)` call sites in tests compiling while
+  /// other workstreams are in flight; drop it in one sweep afterwards.
   static ThemeData light({bool googleFonts = true}) => _build(
     colors: YawmiColors.light,
     elevation: YawmiElevation.light,
     brightness: Brightness.light,
-    googleFonts: googleFonts,
   );
 
+  /// Dark theme. [googleFonts] is ignored, see [light].
   static ThemeData dark({bool googleFonts = true}) => _build(
     colors: YawmiColors.dark,
     elevation: YawmiElevation.dark,
     brightness: Brightness.dark,
-    googleFonts: googleFonts,
   );
 
   static ColorScheme _scheme(YawmiColors c, Brightness b) {
@@ -70,14 +73,12 @@ abstract final class AppTheme {
     );
   }
 
-  static TextTheme _textTheme(YawmiType t, YawmiColors c, bool google) {
+  static TextTheme _textTheme(YawmiType t, YawmiColors c) {
     TextStyle d(double size, FontWeight w, double h) => YawmiFonts.displayStyle(
       TextStyle(fontSize: size, fontWeight: w, height: h, color: c.ink),
-      google: google,
     );
     TextStyle u(double size, FontWeight w, double h) => YawmiFonts.uiStyle(
       TextStyle(fontSize: size, fontWeight: w, height: h, color: c.ink),
-      google: google,
     );
     return TextTheme(
       displayLarge: t.numeralXl,
@@ -102,15 +103,14 @@ abstract final class AppTheme {
     required YawmiColors colors,
     required YawmiElevation elevation,
     required Brightness brightness,
-    required bool googleFonts,
   }) {
     const space = YawmiSpacing.standard;
     const radii = YawmiRadii.standard;
     const motion = YawmiMotion.standard;
     final c = colors;
-    final type = YawmiType.build(ink: c.ink, google: googleFonts);
+    final type = YawmiType.build(ink: c.ink);
     final scheme = _scheme(c, brightness);
-    final text = _textTheme(type, c, googleFonts);
+    final text = _textTheme(type, c);
     final minSize = Size(space.minTouch, space.minTouch);
     final buttonShape = RoundedRectangleBorder(
       borderRadius: radii.buttonBorder,

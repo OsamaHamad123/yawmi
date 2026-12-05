@@ -11,6 +11,7 @@ import 'core/l10n/strings_ar.dart';
 import 'core/program/areas_repository.dart';
 import 'core/storage/local_store.dart';
 import 'core/sync/sync_queue.dart';
+import 'core/theme/font_licenses.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/notifications/data/notification_action_handler.dart';
 import 'features/notifications/domain/notification_scheduler.dart';
@@ -19,6 +20,7 @@ import 'features/profile/domain/profile_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
 
   if (!Env.isConfigured) {
     runApp(const _MissingEnvApp());

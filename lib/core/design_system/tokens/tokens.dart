@@ -54,7 +54,6 @@ class YawmiTokens {
           theme.extension<YawmiType>() ??
           YawmiType.build(
             ink: dark ? YawmiColors.dark.ink : YawmiColors.light.ink,
-            google: false,
           ),
       elevation:
           theme.extension<YawmiElevation>() ??

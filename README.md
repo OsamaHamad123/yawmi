@@ -77,6 +77,7 @@ frame from the cache, so it opens instantly even with no network.
 | Prayer times | `adhan` (Egyptian General Authority method) |
 | Notifications | `flutter_local_notifications` + `timezone`, `workmanager` |
 | Charts | `fl_chart` |
+| Fonts | Alexandria + IBM Plex Sans Arabic, bundled in `assets/fonts/` (work offline) |
 | Tests | `flutter_test`, `bloc_test`, `mocktail` |
 | CI | GitHub Actions: analyze, tests (UTC + Africa/Cairo), generated‑code check, gitleaks, Dependabot |
 
@@ -109,3 +110,8 @@ public repository. Each user can only read their own rows (Supabase RLS).
 - Aya (offline Islamic app): prayer‑times and RTL UI ideas
 - [adhan‑dart](https://pub.dev/packages/adhan): prayer‑times calculation
 - Coinsight (Flutter + Supabase finance): Money screen ideas
+
+### Fonts
+Bundled unmodified under the [SIL Open Font License 1.1](https://openfontlicense.org); the license texts sit next to the files and appear on the app's licenses page.
+- [Alexandria](https://fonts.google.com/specimen/Alexandria) © 2022 The Alexandria Project Authors: `assets/fonts/alexandria/OFL.txt`
+- [IBM Plex Sans Arabic](https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic) © 2017 IBM Corp.: `assets/fonts/ibm_plex_sans_arabic/OFL.txt`

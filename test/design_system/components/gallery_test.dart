@@ -8,9 +8,7 @@ Future<void> _pumpGallery(WidgetTester t, {required bool dark}) async {
     ..physicalSize = const Size(400, 900)
     ..devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  await t.pumpWidget(
-    MaterialApp(home: GalleryPage(googleFonts: false, initialDark: dark)),
-  );
+  await t.pumpWidget(MaterialApp(home: GalleryPage(initialDark: dark)));
 }
 
 void main() {

@@ -18,7 +18,8 @@ stubs and pins.
 ## Phase 1: foundation
 - [ ] Design tokens (ThemeExtension, light + dark) and component library in `lib/core/design_system/` with golden tests.
 - [ ] App icon + splash from the new identity (sprout mark).
-- [ ] Bundle Alexandria + IBM Plex Sans Arabic offline; then drop `google_fonts`.
+- [x] Bundle Alexandria + IBM Plex Sans Arabic offline; then drop `google_fonts`.
+- [ ] Drop the now-unused `googleFonts` parameter of `AppTheme.light/dark` and the `googleFonts: false` in tests, once the parallel workstreams are merged.
 - [ ] Repositories expose `watch` streams so Money / Stats refresh by themselves.
 
 ## Phase 2: screens (v2.0 = P0)
@@ -56,7 +57,6 @@ stubs and pins.
 - [ ] Play policy: in-app account deletion, privacy policy URL, Data safety form, crash reporting (declared).
 
 ## Known stubs & pins
-- `google_fonts` pinned to ^8 (v9 depends on the new `material_ui` package, whose TextTheme is incompatible with Flutter 3.47). Dependabot ignores its majors.
 - `hive_ce_flutter` pinned < 2.5 (2.5+ compiles C via native hooks on Windows hosts, which needs MSVC). Dependabot ignores >= 2.5.
 - README screenshots (need a device/emulator session).
 - XLSX export (CSV only for now; opens fine in Excel/Sheets).

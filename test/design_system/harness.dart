@@ -43,9 +43,7 @@ Widget dsApp(
   final body = Padding(padding: const EdgeInsets.all(16), child: child);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: dark
-        ? AppTheme.dark(googleFonts: false)
-        : AppTheme.light(googleFonts: false),
+    theme: dark ? AppTheme.dark() : AppTheme.light(),
     builder: (context, nav) => MediaQuery(
       data: MediaQuery.of(context).copyWith(
         textScaler: TextScaler.linear(textScale),
