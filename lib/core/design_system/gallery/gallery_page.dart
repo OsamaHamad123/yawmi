@@ -8,14 +8,8 @@ import '../design_system.dart';
 /// Not routed yet (WS-H adds `/_gallery`). Copy here is sample data only,
 /// so it stays inline instead of going to l10n.
 class GalleryPage extends StatefulWidget {
-  const GalleryPage({
-    super.key,
-    this.googleFonts = true,
-    this.initialDark = false,
-  });
+  const GalleryPage({super.key, this.initialDark = false});
 
-  /// False in tests (no network font loading).
-  final bool googleFonts;
   final bool initialDark;
 
   @override
@@ -27,9 +21,7 @@ class _GalleryPageState extends State<GalleryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = _dark
-        ? AppTheme.dark(googleFonts: widget.googleFonts)
-        : AppTheme.light(googleFonts: widget.googleFonts);
+    final theme = _dark ? AppTheme.dark() : AppTheme.light();
     return Theme(
       data: theme,
       child: Directionality(

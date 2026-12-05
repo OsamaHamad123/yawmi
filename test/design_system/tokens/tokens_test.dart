@@ -27,9 +27,8 @@ const _areaIds = [
 ];
 
 void main() {
-  // googleFonts: false -> no network font loading in tests.
-  final light = AppTheme.light(googleFonts: false);
-  final dark = AppTheme.dark(googleFonts: false);
+  final light = AppTheme.light();
+  final dark = AppTheme.dark();
 
   group('themes', () {
     test('register every token extension', () {
@@ -198,7 +197,7 @@ void main() {
   });
 
   test('numeric styles use tabular figures', () {
-    final type = YawmiType.build(ink: Palette.ink, google: false);
+    final type = YawmiType.build(ink: Palette.ink);
     expect(
       type.numeralXl.fontFeatures,
       contains(const FontFeature.tabularFigures()),

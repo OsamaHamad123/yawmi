@@ -1,27 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// The two brand families (brand spec §5).
 ///
-/// Fonts come from `google_fonts`. It looks for bundled files first
-/// (`assets/fonts/Alexandria-SemiBold.ttf`, ... declared in pubspec assets),
-/// then its device cache, then the network. Bundling the .ttf files later
-/// makes them offline with no code change here.
+/// Both are bundled assets (`assets/fonts/`, declared under `flutter: fonts:`
+/// in pubspec.yaml), so they work offline from the first launch. Bundled
+/// weights: Alexandria 500/600/700, Plex 400/500/600; other weights fall back
+/// to the nearest one. Widget tests don't load app fonts, so there these
+/// names resolve to the test font (goldens stay stable).
 abstract final class YawmiFonts {
   static const display = 'Alexandria';
   static const ui = 'IBM Plex Sans Arabic';
 
   /// [style] in Alexandria (headings, big numbers).
-  /// With [google] false only the family name is set and nothing is loaded
-  /// (unit tests have no network).
-  static TextStyle displayStyle(TextStyle style, {bool google = true}) => google
-      ? GoogleFonts.alexandria(textStyle: style)
-      : style.copyWith(fontFamily: display);
+  static TextStyle displayStyle(TextStyle style) =>
+      style.copyWith(fontFamily: display);
 
   /// [style] in IBM Plex Sans Arabic (all UI text).
-  static TextStyle uiStyle(TextStyle style, {bool google = true}) => google
-      ? GoogleFonts.ibmPlexSansArabic(textStyle: style)
-      : style.copyWith(fontFamily: ui);
+  static TextStyle uiStyle(TextStyle style) => style.copyWith(fontFamily: ui);
 }
 
 /// Type scale (brand spec §5), tuned for Arabic: generous line height, no
@@ -42,15 +37,13 @@ class YawmiType extends ThemeExtension<YawmiType> {
     required this.caption,
   });
 
-  /// Builds the scale in [ink]. See [YawmiFonts.displayStyle] for [google].
-  factory YawmiType.build({required Color ink, bool google = true}) {
+  /// Builds the scale in [ink].
+  factory YawmiType.build({required Color ink}) {
     TextStyle d(double size, FontWeight w, double h) => YawmiFonts.displayStyle(
       TextStyle(fontSize: size, fontWeight: w, height: h, color: ink),
-      google: google,
     );
     TextStyle u(double size, FontWeight w, double h) => YawmiFonts.uiStyle(
       TextStyle(fontSize: size, fontWeight: w, height: h, color: ink),
-      google: google,
     );
     return YawmiType(
       numeralXl: tabular(d(40, FontWeight.w600, 1.1)),
