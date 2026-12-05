@@ -61,3 +61,6 @@ docs/roadmaps/
 KICKOFF.txt
 supabase/migrations/*_seed_roadmap*.sql
 *.iml
+
+# Claude Code local state (agent worktrees, local settings)
+.claude/
