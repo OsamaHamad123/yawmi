@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/config/demo_mode.dart';
 import 'core/di/injection.dart';
 import 'core/l10n/strings_ar.dart';
 import 'core/router/app_router.dart';
@@ -13,6 +14,7 @@ import 'core/theme/app_theme.dart';
 import 'features/app_lock/presentation/app_lock_cubit.dart';
 import 'features/app_lock/presentation/app_lock_gate.dart';
 import 'features/auth/domain/auth_repository.dart';
+import 'features/demo/presentation/demo_badge.dart';
 import 'features/onboarding/domain/onboarding_repository.dart';
 
 class YawmiApp extends StatefulWidget {
@@ -62,9 +64,13 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
       darkTheme: AppTheme.dark(),
       routerConfig: _router,
       // Biometric app lock (optional, Settings): covers every route.
-      builder: sl.isRegistered<AppLockCubit>()
-          ? (context, child) => AppLockGate(cubit: sl<AppLockCubit>(), child: child!)
-          : null,
+      // Demo build: a "تجريبي" badge on every screen.
+      builder: (context, child) {
+        var app = child!;
+        if (DemoMode.enabled) app = DemoBadge(child: app);
+        if (sl.isRegistered<AppLockCubit>()) app = AppLockGate(cubit: sl<AppLockCubit>(), child: app);
+        return app;
+      },
     );
   }
 }

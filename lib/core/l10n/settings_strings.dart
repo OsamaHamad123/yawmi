@@ -146,6 +146,10 @@ abstract final class SettingsStrings {
   static const deleteAccountOffline = 'ما قدرنا نوصل للسيرفر، ما انحذف شي. جرّب لما يرجع النت';
   static const deleteAccountFailed = 'ما زبط الحذف، ما انحذف شي. جرّب كمان مرة';
 
+  /// Badge of the demo build (`--dart-define=DEMO=true`, fake data).
+  static const demoBadge = 'تجريبي';
+  static const demoBadgeSemantics = 'نسخة تجريبية ببيانات وهمية';
+
   // Counted nouns
   static String writes(int n) => _plural(n, 'تسجيل', 'تسجيلين', 'تسجيلات');
   static String categories(int n) => _plural(n, 'نوع', 'نوعين', 'أنواع');
