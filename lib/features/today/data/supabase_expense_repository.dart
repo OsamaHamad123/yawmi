@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/expense.dart';
 import '../../../core/storage/local_store.dart';
+import '../../../core/sync/cache_merge.dart';
 import '../../../core/sync/sync_queue.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
@@ -20,6 +21,7 @@ class SupabaseExpenseRepository implements ExpenseRepository {
   static const _box = 'expenses';
   static const _table = 'expenses';
 
+  /// May be '' before the session is restored; the SyncQueue fills it in.
   String get _uid => _auth.userId ?? '';
 
   @override
@@ -36,19 +38,25 @@ class SupabaseExpenseRepository implements ExpenseRepository {
   @override
   Future<List<Expense>> fetchForDate(DateTime date) async {
     final key = Dates.key(date);
+    final uid = _auth.userId;
+    if (uid == null) return cachedForDate(date);
     final startedAt = _writes.mark();
+    final cachedBefore = [for (final e in cachedForDate(date)) e.id];
     try {
       await _sync.flush();
-      // Pending local adds/deletes would be undone by the server copy.
-      if (_sync.pendingCount > 0) return cachedForDate(date);
-      final rows = await _client.from(_table).select().eq('user_id', _uid).eq('date', key);
+      final rows = await _client.from(_table).select().eq('user_id', uid).eq('date', key);
       if (_writes.writtenSince(key, startedAt)) return cachedForDate(date);
-      // Nothing pending → the server is the truth for this date: replace.
-      for (final e in cachedForDate(date)) {
-        await _store.delete(_box, e.id);
+      // The server is the truth for this date, except rows with an unsent
+      // local add/delete (the server copy would undo them).
+      final merge = mergeServerSlice(
+        server: {for (final e in rows.map(Expense.fromJson)) e.id: e.toJson()},
+        cachedBefore: cachedBefore,
+        pending: _sync.pendingValues(_table, 'id'),
+      );
+      await _store.putAll(_box, merge.put);
+      for (final id in merge.delete) {
+        await _store.delete(_box, id);
       }
-      final fresh = rows.map(Expense.fromJson).toList();
-      await _store.putAll(_box, {for (final e in fresh) e.id: e.toJson()});
       return cachedForDate(date);
     } catch (_) {
       return cachedForDate(date);

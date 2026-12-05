@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
 import '../../../core/storage/local_store.dart';
+import '../../../core/sync/cache_merge.dart';
 import '../../../core/sync/sync_queue.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
@@ -56,8 +57,10 @@ class SupabaseMoneyRepository implements MoneyRepository {
     return cachedIncome(from, to);
   }
 
-  /// Merge (not replace): rows added offline and still waiting in the
-  /// SyncQueue must not disappear just because the server hasn't seen them.
+  /// The server is the truth for [from]..[to], except rows with an unsent
+  /// local write/delete (the local copy wins). Rows deleted elsewhere
+  /// (another device, Claude, SQL) now leave the cache too; this used to be
+  /// merge-only, so such deletes never reached the Money totals.
   /// [normalize] round-trips each row through its model so the cache always
   /// holds exactly the model's JSON shape (same as optimistic local writes).
   Future<void> _pull(
@@ -66,30 +69,32 @@ class SupabaseMoneyRepository implements MoneyRepository {
     DateTime to,
     Map<String, dynamic> Function(Map<String, dynamic>) normalize,
   ) async {
+    final uid = _auth.userId;
+    if (uid == null) return;
+    final cachedBefore = [
+      for (final e in _store.entries(table).entries)
+        if (_inRange(Dates.parse(e.value['date'] as String), from, to)) e.key,
+    ];
     try {
       final rows = await _client
           .from(table)
           .select()
-          .eq('user_id', userId)
+          .eq('user_id', uid)
           .gte('date', Dates.key(from))
           .lte('date', Dates.key(to));
-      final pending = _pendingIds(table);
-      await _store.putAll(table, {
-        for (final r in rows)
-          // Skip rows with an unsent local write/delete: the local copy wins.
-          if (!pending.contains(r['id'])) r['id'] as String: normalize(r),
-      });
+      final merge = mergeServerSlice(
+        server: {for (final r in rows) r['id'] as String: normalize(r)},
+        cachedBefore: cachedBefore,
+        pending: _sync.pendingValues(table, 'id'),
+      );
+      await _store.putAll(table, merge.put);
+      for (final id in merge.delete) {
+        await _store.delete(table, id);
+      }
     } catch (_) {
       // Offline: the cache is the source of truth until next refresh.
     }
   }
-
-  /// Ids in [table] that still have an upsert or delete in the SyncQueue.
-  Set<String> _pendingIds(String table) => {
-        for (final op in _store.values('sync_queue'))
-          if (op['table'] == table)
-            ?((op['row'] ?? op['match']) as Map?)?['id'] as String?,
-      };
 
   @override
   Future<void> addIncome(Income income) async {

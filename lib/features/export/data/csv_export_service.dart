@@ -51,13 +51,16 @@ class CsvExportService implements ExportService {
   /// Every row of [table] from Supabase; if the network fails, the local
   /// cache (which may be partial, but is better than nothing).
   Future<List<T>> _all<T>(String table, T Function(Map<String, dynamic>) fromJson) async {
+    final uid = _auth.userId;
+    // No session: `user_id = ''` would "succeed" with zero rows.
+    if (uid == null) return _store.values(table).map(fromJson).toList();
     try {
       final rows = <Map<String, dynamic>>[];
       for (var from = 0;; from += _pageSize) {
         final page = await _client
             .from(table)
             .select()
-            .eq('user_id', _auth.userId ?? '')
+            .eq('user_id', uid)
             .order('date')
             .range(from, from + _pageSize - 1);
         rows.addAll(page);

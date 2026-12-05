@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/storage/local_store.dart';
+import '../../../core/sync/cache_merge.dart';
 import '../../../core/sync/sync_queue.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../domain/item_status.dart';
@@ -31,9 +32,16 @@ class SupabaseRoadmapRepository implements RoadmapRepository {
   Future<List<RoadmapItem>> refreshItems() async {
     try {
       final rows = await _client.from('roadmap_items').select();
+      // Zero rows almost always means "not allowed to read" (RLS allowlist,
+      // session not ready), not "the plan was deleted": keep the cache.
+      if (rows.isEmpty) return cachedItems();
       final items = rows.map(RoadmapItem.fromJson).toList()..sort(_compare);
-      await _store.clear(_itemsBox);
+      // putAll first, then drop stale keys: never an empty box in between.
       await _store.putAll(_itemsBox, {for (final i in items) i.id: i.toJson()});
+      final fresh = {for (final i in items) i.id};
+      for (final k in _store.keys(_itemsBox).where((k) => !fresh.contains(k)).toList()) {
+        await _store.delete(_itemsBox, k);
+      }
       return items;
     } catch (_) {
       return cachedItems();
@@ -54,12 +62,21 @@ class SupabaseRoadmapRepository implements RoadmapRepository {
       // Push pending local changes first, otherwise the server copy would
       // overwrite a status the user just tapped while offline.
       await _sync.flush();
-      if (_sync.pendingCount > 0) return cachedProgress();
+      final cachedBefore = _store.keys(_progressBox).toList();
       final rows = await _client.from('item_progress').select().eq('user_id', uid);
-      await _store.clear(_progressBox);
-      await _store.putAll(_progressBox, {
-        for (final r in rows) r['item_id'] as String: {'status': r['status']},
-      });
+      // Per-item pending check, and putAll-then-delete (it was
+      // clear-then-putAll, which lost a tap landing in between).
+      final merge = mergeServerSlice(
+        server: {
+          for (final r in rows) r['item_id'] as String: {'status': r['status']},
+        },
+        cachedBefore: cachedBefore,
+        pending: _sync.pendingValues('item_progress', 'item_id'),
+      );
+      await _store.putAll(_progressBox, merge.put);
+      for (final id in merge.delete) {
+        await _store.delete(_progressBox, id);
+      }
       _changes.add(null);
       return cachedProgress();
     } catch (_) {

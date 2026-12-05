@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/storage/local_store.dart';
+import '../../../core/sync/cache_merge.dart';
 import '../../../core/sync/sync_queue.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
@@ -16,6 +17,7 @@ class SupabaseTasksRepository implements TasksRepository {
   final SyncQueue _sync;
   final AuthRepository _auth;
   static const _box = 'tasks';
+  static const _table = 'tasks';
   static const _uuid = Uuid();
 
   @override
@@ -29,20 +31,26 @@ class SupabaseTasksRepository implements TasksRepository {
   Future<List<Task>> refreshForWeek(DateTime weekStart) async {
     final uid = _auth.userId;
     if (uid == null) return cachedForWeek(weekStart);
+    final cachedBefore = [for (final t in cachedForWeek(weekStart)) t.id];
     try {
       // Pending offline writes go first so the server copy is up to date.
       await _sync.flush();
-      if (_sync.pendingCount > 0) return cachedForWeek(weekStart);
       final rows = await _client
-          .from('tasks')
+          .from(_table)
           .select()
           .eq('user_id', uid)
           .eq('week_start', Dates.key(weekStart));
-      final fresh = rows.map(Task.fromJson).toList();
-      for (final old in cachedForWeek(weekStart)) {
-        await _store.delete(_box, old.id);
+      // Per-row pending check: one stuck op no longer hides Claude's new
+      // Friday tasks; only rows changed offline keep their local copy.
+      final merge = mergeServerSlice(
+        server: {for (final t in rows.map(Task.fromJson)) t.id: t.toJson()},
+        cachedBefore: cachedBefore,
+        pending: _sync.pendingValues(_table, 'id'),
+      );
+      await _store.putAll(_box, merge.put);
+      for (final id in merge.delete) {
+        await _store.delete(_box, id);
       }
-      await _store.putAll(_box, {for (final t in fresh) t.id: t.toJson()});
       return cachedForWeek(weekStart);
     } catch (_) {
       return cachedForWeek(weekStart);
@@ -60,7 +68,8 @@ class SupabaseTasksRepository implements TasksRepository {
       // Timestamps (not date keys) are stored in UTC for timestamptz.
       createdAt: DateTime.now().toUtc(),
     );
-    await _save(task);
+    await _store.put(_box, task.id, task.toJson());
+    await _sync.upsert(_table, task.toJson(), onConflict: 'id');
     return task;
   }
 
@@ -68,18 +77,22 @@ class SupabaseTasksRepository implements TasksRepository {
   Future<Task> toggle(Task task) async {
     final done = !task.done;
     final updated = task.copyWith(done: done, doneAt: done ? DateTime.now().toUtc() : null);
-    await _save(updated);
+    final json = updated.toJson();
+    await _store.put(_box, updated.id, json);
+    // Patch only done/done_at: a full-row upsert from a stale cache would
+    // erase a title/details edit Claude made on the server meanwhile.
+    await _sync.upsert(_table, {
+      'id': updated.id,
+      'user_id': updated.userId,
+      'done': json['done'],
+      'done_at': json['done_at'],
+    }, onConflict: 'id');
     return updated;
   }
 
   @override
   Future<void> delete(String id) async {
     await _store.delete(_box, id);
-    await _sync.delete('tasks', {'id': id});
-  }
-
-  Future<void> _save(Task task) async {
-    await _store.put(_box, task.id, task.toJson());
-    await _sync.upsert('tasks', task.toJson(), onConflict: 'id');
+    await _sync.delete(_table, {'id': id});
   }
 }
