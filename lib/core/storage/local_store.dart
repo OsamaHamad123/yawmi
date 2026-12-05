@@ -39,6 +39,9 @@ class LocalStore {
     'days',
     'expenses',
     'income',
+    // Money v2.1 (receivables, subscriptions): see money_plan_repository.
+    'receivables',
+    'recurring_expenses',
     'settings',
     'sync_queue',
     'sync_dead_letters',

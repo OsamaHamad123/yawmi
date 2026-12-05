@@ -34,4 +34,12 @@ abstract interface class MoneyRepository {
 
   /// Puts an expense back (undo after [deleteExpense]).
   Future<void> restoreExpense(Expense expense);
+
+  /// Adds or edits an expense (a confirmed subscription, the "مصروف شغل"
+  /// toggle). [wasWork]: the cached copy was a work expense before.
+  Future<void> saveExpense(Expense expense, {bool wasWork = false});
+
+  /// Records (or with null clears) how [income] was split (J4). Writes the
+  /// whole row; the `allocation` column is synced in its own parked op.
+  Future<void> setAllocation(Income income, Map<String, double>? allocation);
 }

@@ -27,8 +27,23 @@ abstract final class CsvBuilder {
     'english_minutes',
     'note',
   ];
-  static const expensesHeader = ['date', 'amount', 'currency', 'category', 'note', 'created_at'];
-  static const incomeHeader = ['date', 'amount', 'currency', 'source', 'note', 'created_at'];
+  static const expensesHeader = [
+    'date',
+    'amount',
+    'currency',
+    'category',
+    'note',
+    'created_at',
+    'is_work',
+  ];
+  static const incomeHeader = [
+    'date',
+    'amount',
+    'currency',
+    'source',
+    'note',
+    'created_at',
+  ];
 
   // 1/0 instead of true/false: sums and averages work directly in Excel.
   static int _b(bool v) => v ? 1 : 0;
@@ -68,6 +83,7 @@ abstract final class CsvBuilder {
           _json(e.toJson(), 'category'),
           _text(e.note),
           e.createdAt.toIso8601String(),
+          _b(e.isWork),
         ],
     ]);
   }

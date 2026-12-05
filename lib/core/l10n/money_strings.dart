@@ -100,6 +100,89 @@ abstract final class MoneyStrings {
   static String dayCount(int n) => _plural(n, 'يوم', 'يومين', 'أيام');
   static String entries(int n) => _plural(n, 'معاملة', 'معاملتين', 'معاملات');
 
+  // J6: work expenses
+  static const expenseSheetTitle = 'المصروف';
+  static const workExpense = 'مصروف شغل';
+  static const workExpenseHint = 'ما بينحسب من صرفك الشخصي ولا من الحدود';
+  static const workTag = 'شغل';
+  static String workThisMonth(String v) => 'مصاريف شغل $v (برّا الحساب الشخصي)';
+  static const markedWork = 'صار مصروف شغل';
+  static const markedPersonal = 'رجع مصروف شخصي';
+
+  // G4: eating out
+  static String eatingOut(int days) =>
+      days == 0 ? 'ما أكلت برّا هالشهر' : 'أكلت برّا ${dayCount(days)} هالشهر';
+
+  // J4: income allocation (envelopes)
+  static const envelopesTitle = 'تقسيم الدخل';
+  static const envSavings = 'ادخار وطوارئ';
+  static const envDebt = 'ديون';
+  static const envWork = 'ظرف الشغل';
+  static const envVault = 'خزنة الدخل';
+  static const envelopesEmpty =
+      'لما تسجّل دخل وتقسّمه، بيبيّن هون كم راح لكل ظرف.';
+  static String unsplitIncome(int n) =>
+      'في ${entries(n)} دخل ما انقسمت. اضغط عليها تحت لتقسّمها.';
+  static const allocationSheetTitle = 'قسّم الدخل';
+  static const allocationHint =
+      'تقسيم على الورق بس، ما في فلوس بتتحرك. حوّلهم بإيدك نفس اليوم.';
+  static const allocationConfirm = 'سجّل التقسيم';
+  static const allocationSkip = 'مش هلأ';
+  static const allocationClear = 'شيل التقسيم';
+  static String incomeAndSplitSaved(String v) => 'انسجل دخل $v مع التقسيم';
+  static const allocationSaved = 'انسجل التقسيم';
+  static const allocationCleared = 'انشال التقسيم';
+  static const allocationSettings = 'النسب';
+  static const allocationSettingsTitle = 'نسب التقسيم';
+  static const allocationSettingsHint =
+      'من كل دخل، قبل أي صرف. الباقي بيضل بخزنة الدخل.';
+  static String percentRest(int n) => 'لخزنة الدخل: ${arNum(n)}٪';
+  static const percentTooMuch = 'المجموع أكتر من ١٠٠٪';
+  static const percentsSaved = 'انحفظت النسب';
+  static String percent(int n) => '${arNum(n)}٪';
+
+  // J5: receivables
+  static const receivablesTitle = 'فلوس إلك عند الناس';
+  static const add = 'ضيف';
+  static const noReceivables = 'ما في فلوس مستنيها.';
+  static String receivablesTotal(String v) => 'المجموع $v';
+  static const receivableSheetTitle = 'فلوس مستحقة';
+  static const fromWhom = 'من مين؟';
+  static const needWho = 'اكتب من مين';
+  static const expectedOn = 'متى المفروض توصل';
+  static const lastFollowUp = 'آخر متابعة';
+  static const noDate = 'بلا تاريخ';
+  static const followedUpToday = 'تابعت اليوم';
+  static const markPaid = 'وصلت';
+  static const receivableSaved = 'انحفظت';
+  static const receivableDeleted = 'انحذفت';
+  static String receivablePaid(String who) => 'وصلت فلوس $who';
+  static String expectedLabel(String d) => 'متوقعة $d';
+  static String overdueLabel(int days) => 'متأخرة ${dayCount(days)}';
+  static String followUpLabel(String d) => 'آخر متابعة $d';
+  static const reminderChannel = 'تذكير الفلوس';
+  static const reminderChannelDesc = 'مواعيد الفلوس اللي إلك عند الناس';
+  static String reminderDueTitle(String who) => 'اليوم موعد فلوس $who';
+  static String reminderFollowTitle(String who) => 'تابع مع $who';
+  static String reminderBody(String v) => '$v لسا ما وصلت؟ ابعتله رسالة قصيرة.';
+
+  // J7: subscriptions / fixed monthly expenses
+  static const subsTitle = 'مصاريف ثابتة شهرية';
+  static const noSubs = 'ضيف اشتراكاتك الشهرية، وبنسألك عنها بيومها.';
+  static const dueTitle = 'اشتراك مستحق';
+  static const confirmDue = 'سجّله';
+  static const skipDue = 'مش هالشهر';
+  static String subLogged(String name) => 'انسجل $name';
+  static const subSkipped = 'تمام، مش هالشهر';
+  static const subSheetTitle = 'مصروف ثابت شهري';
+  static const name = 'الاسم';
+  static const needName = 'اكتب الاسم';
+  static const dayOfMonth = 'يوم الدفع بالشهر';
+  static String everyMonthOn(int day) => 'كل شهر يوم ${arNum(day)}';
+  static const subSaved = 'انحفظ';
+  static const subDeleted = 'انحذف';
+  static const category = 'النوع';
+
   // Export (share sheet)
   static const exportSubject = 'بيانات دأب';
   static const exportText = 'نسخة من أيامك ومصاريفك ودخلك (CSV)';

@@ -9,10 +9,18 @@ import 'money_format.dart';
 /// spend / limit (and turns `warning` from 80%); without one it is relative
 /// to the biggest category. Warning color is reserved for limits (UX §4.8).
 class CategoryBudgets extends StatelessWidget {
-  const CategoryBudgets({super.key, required this.items, required this.onEditLimits});
+  const CategoryBudgets({
+    super.key,
+    required this.items,
+    required this.onEditLimits,
+    this.eatingOutDays,
+  });
 
   final List<CategoryBudget> items;
   final VoidCallback onEditLimits;
+
+  /// G4: days with a food expense this month (null = don't show).
+  final int? eatingOutDays;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +38,25 @@ class CategoryBudgets extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final item in items) _Row(item: item),
+                if (eatingOutDays != null)
+                  Row(
+                    children: [
+                      DsIcon(
+                        DsIcons.forkKnife,
+                        size: 18,
+                        color: ds.colors.inkMuted,
+                      ),
+                      SizedBox(width: ds.space.x2),
+                      Expanded(
+                        child: Text(
+                          MoneyStrings.eatingOut(eatingOutDays!),
+                          style: ds.type.caption.copyWith(
+                            color: ds.colors.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
     );

@@ -43,6 +43,11 @@ class MonthHero extends StatelessWidget {
               MoneyStrings.approxEgp(MoneyFormat.amount(spendEgp / rate, Currency.usd)),
               style: ds.type.body.copyWith(color: c.inkMuted),
             ),
+          if (!month.workSpend.isZero)
+            Text(
+              MoneyStrings.workThisMonth(MoneyFormat.both(month.workSpend)),
+              style: ds.type.caption.copyWith(color: c.inkMuted),
+            ),
           SizedBox(height: ds.space.x2),
           Text(incomeText, style: ds.type.body),
           if (ratio != null) ...[

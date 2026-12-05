@@ -87,7 +87,11 @@ SyncErrorKind _classifySqlState(String code) {
 
 /// True when the server does not know a column we sent: PostgREST's
 /// schema cache says so (`PGRST204`), or Postgres itself (`42703`).
+/// A whole missing table counts too (`PGRST205`, `42P01`): a new table's
+/// rows are tagged with one of its columns, so "table not created yet" is
+/// the same situation as "column not added yet".
 /// Used to park ops that write a column whose migration is not applied yet
 /// (see `SyncQueue.upsert(requiresColumn:)`).
 bool isMissingColumnError(Object error) =>
-    error is PostgrestException && (error.code == 'PGRST204' || error.code == '42703');
+    error is PostgrestException &&
+    const {'PGRST204', '42703', 'PGRST205', '42P01'}.contains(error.code);

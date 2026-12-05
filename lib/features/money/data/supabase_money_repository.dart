@@ -4,6 +4,7 @@ import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
 import '../../../core/storage/local_store.dart';
 import '../../../core/sync/cache_merge.dart';
+import '../../../core/sync/expense_writes.dart';
 import '../../../core/sync/sync_queue.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
@@ -47,13 +48,28 @@ class SupabaseMoneyRepository implements MoneyRepository {
 
   @override
   Future<List<Expense>> refreshExpenses(DateTime from, DateTime to) async {
-    await _pull(_expenses, from, to, (r) => Expense.fromJson(r).toJson());
+    await _pull(
+      _expenses,
+      from,
+      to,
+      (r, cached, parked) =>
+          Expense.fromServer(r, cached: cached, keepLocalWork: parked).toJson(),
+    );
     return cachedExpenses(from, to);
   }
 
   @override
   Future<List<Income>> refreshIncome(DateTime from, DateTime to) async {
-    await _pull(_income, from, to, (r) => Income.fromJson(r).toJson());
+    await _pull(
+      _income,
+      from,
+      to,
+      (r, cached, parked) => Income.fromServer(
+        r,
+        cached: cached,
+        keepLocalAllocation: parked,
+      ).toJson(),
+    );
     return cachedIncome(from, to);
   }
 
@@ -63,11 +79,18 @@ class SupabaseMoneyRepository implements MoneyRepository {
   /// merge-only, so such deletes never reached the Money totals.
   /// [normalize] round-trips each row through its model so the cache always
   /// holds exactly the model's JSON shape (same as optimistic local writes).
+  /// It also gets the cached copy and whether the row has a parked op, so a
+  /// column the server lacks (`is_work`, `allocation`) keeps its local value.
   Future<void> _pull(
     String table,
     DateTime from,
     DateTime to,
-    Map<String, dynamic> Function(Map<String, dynamic>) normalize,
+    Map<String, dynamic> Function(
+      Map<String, dynamic> row,
+      Map<String, dynamic>? cached,
+      bool parked,
+    )
+    normalize,
   ) async {
     final uid = _auth.userId;
     if (uid == null) return;
@@ -83,7 +106,14 @@ class SupabaseMoneyRepository implements MoneyRepository {
           .gte('date', Dates.key(from))
           .lte('date', Dates.key(to));
       final merge = mergeServerSlice(
-        server: {for (final r in rows) r['id'] as String: normalize(r)},
+        server: {
+          for (final r in rows)
+            r['id'] as String: normalize(
+              r,
+              _store.get(table, r['id'] as String),
+              _sync.isParked(table, 'id', r['id'] as String),
+            ),
+        },
         cachedBefore: cachedBefore,
         pending: _sync.pendingValues(table, 'id'),
       );
@@ -99,8 +129,30 @@ class SupabaseMoneyRepository implements MoneyRepository {
   @override
   Future<void> addIncome(Income income) async {
     await _store.put(_income, income.id, income.toJson());
-    await _sync.upsert(_income, income.toJson(), onConflict: 'id');
+    // Never mixes `allocation` into the main op (an old server would reject
+    // the whole row); see [setAllocation].
+    await _sync.upsert(_income, income.toServerRow(), onConflict: 'id');
+    if (income.allocation != null) await _queueAllocation(income);
   }
+
+  @override
+  Future<void> setAllocation(
+    Income income,
+    Map<String, double>? allocation,
+  ) async {
+    final next = income.copyWith(allocation: allocation);
+    await _store.put(_income, next.id, next.toJson());
+    await _queueAllocation(next);
+  }
+
+  /// Full row (the upsert may insert) + `allocation`, tagged so the queue
+  /// parks it until migration 20261207000300 adds the column.
+  Future<void> _queueAllocation(Income income) => _sync.upsert(
+    _income,
+    income.toJson(),
+    onConflict: 'id',
+    requiresColumn: Income.allocationColumn,
+  );
 
   @override
   Future<void> deleteIncome(String id) async {
@@ -115,8 +167,14 @@ class SupabaseMoneyRepository implements MoneyRepository {
   }
 
   @override
-  Future<void> restoreExpense(Expense expense) async {
-    await _store.put(_expenses, expense.id, expense.toJson());
-    await _sync.upsert(_expenses, expense.toJson(), onConflict: 'id');
+  Future<void> restoreExpense(Expense expense) => saveExpense(expense);
+
+  @override
+  Future<void> saveExpense(Expense expense, {bool wasWork = false}) async {
+    final e = expense.userId.isEmpty
+        ? expense.copyWith(userId: userId)
+        : expense;
+    await _store.put(_expenses, e.id, e.toJson());
+    await enqueueExpenseUpsert(_sync, e, wasWork: wasWork);
   }
 }

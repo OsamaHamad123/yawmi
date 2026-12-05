@@ -26,7 +26,18 @@ abstract final class NotificationIds {
   static const focusRunning = 6000;
   static const focusDone = 6001;
 
+  /// Money receivable reminders (J5), owned by the money feature
+  /// (`LocalReceivableReminders`): 7000..7099, one slot per open
+  /// receivable. The money feature cancels and re-arms only this range.
+  static const receivableFirst = 7000;
+  static const receivableSlots = 100;
+  static int receivable(int slot) => receivableFirst + slot;
+  static bool isReceivable(int id) =>
+      id >= receivableFirst && id < receivableFirst + receivableSlots;
+
   /// Pending notifications the daily rebuild ([NotificationScheduler.rescheduleAll])
-  /// must leave alone: they are not part of the plan it recreates.
-  static bool keepOnReschedule(int id) => id == focusRunning || id == focusDone;
+  /// must leave alone: other features own them and the plan does not
+  /// recreate them (a running focus session, receivable reminders).
+  static bool keepOnReschedule(int id) =>
+      id == focusRunning || id == focusDone || isReceivable(id);
 }

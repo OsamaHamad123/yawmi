@@ -8,7 +8,9 @@ import '../../../core/models/income.dart';
 import '../../../core/models/money_enums.dart';
 import '../../../core/utils/dates.dart';
 import '../../profile/domain/profile_repository.dart';
+import '../data/allocation_settings_store.dart';
 import '../data/budget_limits_store.dart';
+import '../domain/allocation.dart';
 import '../domain/money_repository.dart';
 import '../domain/month_money.dart';
 import 'money_state.dart';
@@ -28,9 +30,11 @@ class MoneyCubit extends Cubit<MoneyState> {
     // Private named parameter: callers still write `profiles:`.
     this._profiles,
     BudgetLimitsStore? limits,
+    AllocationSettingsStore? allocation,
     DateTime Function()? today,
     Duration refreshDebounce = const Duration(milliseconds: 200),
   }) : _limitsStore = limits,
+       _allocationStore = allocation,
        _today = today ?? Dates.today,
        super(const MoneyState()) {
     _changes = _repo.changes.listen((_) {
@@ -42,6 +46,7 @@ class MoneyCubit extends Cubit<MoneyState> {
   final MoneyRepository _repo;
   final ProfileRepository? _profiles;
   final BudgetLimitsStore? _limitsStore;
+  final AllocationSettingsStore? _allocationStore;
   final DateTime Function() _today;
   late final StreamSubscription<void> _changes;
   Timer? _debounce;
@@ -140,6 +145,47 @@ class MoneyCubit extends Cubit<MoneyState> {
     await _repo.restoreExpense(expense);
   }
 
+  /// J6: flags an expense as work (left out of personal totals) or back.
+  Future<void> setWork(Expense expense, {required bool isWork}) async {
+    if (expense.isWork == isWork) return;
+    final next = expense.copyWith(isWork: isWork);
+    _expenses = [for (final e in _expenses) e.id == next.id ? next : e];
+    _emit();
+    await _repo.saveExpense(next, wasWork: expense.isWork);
+  }
+
+  /// J4: records how [income] was split ([parts] null = clear). Returns
+  /// the updated income.
+  Future<Income> setAllocation(
+    Income income,
+    Map<Envelope, double>? parts,
+  ) async {
+    final json = parts == null || parts.isEmpty
+        ? null
+        : AllocationMath.toJson(parts);
+    final current = _income.firstWhere(
+      (i) => i.id == income.id,
+      orElse: () => income,
+    );
+    final next = current.copyWith(allocation: json);
+    _income = [..._income.where((i) => i.id != next.id), next];
+    _emit();
+    await _repo.setAllocation(current, json);
+    return next;
+  }
+
+  /// The split percentages (device setting).
+  AllocationSettings get allocationSettings =>
+      _allocation ??= _allocationStore?.read() ?? AllocationSettings.defaults;
+  AllocationSettings? _allocation;
+
+  Future<void> setAllocationSettings(AllocationSettings settings) async {
+    if (!settings.isValid) return;
+    _allocation = settings;
+    await _allocationStore?.write(settings);
+    _emit();
+  }
+
   /// Replaces the monthly limits (zero = no limit for that category).
   Future<void> setLimits(Map<ExpenseCategory, double> limits) async {
     final clean = {
@@ -188,6 +234,7 @@ class MoneyCubit extends Cubit<MoneyState> {
         income: _income.where((i) => inMonth(i.date)).toList()
           ..sort((a, b) => newestFirst(a.date, a.createdAt, b.date, b.createdAt)),
         limits: currentLimits,
+        allocation: allocationSettings,
         suggestedLimits: MonthMoneyCalculator.suggestLimits(
           expenses: _expenses,
           today: today,

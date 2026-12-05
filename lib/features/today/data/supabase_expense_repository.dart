@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/storage/local_store.dart';
 import '../../../core/sync/cache_merge.dart';
+import '../../../core/sync/expense_writes.dart';
 import '../../../core/sync/sync_queue.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
@@ -49,7 +50,15 @@ class SupabaseExpenseRepository implements ExpenseRepository {
       // The server is the truth for this date, except rows with an unsent
       // local add/delete (the server copy would undo them).
       final merge = mergeServerSlice(
-        server: {for (final e in rows.map(Expense.fromJson)) e.id: e.toJson()},
+        // fromServer: keeps a local `is_work` the server can't hold yet.
+        server: {
+          for (final r in rows)
+            r['id'] as String: Expense.fromServer(
+              r,
+              cached: _store.get(_box, r['id'] as String),
+              keepLocalWork: _sync.isParked(_table, 'id', r['id'] as String),
+            ).toJson(),
+        },
         cachedBefore: cachedBefore,
         pending: _sync.pendingValues(_table, 'id'),
       );
@@ -66,9 +75,12 @@ class SupabaseExpenseRepository implements ExpenseRepository {
   @override
   Future<void> add(Expense expense) async {
     _writes.touched(Dates.key(expense.date));
-    final row = expense.copyWith(userId: expense.userId.isEmpty ? _uid : expense.userId).toJson();
-    await _store.put(_box, expense.id, row);
-    await _sync.upsert(_table, row, onConflict: 'id');
+    final e = expense.copyWith(
+      userId: expense.userId.isEmpty ? _uid : expense.userId,
+    );
+    await _store.put(_box, e.id, e.toJson());
+    // Never sends `is_work` in the main op (see enqueueExpenseUpsert).
+    await enqueueExpenseUpsert(_sync, e);
   }
 
   @override
