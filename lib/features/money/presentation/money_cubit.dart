@@ -53,7 +53,7 @@ class MoneyCubit extends Cubit<MoneyState> {
       id: _uuid.v4(),
       userId: _repo.userId,
       date: Dates.dateOnly(date),
-      createdAt: DateTime.now(),
+      createdAt: DateTime.now().toUtc(), // timestamptz: send an instant, not local wall time
       amount: amount,
       currency: currency,
       source: source,

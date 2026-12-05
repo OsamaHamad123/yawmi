@@ -27,11 +27,13 @@ class SupabaseStatsRepository implements StatsRepository {
 
   @override
   Future<List<DayLog>> refreshDays(DateTime from, DateTime to) async {
+    final uid = _auth.userId;
+    if (uid == null) return cachedDays(from, to);
     try {
       final rows = await _client
           .from(_box)
           .select()
-          .eq('user_id', _auth.userId ?? '')
+          .eq('user_id', uid)
           .gte('date', Dates.key(from))
           .lte('date', Dates.key(to));
       final pending = _pendingDayKeys();

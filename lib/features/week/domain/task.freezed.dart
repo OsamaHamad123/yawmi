@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Task {
 
- String get id; String get userId; String? get areaId;@DateOnlyConverter() DateTime get weekStart; String get title; String? get details; bool get done; DateTime? get doneAt; TaskSource get source; DateTime get createdAt;
+ String get id; String get userId; String? get areaId;@DateOnlyConverter() DateTime get weekStart; String get title; String? get details; bool get done;@NullableUtcDateTimeConverter() DateTime? get doneAt; TaskSource get source;@UtcDateTimeConverter() DateTime get createdAt;
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $TaskCopyWith<$Res>  {
   factory $TaskCopyWith(Task value, $Res Function(Task) _then) = _$TaskCopyWithImpl;
 @useResult
 $Res call({
- String id, String userId, String? areaId,@DateOnlyConverter() DateTime weekStart, String title, String? details, bool done, DateTime? doneAt, TaskSource source, DateTime createdAt
+ String id, String userId, String? areaId,@DateOnlyConverter() DateTime weekStart, String title, String? details, bool done,@NullableUtcDateTimeConverter() DateTime? doneAt, TaskSource source,@UtcDateTimeConverter() DateTime createdAt
 });
 
 
@@ -162,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId,  String? areaId, @DateOnlyConverter()  DateTime weekStart,  String title,  String? details,  bool done,  DateTime? doneAt,  TaskSource source,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId,  String? areaId, @DateOnlyConverter()  DateTime weekStart,  String title,  String? details,  bool done, @NullableUtcDateTimeConverter()  DateTime? doneAt,  TaskSource source, @UtcDateTimeConverter()  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Task() when $default != null:
 return $default(_that.id,_that.userId,_that.areaId,_that.weekStart,_that.title,_that.details,_that.done,_that.doneAt,_that.source,_that.createdAt);case _:
@@ -183,7 +183,7 @@ return $default(_that.id,_that.userId,_that.areaId,_that.weekStart,_that.title,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId,  String? areaId, @DateOnlyConverter()  DateTime weekStart,  String title,  String? details,  bool done,  DateTime? doneAt,  TaskSource source,  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId,  String? areaId, @DateOnlyConverter()  DateTime weekStart,  String title,  String? details,  bool done, @NullableUtcDateTimeConverter()  DateTime? doneAt,  TaskSource source, @UtcDateTimeConverter()  DateTime createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _Task():
 return $default(_that.id,_that.userId,_that.areaId,_that.weekStart,_that.title,_that.details,_that.done,_that.doneAt,_that.source,_that.createdAt);case _:
@@ -203,7 +203,7 @@ return $default(_that.id,_that.userId,_that.areaId,_that.weekStart,_that.title,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId,  String? areaId, @DateOnlyConverter()  DateTime weekStart,  String title,  String? details,  bool done,  DateTime? doneAt,  TaskSource source,  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId,  String? areaId, @DateOnlyConverter()  DateTime weekStart,  String title,  String? details,  bool done, @NullableUtcDateTimeConverter()  DateTime? doneAt,  TaskSource source, @UtcDateTimeConverter()  DateTime createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Task() when $default != null:
 return $default(_that.id,_that.userId,_that.areaId,_that.weekStart,_that.title,_that.details,_that.done,_that.doneAt,_that.source,_that.createdAt);case _:
@@ -218,7 +218,7 @@ return $default(_that.id,_that.userId,_that.areaId,_that.weekStart,_that.title,_
 @JsonSerializable()
 
 class _Task implements Task {
-  const _Task({required this.id, required this.userId, this.areaId, @DateOnlyConverter() required this.weekStart, required this.title, this.details, this.done = false, this.doneAt, this.source = TaskSource.user, required this.createdAt});
+  const _Task({required this.id, required this.userId, this.areaId, @DateOnlyConverter() required this.weekStart, required this.title, this.details, this.done = false, @NullableUtcDateTimeConverter() this.doneAt, this.source = TaskSource.user, @UtcDateTimeConverter() required this.createdAt});
   factory _Task.fromJson(Map<String, dynamic> json) => _$TaskFromJson(json);
 
 @override final  String id;
@@ -228,9 +228,9 @@ class _Task implements Task {
 @override final  String title;
 @override final  String? details;
 @override@JsonKey() final  bool done;
-@override final  DateTime? doneAt;
+@override@NullableUtcDateTimeConverter() final  DateTime? doneAt;
 @override@JsonKey() final  TaskSource source;
-@override final  DateTime createdAt;
+@override@UtcDateTimeConverter() final  DateTime createdAt;
 
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
@@ -265,7 +265,7 @@ abstract mixin class _$TaskCopyWith<$Res> implements $TaskCopyWith<$Res> {
   factory _$TaskCopyWith(_Task value, $Res Function(_Task) _then) = __$TaskCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String userId, String? areaId,@DateOnlyConverter() DateTime weekStart, String title, String? details, bool done, DateTime? doneAt, TaskSource source, DateTime createdAt
+ String id, String userId, String? areaId,@DateOnlyConverter() DateTime weekStart, String title, String? details, bool done,@NullableUtcDateTimeConverter() DateTime? doneAt, TaskSource source,@UtcDateTimeConverter() DateTime createdAt
 });
 
 

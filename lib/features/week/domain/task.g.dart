@@ -14,9 +14,15 @@ _Task _$TaskFromJson(Map<String, dynamic> json) => _Task(
   title: json['title'] as String,
   details: json['details'] as String?,
   done: json['done'] as bool? ?? false,
-  doneAt: json['done_at'] == null ? null : DateTime.parse(json['done_at'] as String),
-  source: $enumDecodeNullable(_$TaskSourceEnumMap, json['source']) ?? TaskSource.user,
-  createdAt: DateTime.parse(json['created_at'] as String),
+  doneAt: const NullableUtcDateTimeConverter().fromJson(
+    json['done_at'] as String?,
+  ),
+  source:
+      $enumDecodeNullable(_$TaskSourceEnumMap, json['source']) ??
+      TaskSource.user,
+  createdAt: const UtcDateTimeConverter().fromJson(
+    json['created_at'] as String,
+  ),
 );
 
 Map<String, dynamic> _$TaskToJson(_Task instance) => <String, dynamic>{
@@ -27,9 +33,12 @@ Map<String, dynamic> _$TaskToJson(_Task instance) => <String, dynamic>{
   'title': instance.title,
   'details': instance.details,
   'done': instance.done,
-  'done_at': instance.doneAt?.toIso8601String(),
+  'done_at': const NullableUtcDateTimeConverter().toJson(instance.doneAt),
   'source': _$TaskSourceEnumMap[instance.source]!,
-  'created_at': instance.createdAt.toIso8601String(),
+  'created_at': const UtcDateTimeConverter().toJson(instance.createdAt),
 };
 
-const _$TaskSourceEnumMap = {TaskSource.user: 'user', TaskSource.claude: 'claude'};
+const _$TaskSourceEnumMap = {
+  TaskSource.user: 'user',
+  TaskSource.claude: 'claude',
+};

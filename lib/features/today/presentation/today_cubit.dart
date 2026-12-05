@@ -10,6 +10,7 @@ import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/program/area.dart';
 import '../../../core/program/areas_repository.dart';
 import '../../../core/program/program_calendar.dart';
+import '../../../core/time/day_clock.dart';
 import '../../../core/utils/dates.dart';
 import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile_repository.dart';
@@ -31,10 +32,20 @@ class TodayCubit extends Cubit<TodayState> {
     required this._prayers,
     required this._notifications,
     DateTime Function()? clock,
+    DayClock? dayClock,
   }) :
         // Injectable "now" so tests can be 02:00 or 23:00 on demand.
         _clock = clock ?? DateTime.now,
-        super(TodayState.initial(Dates.dateOnly((clock ?? DateTime.now)())));
+        super(TodayState.initial(Dates.dateOnly((clock ?? DateTime.now)()))) {
+    // Day rollover while open / on resume (see _rollOver).
+    _daySub = dayClock?.changes.listen((_) => _rollOver());
+  }
+
+  StreamSubscription<DayInfo>? _daySub;
+
+  /// The logical date at the last check; Today follows the day only if the
+  /// user was looking at it (not at an older date they navigated to).
+  DateTime? _lastLogical;
 
   final DayRepository _days;
   final ExpenseRepository _expenses;
@@ -54,8 +65,40 @@ class TodayCubit extends Cubit<TodayState> {
 
   /// Synchronous first paint from cache, then a network refresh.
   Future<void> load() {
+    _lastLogical = Dates.logicalDate(_clock());
     _emitFromCache(_today);
     return refresh();
+  }
+
+  /// Day rollover (app left open, or resumed the next morning).
+  ///
+  /// The screen moves to the new day at the 05:00 logical boundary, not at
+  /// midnight: at 00:30 you are still logging last night's Isha. A cold start
+  /// still opens on the calendar date (so Fajr before 05:00 lands on the
+  /// right day), and `today` (how far forward you can navigate) follows the
+  /// calendar. Only moves if the user was on the current day.
+  /// Returns true if it emitted.
+  bool _rollOver() {
+    final last = _lastLogical;
+    if (isClosed || !state.loaded || last == null) return false;
+    final now = _clock();
+    final logical = Dates.logicalDate(now);
+    if (logical == last && Dates.key(state.today) == Dates.key(_today)) return false;
+    _lastLogical = logical;
+    final shown = state.date;
+    if (!shown.isBefore(last) && shown.isBefore(logical)) {
+      _emitFromCache(logical);
+      unawaited(refresh());
+    } else {
+      _emitFromCache(shown, day: state.day, expenses: state.expenses);
+    }
+    return true;
+  }
+
+  @override
+  Future<void> close() async {
+    await _daySub?.cancel();
+    return super.close();
   }
 
   /// Pulls the selected date from Supabase. Network errors keep the cache.
@@ -124,6 +167,7 @@ class TodayCubit extends Cubit<TodayState> {
   /// and "today" rolls over at midnight.
   void tick() {
     if (!state.loaded || state.prayerTimes == null) return;
+    if (_rollOver()) return;
     emit(
       state.copyWith(
         today: _today,
@@ -241,7 +285,7 @@ class TodayCubit extends Cubit<TodayState> {
       id: _uuid.v4(),
       userId: state.day.userId,
       date: state.date,
-      createdAt: _clock(),
+      createdAt: _clock().toUtc(), // timestamptz: send an instant, not local wall time
       amount: amount,
       currency: currency,
       category: category,

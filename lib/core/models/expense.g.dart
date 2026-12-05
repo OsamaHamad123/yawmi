@@ -10,7 +10,9 @@ _Expense _$ExpenseFromJson(Map<String, dynamic> json) => _Expense(
   id: json['id'] as String,
   userId: json['user_id'] as String,
   date: const DateOnlyConverter().fromJson(json['date'] as String),
-  createdAt: DateTime.parse(json['created_at'] as String),
+  createdAt: const UtcDateTimeConverter().fromJson(
+    json['created_at'] as String,
+  ),
   amount: (json['amount'] as num).toDouble(),
   currency:
       $enumDecodeNullable(_$CurrencyEnumMap, json['currency']) ?? Currency.egp,
@@ -22,7 +24,7 @@ Map<String, dynamic> _$ExpenseToJson(_Expense instance) => <String, dynamic>{
   'id': instance.id,
   'user_id': instance.userId,
   'date': const DateOnlyConverter().toJson(instance.date),
-  'created_at': instance.createdAt.toIso8601String(),
+  'created_at': const UtcDateTimeConverter().toJson(instance.createdAt),
   'amount': instance.amount,
   'currency': _$CurrencyEnumMap[instance.currency]!,
   'category': _$ExpenseCategoryEnumMap[instance.category]!,

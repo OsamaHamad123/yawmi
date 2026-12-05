@@ -21,9 +21,9 @@ abstract class Task with _$Task {
     required String title,
     String? details,
     @Default(false) bool done,
-    DateTime? doneAt,
+    @NullableUtcDateTimeConverter() DateTime? doneAt,
     @Default(TaskSource.user) TaskSource source,
-    required DateTime createdAt,
+    @UtcDateTimeConverter() required DateTime createdAt,
   }) = _Task;
 
   factory Task.fromJson(Map<String, dynamic> json) => _$TaskFromJson(json);

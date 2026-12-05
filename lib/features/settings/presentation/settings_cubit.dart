@@ -108,17 +108,27 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   /// Sign out first, then wipe the cache: if sign-out throws we keep the data.
   /// The router listens to auth and redirects to sign-in on its own.
-  Future<void> signOut() async {
+  ///
+  /// Writes not yet on the server are NOT wiped (they used to be: offline
+  /// logs were silently lost). The sync boxes survive; every queued op
+  /// remembers its user, so it is sent when the same account signs in again
+  /// and never under another account. Returns how many writes are still
+  /// waiting (pending + rejected), or -1 if sign-out failed. To warn BEFORE
+  /// signing out, the UI can `await sl<SyncQueue>().flush(force: true)` and
+  /// read `SyncQueue.status`.
+  Future<int> signOut() async {
     emit(state.copyWith(signingOut: true));
     try {
       await _auth.signOut();
       // Reminders like "log your day" make no sense for a signed-out user.
       await _scheduler.cancelAll();
-      await _store.clearAll();
+      await _store.clearAll(keep: LocalStore.syncBoxes);
+      return _store.keys('sync_queue').length + _store.keys('sync_dead_letters').length;
     } catch (_) {
       if (!isClosed) {
         emit(state.copyWith(signingOut: false, message: SettingsMessage.signOutFailed));
       }
+      return -1;
     }
   }
 

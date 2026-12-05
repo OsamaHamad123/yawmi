@@ -14,7 +14,7 @@ abstract class Income with _$Income {
     required String id,
     required String userId,
     @DateOnlyConverter() required DateTime date,
-    required DateTime createdAt,
+    @UtcDateTimeConverter() required DateTime createdAt,
     required double amount,
     @Default(Currency.usd) Currency currency,
     required IncomeSource source,
