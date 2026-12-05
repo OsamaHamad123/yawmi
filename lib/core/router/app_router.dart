@@ -1,49 +1,109 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/sign_in_page.dart';
 import '../../features/money/presentation/money_page.dart';
+import '../../features/onboarding/domain/onboarding_repository.dart';
+import '../../features/onboarding/presentation/onboarding_page.dart';
+import '../../features/progress/presentation/progress_page.dart';
 import '../../features/roadmap/presentation/roadmap_area_page.dart';
 import '../../features/roadmap/presentation/roadmap_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
-import '../../features/stats/presentation/stats_page.dart';
 import '../../features/today/presentation/today_page.dart';
 import '../../features/week/presentation/week_page.dart';
+import 'deep_links.dart';
 import 'home_shell.dart';
+import 'quick_log.dart';
+import 'routes.dart';
 
-/// Route paths in one place.
-abstract final class Routes {
-  static const signIn = '/sign-in';
-  static const today = '/today';
-  static const week = '/week';
-  static const roadmap = '/roadmap';
-  static String roadmapArea(String areaId) => '/roadmap/area/$areaId';
-  static const money = '/money';
-  static const stats = '/stats';
-  static const settings = '/settings';
+export 'routes.dart';
+
+/// Pure redirect rule, kept out of [buildRouter] so it can be unit-tested:
+///
+/// 1. A deep link (`daab://…`, `/log/…`) is translated first. Quick-log
+///    links are handed to [onQuickLog] (the shell opens them once it is on
+///    screen) and the user lands on Today.
+/// 2. Signed out → sign-in (the deep link stays pending until after).
+/// 3. Signed in, onboarding not done on this device → onboarding.
+/// 4. Done, but sitting on sign-in / onboarding / `/` → Today.
+String? resolveRedirect({
+  required Uri uri,
+  required bool signedIn,
+  required bool onboardingDone,
+  void Function(QuickLogRequest request)? onQuickLog,
+}) {
+  final link = DeepLinks.parse(uri);
+  final String? target = switch (link) {
+    QuickLogLink(:final request) => () {
+        onQuickLog?.call(request);
+        return Routes.today;
+      }(),
+    OpenLocation(:final location) => location,
+    null => null,
+  };
+
+  final path = uri.path.isEmpty ? '/' : uri.path;
+  final String want;
+  if (!signedIn) {
+    want = Routes.signIn;
+  } else if (!onboardingDone) {
+    want = Routes.onboarding;
+  } else if (target != null) {
+    want = target;
+  } else if (path == Routes.signIn || path == Routes.onboarding || path == '/') {
+    want = Routes.today;
+  } else {
+    return null;
+  }
+  // Already there (and not a deep link that still needs rewriting).
+  if (target == null && want == path) return null;
+  if (want == uri.toString()) return null;
+  return want;
 }
 
 /// go_router with a bottom-nav shell (StatefulShellRoute keeps each tab's
-/// state alive) and an auth redirect: signed out → /sign-in.
-GoRouter buildRouter(AuthRepository auth) {
+/// state alive), auth + onboarding redirects, and deep links.
+GoRouter buildRouter({
+  required AuthRepository auth,
+  required OnboardingRepository onboarding,
+  required QuickLogRegistry quickLog,
+  required PendingQuickLog pendingQuickLog,
+  String initialLocation = Routes.today,
+}) {
   return GoRouter(
-    initialLocation: Routes.today,
-    refreshListenable: _StreamListenable(auth.signedInChanges),
-    redirect: (context, state) {
-      final signedIn = auth.isSignedIn;
-      final onSignIn = state.matchedLocation == Routes.signIn;
-      if (!signedIn && !onSignIn) return Routes.signIn;
-      if (signedIn && onSignIn) return Routes.today;
-      return null;
-    },
+    initialLocation: initialLocation,
+    refreshListenable: Listenable.merge([
+      _StreamListenable(auth.signedInChanges),
+      _StreamListenable(onboarding.doneChanges),
+    ]),
+    redirect: (context, state) => resolveRedirect(
+      uri: state.uri,
+      signedIn: auth.isSignedIn,
+      onboardingDone: onboarding.isDone,
+      onQuickLog: (r) => pendingQuickLog.value = r,
+    ),
+    // Unknown location (e.g. a mistyped link): go home instead of an error page.
+    onException: (_, _, router) => router.go(Routes.today),
     routes: [
       GoRoute(path: Routes.signIn, builder: (_, _) => const SignInPage()),
+      GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingPage()),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsPage()),
+      // Placeholders so `/log/...` paths match; the redirect always rewrites
+      // them to Today before they build.
+      GoRoute(path: '/log/:kind', redirect: (_, _) => Routes.today),
+      if (kDebugMode)
+        // TODO(WS-H): point at GalleryPage once WS-B lands
+        // lib/core/design_system/gallery/gallery_page.dart.
+        GoRoute(path: Routes.devGallery, redirect: (_, _) => Routes.today),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => HomeShell(shell: shell),
+        builder: (_, _, shell) => HomeShell(
+          shell: shell,
+          quickLog: quickLog,
+          pendingQuickLog: pendingQuickLog,
+        ),
         branches: [
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.today, builder: (_, _) => const TodayPage()),
@@ -52,22 +112,26 @@ GoRouter buildRouter(AuthRepository auth) {
             GoRoute(path: Routes.week, builder: (_, _) => const WeekPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.roadmap,
-              builder: (_, _) => const RoadmapPage(),
-              routes: [
-                GoRoute(
-                  path: 'area/:id',
-                  builder: (_, state) => RoadmapAreaPage(areaId: state.pathParameters['id']!),
-                ),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(routes: [
             GoRoute(path: Routes.money, builder: (_, _) => const MoneyPage()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.stats, builder: (_, _) => const StatsPage()),
+            GoRoute(
+              path: Routes.progress,
+              builder: (_, _) => const ProgressPage(),
+              routes: [
+                GoRoute(
+                  path: 'roadmap',
+                  builder: (_, _) => const RoadmapPage(),
+                  routes: [
+                    GoRoute(
+                      path: 'area/:id',
+                      builder: (_, state) =>
+                          RoadmapAreaPage(areaId: state.pathParameters['id']!),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ]),
         ],
       ),

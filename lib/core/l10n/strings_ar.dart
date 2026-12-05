@@ -10,6 +10,7 @@ import 'digits.dart';
 export 'digits.dart';
 export 'money_strings.dart';
 export 'notifications_strings.dart';
+export 'onboarding_strings.dart';
 export 'roadmap_strings.dart';
 export 'settings_strings.dart';
 export 'stats_strings.dart';
@@ -21,11 +22,36 @@ abstract final class S {
 
   // Navigation
   static const navToday = 'اليوم';
-  static const navWeek = 'هالأسبوع';
-  static const navRoadmap = 'الخطة';
+  static const navWeek = 'الأسبوع';
   static const navMoney = 'الفلوس';
+  static const navProgress = 'التقدّم';
+  static const navRoadmap = 'الخطة';
   static const navStats = 'الإحصائيات';
   static const settings = 'الإعدادات';
+
+  // Quick-log (+) button and sheet
+  static const quickLogLabel = 'سجّل';
+  static const quickLogSemantics = 'سجّل بسرعة';
+  static const quickLogTitle = 'سجّل';
+  static const qlExpense = 'مصروف';
+  static const qlPrayer = 'صلّيت';
+  static const qlQuran = '+١ صفحة';
+  static const qlGym = 'جيم';
+  static const qlFocus = '+١ تركيز';
+  static const qlEnglish = 'إنجليزي';
+  static const qlIncome = 'دخل';
+  static const qlTask = 'مهمة';
+  static const qlSleep = 'رايح أنام';
+
+  // Progress tab (interim: hosts Stats + a link to the Roadmap)
+  static const progressRoadmapTitle = 'الخطة: المجالات العشرة';
+  static const progressRoadmapSubtitle = 'كل مجال وين واصل فيه';
+
+  // Sync indicator
+  static const syncPending = 'في تغييرات لسا ما تزامنت';
+  static const syncOffline = 'ما في نت، محفوظ على الجهاز';
+  static const syncProblem = 'في شي ما تزامن';
+  static const synced = 'كله متزامن';
 
   // Common
   static const save = 'حفظ';
@@ -46,9 +72,6 @@ abstract final class S {
   static const email = 'الإيميل';
   static const password = 'كلمة السر';
   static const signIn = 'دخول';
-  static const signUp = 'حساب جديد';
-  static const haveNoAccount = 'ما عندك حساب؟ اعمل واحد';
-  static const haveAccount = 'عندك حساب؟ ادخل';
   static const checkEmail = 'بعتنالك إيميل تأكيد، أكّده وبعدين ادخل';
   static const invalidEmail = 'اكتب إيميل صحيح';
   static const shortPassword = 'كلمة السر لازم ٦ أحرف على الأقل';
@@ -59,6 +82,7 @@ abstract final class S {
   static const wrongCredentials = 'الإيميل أو كلمة السر غلط';
   static const alreadyRegistered = 'هالإيميل عنده حساب، ادخل بدل ما تعمل جديد';
   static const tooManyTries = 'محاولات كتير، استنى شوي وجرّب';
+  static const signupDisabled = 'الحسابات الجديدة مقفولة، ادخل بحسابك الموجود';
 
   // Areas phase
   static String phase(int n) => 'المرحلة ${arNum(n)}';

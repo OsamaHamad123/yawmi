@@ -48,10 +48,10 @@ class _SignInViewState extends State<_SignInView> {
             padding: const EdgeInsets.all(24),
             child: BlocBuilder<AuthCubit, AuthFormState>(
               builder: (context, state) {
-                final isSignIn = state.mode == AuthMode.signIn;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // TODO(WS-H): swap for DaabMark once the design system ships it.
                     const Center(child: YawmiMark(size: 72, sunHeight: 0.7)),
                     const SizedBox(height: 16),
                     Text(
@@ -70,6 +70,8 @@ class _SignInViewState extends State<_SignInView> {
                     TextField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      enabled: !state.submitting,
                       textDirection: TextDirection.ltr,
                       autofillHints: const [AutofillHints.email],
                       decoration: const InputDecoration(labelText: S.email),
@@ -78,6 +80,8 @@ class _SignInViewState extends State<_SignInView> {
                     TextField(
                       controller: _password,
                       obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      enabled: !state.submitting,
                       textDirection: TextDirection.ltr,
                       autofillHints: const [AutofillHints.password],
                       onSubmitted: (_) => _submit(),
@@ -104,12 +108,7 @@ class _SignInViewState extends State<_SignInView> {
                               dimension: 22,
                               child: CircularProgressIndicator(strokeWidth: 2.5),
                             )
-                          : Text(isSignIn ? S.signIn : S.signUp),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: state.submitting ? null : context.read<AuthCubit>().toggleMode,
-                      child: Text(isSignIn ? S.haveNoAccount : S.haveAccount),
+                          : const Text(S.signIn),
                     ),
                   ],
                 );

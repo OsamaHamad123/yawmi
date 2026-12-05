@@ -7,9 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'core/di/injection.dart';
 import 'core/l10n/strings_ar.dart';
 import 'core/router/app_router.dart';
+import 'core/router/quick_log.dart';
 import 'core/sync/sync_queue.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/auth_repository.dart';
+import 'features/onboarding/domain/onboarding_repository.dart';
 
 class YawmiApp extends StatefulWidget {
   const YawmiApp({super.key});
@@ -19,7 +21,12 @@ class YawmiApp extends StatefulWidget {
 }
 
 class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
-  late final GoRouter _router = buildRouter(sl<AuthRepository>());
+  late final GoRouter _router = buildRouter(
+    auth: sl<AuthRepository>(),
+    onboarding: sl<OnboardingRepository>(),
+    quickLog: sl<QuickLogRegistry>(),
+    pendingQuickLog: sl<PendingQuickLog>(),
+  );
 
   @override
   void initState() {
@@ -35,9 +42,10 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
   }
 
   // Coming back to the app is the best moment to push offline writes.
+  // force: skip any backoff wait; the network has likely changed meanwhile.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(sl<SyncQueue>().flush());
+    if (state == AppLifecycleState.resumed) unawaited(sl<SyncQueue>().flush(force: true));
   }
 
   @override
