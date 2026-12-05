@@ -11,7 +11,7 @@ abstract final class Dates {
 
   /// Hour before which "now" still belongs to the previous logical day
   /// (sleeping at 02:00 is part of last night).
-  static const logicalDayStartHour = 5;
+  static const logicalDayStartHour = LocalDate.defaultBoundaryHour;
 
   /// `2026-12-06` style key for Supabase `date` columns and cache keys.
   static String key(DateTime d) => _key.format(d);
@@ -26,7 +26,7 @@ abstract final class Dates {
   /// The day a late-night action belongs to: before 05:00 → yesterday.
   /// Calendar arithmetic (not `Duration`), so it is right on DST nights.
   static DateTime logicalDate(DateTime now) =>
-      LocalDate.logical(now, boundaryHour: logicalDayStartHour).toDateTime();
+      LocalDate.logical(now).toDateTime();
 
   /// [d] moved by [days] calendar days, at local midnight. Use this instead
   /// of `add(Duration(days: n))`, which lands on 23:00/01:00 across DST.

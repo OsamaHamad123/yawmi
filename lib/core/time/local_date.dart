@@ -27,10 +27,13 @@ final class LocalDate implements Comparable<LocalDate> {
 
   /// The date a moment belongs to when the day starts at [boundaryHour]
   /// (05:00 by default: going to bed at 02:00 is still "last night").
-  factory LocalDate.logical(DateTime now, {int boundaryHour = 5}) {
+  factory LocalDate.logical(DateTime now, {int boundaryHour = defaultBoundaryHour}) {
     final d = LocalDate.fromDateTime(now);
     return now.hour < boundaryHour ? d.addDays(-1) : d;
   }
+
+  /// Hour before which "now" still belongs to the previous logical day.
+  static const defaultBoundaryHour = 5;
 
   final int year;
   final int month;

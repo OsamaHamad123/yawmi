@@ -104,7 +104,7 @@ void main() {
       final d = Dates.addDays(DateTime(2027, 4, 29), 1);
       expect(d, DateTime(2027, 4, 30));
       expect(Dates.addDays(DateTime(2027, 10, 28), 1), DateTime(2027, 10, 29));
-      expect(Dates.addDays(DateTime(2027, 3, 1), -1), DateTime(2027, 2, 28));
+      expect(Dates.addDays(DateTime(2027, 3), -1), DateTime(2027, 2, 28));
     });
   });
 }
