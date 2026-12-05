@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Review, then apply (Supabase MCP apply_migration / supabase db push / SQL editor).
+-- APPLIED 2026-12-05 via Supabase MCP (seeded with the existing test account). Verified: member sees 345 items, non-member sees 0.
 --
 -- Why: `areas` and `roadmap_items` were readable by ANY signed-in user
 -- (`using (true)`). The roadmap is a personal plan, so reads are now limited
