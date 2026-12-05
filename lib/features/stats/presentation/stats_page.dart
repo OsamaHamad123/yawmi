@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
+import '../../weekly_log/domain/weekly_log_repository.dart';
+import '../../weekly_log/presentation/body_trend_card.dart';
 import 'stats_cubit.dart';
 import 'stats_state.dart';
 import 'widgets/habit_cards.dart';
@@ -73,6 +75,9 @@ class StatsView extends StatelessWidget {
                   gap,
                   StrengthCard(habits: state.habits),
                 ],
+                // G3: monthly body trend; hidden until the first reading.
+                // Guarded so Stats tests without the feature still build.
+                if (sl.isRegistered<WeeklyLogRepository>()) const BodyTrendCard(),
               ],
             ),
           );
