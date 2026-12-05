@@ -171,6 +171,35 @@ void main() {
       expect(e1.containsKey('updated_at'), isFalse);
     });
 
+    test('custom habit tables missing on the server: backup still works', () async {
+      const missing = PostgrestException(message: 'nf', code: 'PGRST205');
+      server.rows['habits'] = [
+        {'id': 'h1', 'user_id': 'u1', 'title': 'قراءة'},
+      ];
+      final service = SupabaseBackupService(
+        SupabaseClient('http://localhost', 'test-key'),
+        auth,
+        fetchPage: (table, uid, orderBy, from, to) {
+          if (table == 'habit_checks') throw missing;
+          return server.fetch(table, uid, orderBy, from, to);
+        },
+        upsert: (table, rows, onConflict) {
+          if (table.startsWith('habit')) throw missing;
+          return server.upsert(table, rows, onConflict);
+        },
+        share: (f) async => shared = f,
+        pick: () async => picked,
+        tempDir: () async => tmp,
+      );
+      await service.exportBackup();
+      final file = BackupFormat.decode(await shared!.readAsString());
+      expect(file.tables['habits'], hasLength(1));
+      expect(file.tables['habit_checks'], isEmpty);
+      picked = await shared!.readAsBytes();
+      // Restore skips the habits (no table) instead of failing everything.
+      expect(await service.importBackup(), 0);
+    });
+
     test('a failing page shares nothing', () async {
       final service = SupabaseBackupService(
         SupabaseClient('http://localhost', 'test-key'),

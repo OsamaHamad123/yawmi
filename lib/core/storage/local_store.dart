@@ -42,6 +42,9 @@ class LocalStore {
     // Money v2.1 (receivables, subscriptions): see money_plan_repository.
     'receivables',
     'recurring_expenses',
+    // Custom yes/no habits (B12): see custom_habits_repository.
+    'habits',
+    'habit_checks',
     'settings',
     'sync_queue',
     'sync_dead_letters',

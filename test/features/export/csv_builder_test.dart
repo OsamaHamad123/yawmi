@@ -4,6 +4,7 @@ import 'package:yawmi/core/models/expense.dart';
 import 'package:yawmi/core/models/income.dart';
 import 'package:yawmi/core/models/money_enums.dart';
 import 'package:yawmi/features/export/domain/csv_builder.dart';
+import 'package:yawmi/features/habits/domain/custom_habit.dart';
 
 void main() {
   test('days CSV: BOM, English header, 1/0 flags, sorted by date, CRLF', () {
@@ -121,5 +122,29 @@ void main() {
 
   test('empty lists still produce a header', () {
     expect(CsvBuilder.income(const []).trimRight(), '\ufeff${CsvBuilder.incomeHeader.join(',')}');
+  });
+
+  test('habits CSV: one row per habit per day from its start to its last check', () {
+    final habit = CustomHabit(
+      id: 'h',
+      userId: 'u',
+      title: '=قراءة',
+      createdAt: DateTime(2026, 12, 6, 10),
+    );
+    final never = CustomHabit(id: 'n', userId: 'u', title: 'x', createdAt: DateTime(2026, 12, 6));
+    final csv = CsvBuilder.habits(
+      [habit, never],
+      [
+        HabitCheck(userId: 'u', habitId: 'h', date: DateTime(2026, 12, 8)),
+        HabitCheck(userId: 'u', habitId: 'h', date: DateTime(2026, 12, 6)),
+      ],
+    );
+    final lines = csv.substring(1).split('\r\n').where((l) => l.isNotEmpty).toList();
+    expect(lines, [
+      'date,habit,done',
+      "2026-12-06,'=قراءة,1",
+      "2026-12-07,'=قراءة,0",
+      "2026-12-08,'=قراءة,1",
+    ]);
   });
 }

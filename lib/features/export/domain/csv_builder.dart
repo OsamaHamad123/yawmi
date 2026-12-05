@@ -4,6 +4,7 @@ import '../../../core/models/day_log.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
 import '../../../core/utils/dates.dart';
+import '../../habits/domain/custom_habit.dart';
 
 /// Pure CSV builders (no IO) for the export: header row in English, one row
 /// per record, oldest first.
@@ -49,6 +50,8 @@ abstract final class CsvBuilder {
     'note',
     'created_at',
   ];
+
+  static const habitsHeader = ['date', 'habit', 'done'];
 
   // 1/0 instead of true/false: sums and averages work directly in Excel.
   static int _b(bool v) => v ? 1 : 0;
@@ -112,6 +115,31 @@ abstract final class CsvBuilder {
           i.createdAt.toIso8601String(),
         ],
     ]);
+  }
+
+  /// Custom habits as one row per habit per day, from each habit's first
+  /// day (its creation or first check) to its last check: `done` is 1/0, so
+  /// a pivot table or AVERAGE gives "x of 7" directly.
+  static String habits(List<CustomHabit> habits, List<HabitCheck> checks) {
+    final rows = <List<Object>>[];
+    for (final h in habits) {
+      final done = {
+        for (final c in checks)
+          if (c.habitId == h.id) Dates.key(c.date),
+      };
+      if (done.isEmpty) continue;
+      final keys = done.toList()..sort();
+      var day = Dates.dateOnly(h.createdAt.toLocal());
+      final first = Dates.parse(keys.first);
+      if (first.isBefore(day)) day = first;
+      final last = Dates.parse(keys.last);
+      for (; !day.isAfter(last); day = Dates.addDays(day, 1)) {
+        final key = Dates.key(day);
+        rows.add([key, _text(h.title), _b(done.contains(key))]);
+      }
+    }
+    rows.sort((a, b) => (a[0] as String).compareTo(b[0] as String));
+    return _csv.encode([habitsHeader, ...rows]);
   }
 
   /// Enum values exactly as stored in Postgres (`EGP`, `own_client`, …).

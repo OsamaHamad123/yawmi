@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/l10n/strings_ar.dart';
+import '../../../core/sync/sync_error.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../domain/backup_format.dart';
@@ -100,6 +101,15 @@ class SupabaseBackupService implements BackupService {
   }
 
   Future<List<Map<String, dynamic>>> _all(BackupTable t, String uid) async {
+    try {
+      return await _pages(t, uid);
+    } catch (e) {
+      if (t.optional && isMissingColumnError(e)) return const [];
+      rethrow;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _pages(BackupTable t, String uid) async {
     final rows = <Map<String, dynamic>>[];
     for (var from = 0; ; from += pageSize) {
       final page = await _fetchPage(
@@ -135,7 +145,13 @@ class SupabaseBackupService implements BackupService {
         );
         for (var i = 0; i < rows.length; i += chunkSize) {
           final chunk = rows.sublist(i, (i + chunkSize).clamp(0, rows.length));
-          await _upsert(t.name, chunk, t.onConflict);
+          try {
+            await _upsert(t.name, chunk, t.onConflict);
+          } catch (e) {
+            // Table not on this server yet: restore the rest, skip it.
+            if (t.optional && isMissingColumnError(e)) break;
+            rethrow;
+          }
           count += chunk.length;
         }
       }

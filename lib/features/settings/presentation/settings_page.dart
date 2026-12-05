@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
+import '../../habits/presentation/widgets/custom_habits_settings_section.dart';
 import 'settings_cubit.dart';
 import 'settings_state.dart';
 import 'sync_cubit.dart';
@@ -70,6 +71,7 @@ class SettingsView extends StatelessWidget {
             const AccountSection(),
             ProgramSection(programStart: state.profile.programStart),
             PrayerSection(cityId: state.profile.city),
+            const CustomHabitsSettingsSection(),
             NotificationsSection(prefs: state.prefs),
             MoneySection(state: state),
             AppearanceSection(haptics: state.haptics),
