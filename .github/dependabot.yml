@@ -14,9 +14,6 @@ updates:
       pub-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # v9 needs the new material_ui package, incompatible with Flutter 3.47.
-      - dependency-name: google_fonts
-        update-types: [version-update:semver-major]
       # 2.5+ compiles C via native hooks on Windows hosts (needs MSVC).
       - dependency-name: hive_ce_flutter
         versions: [">=2.5.0"]
