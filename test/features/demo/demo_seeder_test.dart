@@ -13,14 +13,27 @@ import 'package:yawmi/core/storage/local_store.dart';
 import 'package:yawmi/core/sync/sync_queue.dart';
 import 'package:yawmi/core/utils/dates.dart';
 import 'package:yawmi/features/auth/domain/auth_repository.dart';
+import 'package:yawmi/features/comeback/data/local_comeback_repository.dart';
+import 'package:yawmi/features/comeback/domain/comeback.dart';
 import 'package:yawmi/features/demo/data/demo_auth_repository.dart';
+import 'package:yawmi/features/demo/data/demo_feature_seeder.dart';
 import 'package:yawmi/features/demo/data/demo_seeder.dart';
 import 'package:yawmi/features/demo/data/demo_sync_remote.dart';
 import 'package:yawmi/features/demo/demo_injection.dart';
+import 'package:yawmi/features/habits/domain/custom_habit.dart';
+import 'package:yawmi/features/milestones/data/local_milestones_repository.dart';
+import 'package:yawmi/features/milestones/domain/milestone_detector.dart';
+import 'package:yawmi/features/milestones/presentation/milestones_cubit.dart';
+import 'package:yawmi/features/money/domain/receivable.dart';
+import 'package:yawmi/features/money/domain/recurring_expense.dart';
 import 'package:yawmi/features/notifications/domain/notification_scheduler.dart';
 import 'package:yawmi/features/profile/domain/profile.dart';
+import 'package:yawmi/features/quran/domain/hifz_week.dart';
+import 'package:yawmi/features/quran/domain/quran_progress.dart';
 import 'package:yawmi/features/roadmap/domain/roadmap_item.dart';
 import 'package:yawmi/features/week/domain/task.dart';
+import 'package:yawmi/features/week/domain/week_focus.dart';
+import 'package:yawmi/features/weekly_log/domain/weekly_log_models.dart';
 
 void main() {
   late Directory dir;
@@ -53,27 +66,78 @@ void main() {
 
     final days = store.values('days').map(DayLog.fromJson).toList();
     expect(days, hasLength(DemoSeeder.historyDays + 1));
-    expect(
-      days.every((d) => d.userId == DemoAuthRepository.demoUserId),
-      isTrue,
-    );
+    expect(days.every((d) => d.userId == DemoAuthRepository.demoUserId), isTrue);
     expect(days.any((d) => d.gym), isTrue);
     expect(days.any((d) => d.latePrayers.isNotEmpty), isTrue);
 
     expect(store.values('expenses').map(Expense.fromJson), isNotEmpty);
     expect(store.values('income').map(Income.fromJson), hasLength(2));
     final tasks = store.values('tasks').map(Task.fromJson).toList();
+    expect(tasks.every((t) => t.weekStart == calendar.weekStart(today)), isTrue);
+  });
+
+  test("seeds the newer features into the repositories' boxes", () {
+    final today = Dates.logicalDate(now);
+    final profile = Profile.fromJson(store.get('profile', 'me')!);
+    final weekStart = ProgramCalendar(profile.programStart).weekStart(today);
+    final days = store.values('days').map(DayLog.fromJson).toList();
+    expect(days.any((d) => d.englishChecks.isNotEmpty), isTrue);
+    expect(days.any((d) => d.mainTask != null && d.mainTaskDone), isTrue);
+    expect(days.any((d) => d.energy != null), isTrue);
+    expect(days.every((d) => !d.tarawih), isTrue);
+    expect(days.every((d) => d.mainTask != null || !d.mainTaskDone), isTrue);
+
+    final khatma = QuranProgress.fromJson(store.get('quran_progress', QuranProgress.cacheKey)!);
+    expect(khatma.currentPage, inInclusiveRange(200, 400));
+    expect(store.values('hifz_weeks').map(HifzWeek.fromJson), hasLength(4));
+
+    expect(store.values('habits').map(CustomHabit.fromJson), hasLength(2));
+    expect(store.values('habit_checks').map(HabitCheck.fromJson).length, greaterThan(30));
+
+    final wins = store.values('wins').map(WinEntry.fromJson).toList();
+    expect(wins.map((w) => w.weekStart).toSet(), hasLength(3));
+    expect(store.values('area_counters').map(AreaCounterEntry.fromJson), isNotEmpty);
+    expect(store.values('body_checkins').map(BodyCheckin.fromJson), hasLength(3));
+
+    final focus = WeekFocus.fromJson(store.get('week_plans', Dates.key(weekStart))!);
+    expect(focus.focusItemIds, DemoFeatureSeeder.focusItemIds);
+    final itemIds = store.keys('roadmap').toSet();
+    expect(focus.focusItemIds.every(itemIds.contains), isTrue);
+
+    expect(store.values('receivables').map(Receivable.fromJson), hasLength(2));
+    expect(store.values('recurring_expenses').map(RecurringExpense.fromJson), hasLength(2));
+  });
+
+  test('a fresh milestone shows on Today and no comeback offer does', () {
+    final today = Dates.logicalDate(now);
+    final milestones = LocalMilestonesRepository(store);
+    final reached = MilestoneDetector.detect(
+      days: milestones.cachedDays(),
+      expenseDates: milestones.cachedExpenseDates(),
+      today: today,
+    );
     expect(
-      tasks.every((t) => t.weekStart == calendar.weekStart(today)),
+      reached.any((m) => Dates.daysBetween(m.reachedOn, today) < MilestonesCubit.freshFor),
       isTrue,
     );
+
+    final comeback = LocalComebackRepository(store);
+    final last = ComebackDetector.lastLoggedBefore(
+      days: comeback.cachedDays(),
+      expenseDates: comeback.cachedExpenseDates(),
+      today: today,
+    );
+    expect(ComebackDetector.offer(lastLoggedOn: last, today: today), isNull);
   });
 
   test('deterministic: same seed, same data', () async {
-    final first = store.entries('expenses');
+    const boxes = ['expenses', 'days', 'habit_checks', 'area_counters'];
+    final first = {for (final b in boxes) b: store.entries(b)};
     await store.clearAll();
     await DemoSeeder(store, now: () => now).seed();
-    expect(store.entries('expenses'), first);
+    for (final b in boxes) {
+      expect(store.entries(b), first[b], reason: b);
+    }
   });
 
   test('demo sync drains the queue without a network', () async {
@@ -86,10 +150,7 @@ void main() {
   });
 
   test('DI overrides: fake auth, offline sync, no notifications', () async {
-    configureDependencies(
-      store: store,
-      client: SupabaseClient('http://127.0.0.1:9', 'demo'),
-    );
+    configureDependencies(store: store, client: SupabaseClient('http://127.0.0.1:9', 'demo'));
     registerDemoOverrides(sl);
     addTearDown(sl.reset);
     expect(sl<AuthRepository>(), isA<DemoAuthRepository>());
