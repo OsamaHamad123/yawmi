@@ -3,7 +3,9 @@ import 'package:equatable/equatable.dart';
 import '../../../core/program/area.dart';
 import '../../roadmap/domain/item_status.dart';
 import '../../roadmap/domain/roadmap_item.dart';
+import '../domain/item_metrics.dart';
 import '../domain/task.dart';
+import '../domain/week_log_stats.dart';
 import '../domain/week_plan.dart';
 import '../domain/weekly_review.dart';
 
@@ -23,31 +25,56 @@ class WeekState extends Equatable {
     this.loading = true,
     this.position,
     this.activeAreas = const [],
+    this.inactiveCount = 0,
     this.groups = const [],
     this.progress = const {},
     this.tasks = const [],
     this.review,
+    this.stats = WeekLogStats.empty,
+    this.checkinWindowOpen = false,
   });
 
   /// True only until the first (cache) emit.
   final bool loading;
   final WeekPosition? position;
   final List<Area> activeAreas;
+
+  /// Areas that start in a later phase (one calm line, not a list).
+  final int inactiveCount;
   final List<AreaItems> groups;
   final Map<String, ItemStatus> progress;
   final List<Task> tasks;
   final WeeklyReview? review;
 
+  /// This week's daily logs, summed (drives the item metrics).
+  final WeekLogStats stats;
+
+  /// Thursday evening → Saturday (see `CheckinWindow`).
+  final bool checkinWindowOpen;
+
   ItemStatus statusOf(String itemId) => progress[itemId] ?? ItemStatus.todo;
+
+  /// Computed progress per mapped item id ("٢٨ من ٣٥").
+  Map<String, ItemMetric> get metrics => ItemMetrics.forItems(_items, stats);
 
   Iterable<RoadmapItem> get _items => groups.expand((g) => g.items);
 
-  /// Ring denominator: roadmap items of active areas + free tasks.
-  int get totalCount => _items.length + tasks.length;
+  int get itemsTotal => _items.length;
+  int get itemsDone => _items.where((i) => statusOf(i.id) == ItemStatus.done).length;
 
-  int get doneCount =>
-      _items.where((i) => statusOf(i.id) == ItemStatus.done).length +
-      tasks.where((t) => t.done).length;
+  /// Ring denominator: roadmap items of active areas + free tasks.
+  int get totalCount => itemsTotal + tasks.length;
+
+  int get doneCount => itemsDone + tasks.where((t) => t.done).length;
+
+  bool get allDone => totalCount > 0 && doneCount == totalCount;
+
+  /// The Friday check-in card shows when the week is live, it is Thursday
+  /// evening or later, and nobody (Osama or Claude) reviewed it yet.
+  bool get showCheckinCard =>
+      (position?.hasStarted ?? false) && checkinWindowOpen && review == null;
+
+  int doneIn(AreaItems g) => g.items.where((i) => statusOf(i.id) == ItemStatus.done).length;
 
   Area? areaById(String? id) {
     for (final a in activeAreas) {
@@ -60,12 +87,26 @@ class WeekState extends Equatable {
     loading: loading,
     position: position,
     activeAreas: activeAreas,
+    inactiveCount: inactiveCount,
     groups: groups,
     progress: progress ?? this.progress,
     tasks: tasks ?? this.tasks,
     review: review,
+    stats: stats,
+    checkinWindowOpen: checkinWindowOpen,
   );
 
   @override
-  List<Object?> get props => [loading, position, activeAreas, groups, progress, tasks, review];
+  List<Object?> get props => [
+    loading,
+    position,
+    activeAreas,
+    inactiveCount,
+    groups,
+    progress,
+    tasks,
+    review,
+    stats,
+    checkinWindowOpen,
+  ];
 }

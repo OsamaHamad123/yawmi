@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
+import '../../domain/task.dart';
 import '../week_cubit.dart';
 import '../week_state.dart';
 import 'add_task_sheet.dart';
-import 'task_tile.dart';
 
-/// "مهام إضافية": free tasks of this week + add button.
+/// "مهام إضافية": this week's free tasks. Tap = check, swipe = delete with
+/// undo (no confirm dialog: undo is the safety net).
 class FreeTasksSection extends StatelessWidget {
   const FreeTasksSection({super.key, required this.state});
 
@@ -19,54 +21,109 @@ class FreeTasksSection extends StatelessWidget {
     if (result != null) await cubit.addTask(result.title, areaId: result.areaId);
   }
 
+  void _delete(BuildContext context, Task task) {
+    final cubit = context.read<WeekCubit>();
+    cubit.deleteTask(task.id);
+    showDsUndoSnackBar(
+      context,
+      message: WeekStrings.taskDeleted,
+      onUndo: () => cubit.restoreTask(task),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ds = context.ds;
     final cubit = context.read<WeekCubit>();
-    return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.symmetric(horizontal: ds.space.x1),
+          child: DsSectionTitle(
+            WeekStrings.tasksTitle,
+            actionLabel: WeekStrings.add,
+            onAction: () => _add(context),
+          ),
+        ),
+        SizedBox(height: ds.space.x2),
+        DsCard(
+          padding: EdgeInsetsDirectional.symmetric(
+            vertical: ds.space.x2,
+            horizontal: state.tasks.isEmpty ? ds.space.x4 : 0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  WeekStrings.tasksTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              if (state.tasks.isEmpty)
+                Padding(
+                  padding: EdgeInsetsDirectional.symmetric(vertical: ds.space.x2),
+                  child: Text(
+                    WeekStrings.noTasks,
+                    style: ds.type.body.copyWith(color: ds.colors.inkMuted),
+                  ),
                 ),
-              ),
-              TextButton.icon(
-                onPressed: () => _add(context),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text(WeekStrings.addTask),
-              ),
+              for (final task in state.tasks)
+                _TaskRow(
+                  key: ValueKey(task.id),
+                  task: task,
+                  areaName: state.areaById(task.areaId)?.nameAr,
+                  onToggle: () => cubit.toggleTask(task),
+                  onDelete: () => _delete(context, task),
+                ),
             ],
           ),
-          if (state.tasks.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                WeekStrings.noTasks,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          for (final task in state.tasks)
-            TaskTile(
-              key: ValueKey(task.id),
-              task: task,
-              area: state.areaById(task.areaId),
-              onToggle: () => cubit.toggleTask(task),
-              onDelete: () {
-                cubit.deleteTask(task.id);
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text(WeekStrings.taskDeleted)));
-              },
-            ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
+    super.key,
+    required this.task,
+    required this.areaName,
+    required this.onToggle,
+    required this.onDelete,
+  });
+
+  final Task task;
+  final String? areaName;
+  final VoidCallback onToggle;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final c = ds.colors;
+    final fromClaude = task.source == TaskSource.claude;
+    final subtitle = [?areaName, if (fromClaude) WeekStrings.fromClaude].join(' · ');
+    return Semantics(
+      checked: task.done,
+      hint: task.done ? WeekStrings.markOpen : WeekStrings.markDone,
+      child: DsListRow(
+        title: task.title,
+        subtitle: subtitle.isEmpty ? null : subtitle,
+        deleteKey: ValueKey('task-${task.id}'),
+        onDelete: onDelete,
+        onTap: () {
+          if (!task.done) DsHaptics.log();
+          onToggle();
+        },
+        leading: DsIcon(
+          task.done ? DsIconsFill.checkCircle : DsIcons.circle,
+          size: 26,
+          color: task.done ? c.success : c.outline,
+        ),
+        trailing: fromClaude
+            ? DsIcon(
+                DsIcons.sparkle,
+                size: 18,
+                color: c.primary,
+                semanticLabel: WeekStrings.fromClaudeA11y,
+              )
+            : null,
       ),
     );
   }

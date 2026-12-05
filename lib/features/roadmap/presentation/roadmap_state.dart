@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/program/area.dart';
 import '../../../core/program/program_calendar.dart';
+import '../../week/domain/week_plan.dart';
 import '../domain/item_status.dart';
 import '../domain/roadmap_item.dart';
 
@@ -12,6 +13,8 @@ class AreaSummary extends Equatable {
     required this.total,
     required this.done,
     required this.active,
+    this.weekTotal = 0,
+    this.weekDone = 0,
   });
 
   final Area area;
@@ -19,10 +22,20 @@ class AreaSummary extends Equatable {
   final int done;
   final bool active;
 
+  /// This program week's items of the area (what the list shows first).
+  final int weekTotal;
+  final int weekDone;
+
   double get ratio => total == 0 ? 0 : done / total;
+  double get weekRatio => weekTotal == 0 ? 0 : weekDone / weekTotal;
+
+  /// First program week of the area's phase (phase 2 → week 5).
+  int get startWeek => firstWeekOfPhase(area.phaseStart);
+
+  static int firstWeekOfPhase(int phase) => (phase - 1) * 4 + 1;
 
   @override
-  List<Object?> get props => [area, total, done, active];
+  List<Object?> get props => [area, total, done, active, weekTotal, weekDone];
 }
 
 class RoadmapState extends Equatable {
@@ -56,18 +69,29 @@ class RoadmapState extends Equatable {
   bool isActive(Area area) =>
       ProgramCalendar.isAreaActive(phase: phase, areaPhaseStart: area.phaseStart);
 
-  List<AreaSummary> get summaries => [
-    for (final a in areas)
-      () {
-        final own = items.where((i) => i.areaId == a.id);
-        return AreaSummary(
-          area: a,
-          total: own.length,
-          done: own.where((i) => statusOf(i.id) == ItemStatus.done).length,
-          active: isActive(a),
-        );
-      }(),
-  ];
+  List<AreaSummary> get summaries {
+    final thisWeek = WeekPlan.itemsForWeek(items, week);
+    int doneIn(Iterable<RoadmapItem> list) =>
+        list.where((i) => statusOf(i.id) == ItemStatus.done).length;
+    return [
+      for (final a in areas)
+        () {
+          final own = items.where((i) => i.areaId == a.id);
+          final ownWeek = thisWeek.where((i) => i.areaId == a.id);
+          return AreaSummary(
+            area: a,
+            total: own.length,
+            done: doneIn(own),
+            active: isActive(a),
+            weekTotal: ownWeek.length,
+            weekDone: doneIn(ownWeek),
+          );
+        }(),
+    ];
+  }
+
+  List<AreaSummary> get activeSummaries => summaries.where((s) => s.active).toList();
+  List<AreaSummary> get laterSummaries => summaries.where((s) => !s.active).toList();
 
   List<RoadmapItem> itemsOf(String areaId, RoadmapKind kind) =>
       items.where((i) => i.areaId == areaId && i.kind == kind).toList();
