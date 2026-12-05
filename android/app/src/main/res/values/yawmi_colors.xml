@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="yawmi_teal">#0F5C55</color>
+    <color name="yawmi_coral">#D9502F</color>
+    <color name="yawmi_sand">#F4F1EA</color>
+    <color name="yawmi_night">#111614</color>
+    <color name="ic_launcher_background">#0F5C55</color>
+</resources>
