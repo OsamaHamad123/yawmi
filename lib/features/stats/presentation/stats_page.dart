@@ -1,73 +1,71 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
-import '../../../core/widgets/state_views.dart';
-import '../domain/stats_calculator.dart';
 import 'stats_cubit.dart';
 import 'stats_state.dart';
+import 'widgets/habit_cards.dart';
 import 'widgets/prayers_card.dart';
 import 'widgets/sleep_chart.dart';
-import 'widgets/stat_tile.dart';
-import 'widgets/streaks_card.dart';
+import 'widgets/strength_card.dart';
 
+/// Stats v2. Embedded in the Progress tab (which owns the AppBar), so this
+/// page has no AppBar of its own: a section title + a quiet 7/30 filter.
 class StatsPage extends StatelessWidget {
   const StatsPage({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
         create: (_) => sl<StatsCubit>()..load(),
-        child: const _StatsView(),
+        child: const StatsView(),
       );
 }
 
-class _StatsView extends StatelessWidget {
-  const _StatsView();
+class StatsView extends StatelessWidget {
+  const StatsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final ds = context.ds;
     return Scaffold(
-      appBar: AppBar(title: const Text(StatsStrings.title)),
       body: BlocBuilder<StatsCubit, StatsState>(
         builder: (context, state) {
           final summary = state.summary;
-          final streaks = state.streaks;
-          if (state.status == StatsStatus.loading || summary == null || streaks == null) {
-            return const LoadingView();
+          if (state.status == StatsStatus.loading || summary == null) {
+            return const DsLoading();
           }
           final cubit = context.read<StatsCubit>();
+          final gap = SizedBox(height: ds.space.x3);
           return RefreshIndicator(
             onRefresh: cubit.load,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                ds.space.screen, ds.space.x2, ds.space.screen, ds.space.x12 * 2,
+              ),
               children: [
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 7, label: Text(StatsStrings.days7)),
-                    ButtonSegment(value: 30, label: Text(StatsStrings.days30)),
-                  ],
-                  selected: {state.period},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => cubit.setPeriod(s.first),
+                DsSectionTitle(
+                  StatsStrings.title,
+                  trailing: _PeriodToggle(period: state.period, onChanged: cubit.setPeriod),
                 ),
-                const SizedBox(height: 12),
+                gap,
                 if (!summary.hasData)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 48),
-                    child: EmptyView(
+                  const DsCard(
+                    child: DsEmptyState(
+                      compact: true,
+                      icon: DsIconsDuotone.chartBar,
                       message: StatsStrings.noData,
-                      icon: Icons.insights_rounded,
                     ),
                   )
                 else ...[
                   PrayersCard(summary: summary),
-                  const SizedBox(height: 8),
-                  _Tiles(summary: summary),
-                  const SizedBox(height: 8),
+                  gap,
+                  HabitCards(summary: summary, gymThisWeek: state.gymThisWeek),
+                  gap,
                   SleepChart(points: summary.sleep),
-                  const SizedBox(height: 8),
-                  StreaksCard(streaks: streaks),
+                  gap,
+                  StrengthCard(habits: state.habits),
                 ],
               ],
             ),
@@ -78,50 +76,34 @@ class _StatsView extends StatelessWidget {
   }
 }
 
-class _Tiles extends StatelessWidget {
-  const _Tiles({required this.summary});
+class _PeriodToggle extends StatelessWidget {
+  const _PeriodToggle({required this.period, required this.onChanged});
 
-  final StatsSummary summary;
+  final int period;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final tiles = [
-      StatTile(
-        icon: Icons.menu_book_rounded,
-        label: StatsStrings.quran,
-        value: StatsStrings.pages(summary.quranTotal),
-        caption: StatsStrings.quranAvg(summary.quranAvg.toStringAsFixed(1)),
-      ),
-      StatTile(
-        icon: Icons.fitness_center_rounded,
-        label: StatsStrings.gym,
-        value: StatsStrings.times(summary.gymCount),
-      ),
-      StatTile(
-        icon: Icons.center_focus_strong_rounded,
-        label: StatsStrings.focus,
-        value: arNum(summary.focusTotal),
-      ),
-      StatTile(
-        icon: Icons.translate_rounded,
-        label: StatsStrings.english,
-        value: StatsStrings.minutes(summary.englishTotal),
-      ),
-    ];
-    // Two per row; IntrinsicHeight keeps paired tiles the same height.
-    return Column(
-      children: [
-        for (var i = 0; i < tiles.length; i += 2)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[i]),
-                Expanded(child: tiles[i + 1]),
-              ],
-            ),
+    final ds = context.ds;
+    return Semantics(
+      label: StatsStrings.periodLabel,
+      container: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DsChip(
+            label: StatsStrings.days7,
+            selected: period == 7,
+            onSelected: (_) => onChanged(7),
           ),
-      ],
+          SizedBox(width: ds.space.x2),
+          DsChip(
+            label: StatsStrings.days30,
+            selected: period == 30,
+            onSelected: (_) => onChanged(30),
+          ),
+        ],
+      ),
     );
   }
 }

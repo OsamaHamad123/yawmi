@@ -1,47 +1,86 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/day_log.dart';
 import '../../../core/utils/dates.dart';
+import '../domain/habit_score.dart';
 import '../domain/stats_calculator.dart';
 import '../domain/stats_repository.dart';
 import 'stats_state.dart';
 
 class StatsCubit extends Cubit<StatsState> {
-  StatsCubit(this._repo, {DateTime Function()? today})
-      : _today = today ?? Dates.today,
-        super(const StatsState());
+  /// [localChanges]: see MoneyCubit. Any local write (a prayer logged on
+  /// Today) re-reads the cache so the Progress tab is never stale.
+  StatsCubit(
+    this._repo, {
+    DateTime Function()? today,
+    Stream<Object?>? localChanges,
+  })  : _today = today ?? Dates.today,
+        super(const StatsState()) {
+    _changes = localChanges?.listen((_) => _reloadCache());
+  }
 
   final StatsRepository _repo;
   final DateTime Function() _today;
+  StreamSubscription<Object?>? _changes;
 
-  /// Streaks can be longer than the 30-day view, so we load more history
-  /// than we chart. ~4 months of tiny rows is cheap.
+  /// Habit strength needs more history than the 30-day view. ~4 months
+  /// of tiny rows is cheap.
   static const historyDays = 120;
 
   List<DayLog> _days = const [];
 
+  DateTime get _from {
+    final t = _today();
+    return DateTime(t.year, t.month, t.day - (historyDays - 1));
+  }
+
   Future<void> load() async {
-    final today = _today();
-    final from = DateTime(today.year, today.month, today.day - (historyDays - 1));
-    _days = _repo.cachedDays(from, today);
-    _emit(state.period);
-    final fresh = await _repo.refreshDays(from, today);
+    _reloadCache();
+    final fresh = await _repo.refreshDays(_from, _today());
     if (isClosed) return;
     _days = fresh;
+    _emit(state.period);
+  }
+
+  void _reloadCache() {
+    if (isClosed) return;
+    _days = _repo.cachedDays(_from, _today());
     _emit(state.period);
   }
 
   /// Switching 7 ↔ 30 only recomputes; all data is already loaded.
   void setPeriod(int period) => _emit(period);
 
+  static bool Function(DayLog) _rule(StatsHabit h) => switch (h) {
+        StatsHabit.prayers => (d) => d.prayersDone == 5,
+        StatsHabit.quran => (d) => d.quranPages > 0,
+        StatsHabit.focus => (d) => d.focusSessions > 0,
+        StatsHabit.english => (d) => d.englishMinutes > 0,
+      };
+
   void _emit(int period) {
     if (isClosed) return;
     final today = _today();
+    final habits = <StatsHabit, HabitStrength>{};
+    for (final h in StatsHabit.values) {
+      final flags = HabitScore.flags(_days, today: today, done: _rule(h));
+      if (!flags.contains(true)) continue; // never done: nothing to praise yet
+      habits[h] = HabitScore.compute(flags);
+    }
     emit(StatsState(
       status: StatsStatus.ready,
       period: period,
       summary: StatsCalculator.summarize(_days, today: today, period: period),
-      streaks: StatsCalculator.streaks(_days, today: today),
+      habits: habits,
+      gymThisWeek: StatsCalculator.streaks(_days, today: today).gymThisWeek,
     ));
+  }
+
+  @override
+  Future<void> close() async {
+    await _changes?.cancel();
+    return super.close();
   }
 }

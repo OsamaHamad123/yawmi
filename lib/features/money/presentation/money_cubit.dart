@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -5,36 +7,55 @@ import '../../../core/models/expense.dart';
 import '../../../core/models/income.dart';
 import '../../../core/models/money_enums.dart';
 import '../../../core/utils/dates.dart';
-import '../domain/money_calculator.dart';
+import '../../profile/domain/profile_repository.dart';
+import '../data/budget_limits_store.dart';
 import '../domain/money_repository.dart';
+import '../domain/month_money.dart';
 import 'money_state.dart';
 
 class MoneyCubit extends Cubit<MoneyState> {
   /// [today] is injectable so tests don't depend on the real clock.
-  MoneyCubit(this._repo, {DateTime Function()? today})
-      : _today = today ?? Dates.today,
-        super(const MoneyState());
+  ///
+  /// [localChanges] fires after any local write anywhere in the app (it is
+  /// wired to `SyncQueue.statusChanges`: every write is enqueued there). The
+  /// Money tab stays alive in the shell's IndexedStack, so this is how an
+  /// expense logged on Today or from the (+) sheet shows up here without a
+  /// manual refresh. Re-reading the cache is cheap and equal states are
+  /// skipped by the Cubit, so a noisy stream costs nothing visible.
+  MoneyCubit(
+    this._repo, {
+    // Private named parameter: callers still write `profiles:`.
+    this._profiles,
+    BudgetLimitsStore? limits,
+    Stream<Object?>? localChanges,
+    DateTime Function()? today,
+  })  : _limitsStore = limits,
+        _today = today ?? Dates.today,
+        super(const MoneyState()) {
+    _changes = localChanges?.listen((_) => _reloadCache());
+  }
 
   final MoneyRepository _repo;
+  final ProfileRepository? _profiles;
+  final BudgetLimitsStore? _limitsStore;
   final DateTime Function() _today;
+  StreamSubscription<Object?>? _changes;
   static const _uuid = Uuid();
 
   List<Expense> _expenses = const [];
   List<Income> _income = const [];
 
+  /// Last month is loaded too: it feeds the "اقترح لي" limits.
+  DateTime get _from => MonthMoneyCalculator.previousMonthStart(_today());
+
   Future<void> load() async {
     final today = _today();
-    final from = MoneyCalculator.rangeStart(today);
-
     // 1) Cache first: synchronous, so the first frame already has numbers.
-    _expenses = _repo.cachedExpenses(from, today);
-    _income = _repo.cachedIncome(from, today);
-    _emit();
-
+    _reloadCache();
     // 2) Then the network; on failure the repo just returns the cache.
     final results = await Future.wait<Object>([
-      _repo.refreshExpenses(from, today),
-      _repo.refreshIncome(from, today),
+      _repo.refreshExpenses(_from, today),
+      _repo.refreshIncome(_from, today),
     ]);
     if (isClosed) return;
     _expenses = results[0] as List<Expense>;
@@ -42,24 +63,51 @@ class MoneyCubit extends Cubit<MoneyState> {
     _emit();
   }
 
-  Future<void> addIncome({
+  void _reloadCache() {
+    if (isClosed) return;
+    final today = _today();
+    _expenses = _repo.cachedExpenses(_from, today);
+    _income = _repo.cachedIncome(_from, today);
+    _emit();
+  }
+
+  /// A new income row (also used by the (+) quick-log handler).
+  static Income buildIncome({
+    required String userId,
     required double amount,
     required Currency currency,
     required IncomeSource source,
     required DateTime date,
     String? note,
-  }) {
-    final income = Income(
-      id: _uuid.v4(),
+  }) =>
+      Income(
+        id: _uuid.v4(),
+        userId: userId,
+        date: Dates.dateOnly(date),
+        createdAt: DateTime.now().toUtc(), // timestamptz: an instant, not wall time
+        amount: amount,
+        currency: currency,
+        source: source,
+        note: (note == null || note.trim().isEmpty) ? null : note.trim(),
+      );
+
+  Future<Income> addIncome({
+    required double amount,
+    required Currency currency,
+    required IncomeSource source,
+    required DateTime date,
+    String? note,
+  }) async {
+    final income = buildIncome(
       userId: _repo.userId,
-      date: Dates.dateOnly(date),
-      createdAt: DateTime.now().toUtc(), // timestamptz: send an instant, not local wall time
       amount: amount,
       currency: currency,
       source: source,
-      note: (note == null || note.trim().isEmpty) ? null : note.trim(),
+      date: date,
+      note: note,
     );
-    return restoreIncome(income);
+    await restoreIncome(income);
+    return income;
   }
 
   /// Adds an existing income back (used by add and by "undo" after delete).
@@ -76,26 +124,76 @@ class MoneyCubit extends Cubit<MoneyState> {
     await _repo.deleteIncome(income.id);
   }
 
-  void _emit() {
+  Future<void> deleteExpense(Expense expense) async {
+    _expenses = _expenses.where((e) => e.id != expense.id).toList();
+    _emit();
+    await _repo.deleteExpense(expense.id);
+  }
+
+  Future<void> restoreExpense(Expense expense) async {
+    _expenses = [..._expenses.where((e) => e.id != expense.id), expense];
+    _emit();
+    await _repo.restoreExpense(expense);
+  }
+
+  /// Replaces the monthly limits (zero = no limit for that category).
+  Future<void> setLimits(Map<ExpenseCategory, double> limits) async {
+    final clean = {
+      for (final e in limits.entries)
+        if (e.value > 0) e.key: e.value,
+    };
+    await _limitsStore?.write(clean);
+    _emit(limits: clean);
+  }
+
+  /// The inline "حطّه هلأ" when there is no exchange rate.
+  Future<void> setRate(double rate) async {
+    final profiles = _profiles;
+    if (profiles == null || rate <= 0) return;
+    await profiles.update(profiles.current().copyWith(usdEgpRate: rate));
+    _emit();
+  }
+
+  Map<ExpenseCategory, double>? _limits;
+
+  void _emit({Map<ExpenseCategory, double>? limits}) {
     if (isClosed) return;
+    if (limits != null) _limits = limits;
+    final currentLimits = _limits ??= _limitsStore?.read() ?? const {};
     final today = _today();
-    final from = MoneyCalculator.rangeStart(today);
-    final visibleIncome = _income
-        .where((i) => !i.date.isBefore(from) && !i.date.isAfter(today))
-        .toList()
-      ..sort((a, b) {
-        final byDate = b.date.compareTo(a.date);
-        return byDate != 0 ? byDate : b.createdAt.compareTo(a.createdAt);
-      });
+    final monthStart = MonthMoneyCalculator.monthStart(today);
+    bool inMonth(DateTime d) => !d.isBefore(monthStart) && !d.isAfter(today);
+    int newestFirst(DateTime ad, DateTime ac, DateTime bd, DateTime bc) {
+      final byDate = bd.compareTo(ad);
+      return byDate != 0 ? byDate : bc.compareTo(ac);
+    }
+
+    final rate = _repo.usdEgpRate;
     emit(MoneyState(
       status: MoneyStatus.ready,
-      income: visibleIncome,
-      overview: MoneyCalculator.overview(
+      month: MonthMoneyCalculator.compute(
         expenses: _expenses,
         income: _income,
         today: today,
-        rate: _repo.usdEgpRate,
+        rate: rate,
+        limits: currentLimits,
+      ),
+      expenses: _expenses.where((e) => inMonth(e.date)).toList()
+        ..sort((a, b) => newestFirst(a.date, a.createdAt, b.date, b.createdAt)),
+      income: _income.where((i) => inMonth(i.date)).toList()
+        ..sort((a, b) => newestFirst(a.date, a.createdAt, b.date, b.createdAt)),
+      limits: currentLimits,
+      suggestedLimits: MonthMoneyCalculator.suggestLimits(
+        expenses: _expenses,
+        today: today,
+        rate: rate,
       ),
     ));
+  }
+
+  @override
+  Future<void> close() async {
+    await _changes?.cancel();
+    return super.close();
   }
 }

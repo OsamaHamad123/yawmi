@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/models/money_enums.dart';
 import '../../notifications/domain/notification_prefs.dart';
 import '../../profile/domain/profile.dart';
 
@@ -19,6 +20,8 @@ class SettingsState extends Equatable {
     this.exporting = false,
     this.signingOut = false,
     this.message,
+    this.haptics = true,
+    this.limits = const {},
   });
 
   final Profile profile;
@@ -27,6 +30,12 @@ class SettingsState extends Equatable {
   final bool signingOut;
   final SettingsMessage? message;
 
+  /// Vibration on log actions (`DsHaptics.enabled`).
+  final bool haptics;
+
+  /// Monthly category limits (EGP), stored on the device.
+  final Map<ExpenseCategory, double> limits;
+
   SettingsState copyWith({
     Profile? profile,
     NotificationPrefs? prefs,
@@ -34,6 +43,8 @@ class SettingsState extends Equatable {
     bool? signingOut,
     SettingsMessage? message,
     bool clearMessage = false,
+    bool? haptics,
+    Map<ExpenseCategory, double>? limits,
   }) =>
       SettingsState(
         profile: profile ?? this.profile,
@@ -41,8 +52,10 @@ class SettingsState extends Equatable {
         exporting: exporting ?? this.exporting,
         signingOut: signingOut ?? this.signingOut,
         message: clearMessage ? null : (message ?? this.message),
+        haptics: haptics ?? this.haptics,
+        limits: limits ?? this.limits,
       );
 
   @override
-  List<Object?> get props => [profile, prefs, exporting, signingOut, message];
+  List<Object?> get props => [profile, prefs, exporting, signingOut, message, haptics, limits];
 }

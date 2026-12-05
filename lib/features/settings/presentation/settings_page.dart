@@ -1,29 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import 'settings_cubit.dart';
 import 'settings_state.dart';
+import 'sync_cubit.dart';
 import 'widgets/data_section.dart';
-import 'widgets/money_section.dart';
+import 'widgets/general_sections.dart';
 import 'widgets/notifications_section.dart';
-import 'widgets/prayer_section.dart';
-import 'widgets/program_section.dart';
+import 'widgets/sign_out_button.dart';
 
-/// Pushed from Today (context.push), so the AppBar shows a back button.
+/// Pushed from the account icon (context.push), so the AppBar shows a back
+/// button.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-        create: (_) => sl<SettingsCubit>()..load(),
-        child: const _SettingsView(),
+  Widget build(BuildContext context) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => sl<SettingsCubit>()..load()),
+          BlocProvider(create: (_) => sl<SyncSectionCubit>()),
+        ],
+        child: const SettingsView(),
       );
 }
 
-class _SettingsView extends StatelessWidget {
-  const _SettingsView();
+class SettingsView extends StatelessWidget {
+  const SettingsView({super.key});
 
   static String _text(SettingsMessage m) => switch (m) {
         SettingsMessage.permissionGranted => SettingsStrings.permissionGranted,
@@ -34,25 +39,33 @@ class _SettingsView extends StatelessWidget {
       };
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text(SettingsStrings.title)),
-        body: BlocConsumer<SettingsCubit, SettingsState>(
-          listenWhen: (a, b) => b.message != null && a.message != b.message,
-          listener: (context, state) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(_text(state.message!))));
-            context.read<SettingsCubit>().clearMessage();
-          },
-          builder: (context, state) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              ProgramSection(programStart: state.profile.programStart),
-              PrayerSection(cityId: state.profile.city),
-              NotificationsSection(prefs: state.prefs),
-              MoneySection(rate: state.profile.usdEgpRate),
-              DataSection(exporting: state.exporting, signingOut: state.signingOut),
-            ],
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Scaffold(
+      appBar: AppBar(title: const Text(SettingsStrings.title)),
+      body: BlocConsumer<SettingsCubit, SettingsState>(
+        listenWhen: (a, b) => b.message != null && a.message != b.message,
+        listener: (context, state) {
+          showDsUndoSnackBar(context, message: _text(state.message!));
+          context.read<SettingsCubit>().clearMessage();
+        },
+        builder: (context, state) => ListView(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            ds.space.screen, ds.space.x2, ds.space.screen, ds.space.x8,
           ),
+          children: [
+            const AccountSection(),
+            ProgramSection(programStart: state.profile.programStart),
+            PrayerSection(cityId: state.profile.city),
+            NotificationsSection(prefs: state.prefs),
+            MoneySection(state: state),
+            AppearanceSection(haptics: state.haptics),
+            DataSection(exporting: state.exporting),
+            const AboutSection(),
+            SignOutButton(signingOut: state.signingOut),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
