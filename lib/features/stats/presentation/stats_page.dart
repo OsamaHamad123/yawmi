@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
+import '../../quran/presentation/widgets/khatma_panel.dart';
 import 'stats_cubit.dart';
 import 'stats_state.dart';
 import 'widgets/habit_cards.dart';
@@ -73,6 +74,7 @@ class StatsView extends StatelessWidget {
                   gap,
                   StrengthCard(habits: state.habits),
                 ],
+                if (KhatmaCard.isAvailable) ...[gap, const KhatmaCard()],
               ],
             ),
           );

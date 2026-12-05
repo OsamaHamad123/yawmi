@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/strings_ar.dart';
+import '../../../quran/presentation/widgets/hifz_checkin_card.dart';
 import 'checkin_cubit.dart';
 import 'checkin_state.dart';
 import 'checkin_steps.dart';
@@ -84,6 +85,11 @@ class _CheckinScaffold extends StatelessWidget {
                             2 => ObstaclesStep(state: state),
                             _ => FocusStep(state: state),
                           },
+                          // F6: optional hifz card next to the week's numbers.
+                          if (state.step == 0 && HifzCheckinCard.isAvailable) ...[
+                            SizedBox(height: ds.space.x4),
+                            HifzCheckinCard(weekStart: checkin.weekStart),
+                          ],
                         ],
                       ),
                     ),
