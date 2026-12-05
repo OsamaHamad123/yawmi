@@ -105,6 +105,13 @@ abstract final class BackupFormat {
       orderBy: 'date',
       optional: true,
     ),
+    // Monthly review (migration 20261209000300).
+    BackupTable(
+      'monthly_reviews',
+      onConflict: 'user_id,month',
+      orderBy: 'month',
+      optional: true,
+    ),
   ];
 
   /// Set by DB triggers; sending them back would be ignored at best.

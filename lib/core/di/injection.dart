@@ -11,8 +11,10 @@ import '../../features/export/export_injection.dart';
 import '../../features/focus/focus_injection.dart';
 import '../../features/habits/habits_injection.dart';
 import '../../features/home_widget/home_widget_injection.dart';
+import '../../features/insights/insights_injection.dart';
 import '../../features/milestones/milestones_injection.dart';
 import '../../features/money/money_injection.dart';
+import '../../features/monthly_review/monthly_review_injection.dart';
 import '../../features/notifications/notifications_injection.dart';
 import '../../features/onboarding/onboarding_injection.dart';
 import '../../features/profile/data/supabase_profile_repository.dart';
@@ -25,6 +27,7 @@ import '../../features/stats/stats_injection.dart';
 import '../../features/today/today_injection.dart';
 import '../../features/week/week_injection.dart';
 import '../../features/weekly_log/weekly_log_injection.dart';
+import '../../features/year_heatmap/year_heatmap_injection.dart';
 import '../prayer/prayer_times_service.dart';
 import '../program/areas_repository.dart';
 import '../router/quick_log.dart';
@@ -73,4 +76,8 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerHabitsFeature(sl);
   registerMilestonesFeature(sl);
   registerComebackFeature(sl);
+  // WS-X: monthly review (I4), insights (I5), year heatmap (M3).
+  registerMonthlyReviewFeature(sl);
+  registerInsightsFeature(sl);
+  registerYearHeatmapFeature(sl);
 }
