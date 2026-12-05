@@ -24,7 +24,7 @@ class PrayersCard extends StatelessWidget {
     return SectionCard(
       title: StatsStrings.prayers,
       trailing: Text(
-        '${(summary.prayersPct * 100).round()}%',
+        arNum('${(summary.prayersPct * 100).round()}%'),
         style: theme.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
           color: theme.colorScheme.primary,
@@ -39,7 +39,7 @@ class PrayersCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Column(
                   children: [
-                    Text('${(summary.perPrayerPct[i] * 100).round()}%',
+                    Text(arNum('${(summary.perPrayerPct[i] * 100).round()}%'),
                         style: theme.textTheme.labelMedium),
                     const SizedBox(height: 4),
                     SizedBox(

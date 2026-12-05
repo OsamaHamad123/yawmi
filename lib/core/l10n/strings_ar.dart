@@ -5,6 +5,9 @@
 /// collides on one giant file. Import this barrel to get everything.
 library;
 
+import 'digits.dart';
+
+export 'digits.dart';
 export 'money_strings.dart';
 export 'notifications_strings.dart';
 export 'roadmap_strings.dart';
@@ -58,8 +61,8 @@ abstract final class S {
   static const tooManyTries = 'محاولات كتير، استنى شوي وجرّب';
 
   // Areas phase
-  static String phase(int n) => 'المرحلة $n';
-  static String week(int n) => 'الأسبوع $n';
-  static String startsInPhase(int n) => 'بتبدأ بالمرحلة $n';
+  static String phase(int n) => 'المرحلة ${arNum(n)}';
+  static String week(int n) => 'الأسبوع ${arNum(n)}';
+  static String startsInPhase(int n) => 'بتبدأ بالمرحلة ${arNum(n)}';
   static const beforeStart = 'البرنامج لسا ما بلّش';
 }

@@ -1,3 +1,5 @@
+import 'digits.dart';
+
 /// Arabic strings for the today feature.
 abstract final class TodayStrings {
   static const title = 'اليوم';
@@ -6,7 +8,7 @@ abstract final class TodayStrings {
   static const previousDay = 'اليوم اللي قبل';
   static const nextDay = 'اليوم اللي بعد';
   static const todayBadge = 'اليوم';
-  static String weekPhase(int week, int phase) => 'الأسبوع $week · المرحلة $phase';
+  static String weekPhase(int week, int phase) => 'الأسبوع ${arNum(week)} · المرحلة ${arNum(phase)}';
 
   // Prayers
   static const prayersTitle = 'الصلاة';
@@ -62,6 +64,6 @@ abstract final class TodayStrings {
     final v = amount == amount.roundToDouble()
         ? amount.toStringAsFixed(0)
         : amount.toStringAsFixed(2);
-    return usd ? '\$$v' : '$v ج.م';
+    return usd ? '\$${arNum(v)}' : '${arNum(v)} ج.م';
   }
 }

@@ -1,3 +1,5 @@
+import 'digits.dart';
+
 /// Arabic strings for the money feature (and the CSV export share sheet,
 /// which has no strings file of its own).
 abstract final class MoneyStrings {
@@ -7,7 +9,7 @@ abstract final class MoneyStrings {
   static const last30Days = 'آخر ٣٠ يوم';
   static const spentEgp = 'صرفت بالجنيه';
   static const spentUsd = 'صرفت بالدولار';
-  static String approxTotalEgp(String v) => '≈ المجموع $v ج.م';
+  static String approxTotalEgp(String v) => '≈ المجموع ${arNum(v)} ج.م';
   static const noRateHint = 'حط سعر الدولار من الإعدادات لتشوف المجموع بعملة وحدة';
 
   // Categories

@@ -96,6 +96,6 @@ void main() {
     await tester.tap(find.text(TodayStrings.categoryFood));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text(TodayStrings.invalidAmount), findsOneWidget);
-    expect(find.text('75 ج.م'), findsWidgets);
+    expect(find.text('٧٥ ج.م'), findsWidgets);
   });
 }

@@ -37,7 +37,7 @@ class CountStepper extends StatelessWidget {
         SizedBox(
           width: 44,
           child: Text(
-            '$value',
+            arNum(value),
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),

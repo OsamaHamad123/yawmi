@@ -38,7 +38,7 @@ abstract final class TodayFormat {
   /// Prayer time, e.g. "٤:٥٢".
   static String shortTime(DateTime t) => _safe(
         () => DateFormat('h:mm', 'ar').format(t),
-        () => '${t.hour % 12 == 0 ? 12 : t.hour % 12}:${t.minute.toString().padLeft(2, '0')}',
+        () => arNum('${t.hour % 12 == 0 ? 12 : t.hour % 12}:${t.minute.toString().padLeft(2, '0')}'),
       );
 
   /// Postgres `HH:mm:ss` → "١١:٣٠ م", or `--:--` when not logged.

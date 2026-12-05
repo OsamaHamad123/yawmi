@@ -1,3 +1,5 @@
+import 'digits.dart';
+
 /// Arabic strings for the notifications feature.
 abstract final class NotificationsStrings {
   static const title = 'التنبيهات';
@@ -21,7 +23,7 @@ abstract final class NotificationsStrings {
   static const morningTitle = 'شو مطلوب منك اليوم';
   static String morningBody(int open) => open == 0
       ? 'ما في شي مفتوح هالأسبوع، يومك حلو'
-      : 'عندك $open ${open == 1 ? 'مهمة مفتوحة' : 'مهام مفتوحة'} هالأسبوع';
+      : 'عندك ${arNum(open)} ${open == 1 ? 'مهمة مفتوحة' : 'مهام مفتوحة'} هالأسبوع';
   static const morningBodyGeneric = 'افتح هالأسبوع وشوف شو باقي';
 
   // 21:30

@@ -10,11 +10,11 @@ abstract final class MoneyFormat {
   static final _num = NumberFormat('#,##0.##', 'en');
 
   static String amount(double v, Currency c) => switch (c) {
-        Currency.egp => '${_num.format(v)} ${S.egp}',
-        Currency.usd => '${S.usd}${_num.format(v)}',
+        Currency.egp => '${number(v)} ${S.egp}',
+        Currency.usd => '${S.usd}${number(v)}',
       };
 
-  static String number(double v) => _num.format(v);
+  static String number(double v) => arNum(_num.format(v));
 
   /// "1,200 ج.م + $50" (skips zero parts; shows "0 ج.م" when both are zero).
   static String both(CurrencyAmounts a) {
@@ -25,7 +25,7 @@ abstract final class MoneyFormat {
     return parts.join(' + ');
   }
 
-  static String shortDate(DateTime d) => '${d.day}/${d.month}';
+  static String shortDate(DateTime d) => arNum('${d.day}/${d.month}');
 
   static String category(ExpenseCategory c) => switch (c) {
         ExpenseCategory.food => MoneyStrings.catFood,

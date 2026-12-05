@@ -1,3 +1,5 @@
+import 'digits.dart';
+
 /// Arabic strings for the roadmap feature.
 abstract final class RoadmapStrings {
   static const title = 'الخطة';
@@ -18,9 +20,9 @@ abstract final class RoadmapStrings {
   static const monthsSection = 'الشهور ٤–١٢';
   static const milestonesSection = 'المحطات';
   static const currentPeriod = 'هلأ';
-  static String month(int n) => 'الشهر $n';
-  static String percent(double ratio) => '${(ratio * 100).round()}%';
-  static String doneOf(int done, int total) => '$done من $total';
+  static String month(int n) => 'الشهر ${arNum(n)}';
+  static String percent(double ratio) => '${arNum((ratio * 100).round())}٪';
+  static String doneOf(int done, int total) => '${arNum(done)} من ${arNum(total)}';
   static const emptyPlan = 'الخطة لسا ما نزلت، اسحب لتحدّث';
   static const emptyArea = 'ما في بنود لهالمجال لسا';
   static const areaNotFound = 'ما لقينا هالمجال';

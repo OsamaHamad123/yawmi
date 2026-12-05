@@ -100,7 +100,7 @@ class _Tiles extends StatelessWidget {
       StatTile(
         icon: Icons.center_focus_strong_rounded,
         label: StatsStrings.focus,
-        value: '${summary.focusTotal}',
+        value: arNum(summary.focusTotal),
       ),
       StatTile(
         icon: Icons.translate_rounded,

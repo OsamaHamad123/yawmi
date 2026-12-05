@@ -19,7 +19,7 @@ class SleepChart extends StatelessWidget {
     final total = (hours * 60).round();
     final h = (total ~/ 60) % 24;
     final m = total % 60;
-    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+    return arNum('${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}');
   }
 
   @override
@@ -129,7 +129,7 @@ class SleepChart extends StatelessWidget {
               final d = points[i].date;
               return SideTitleWidget(
                 meta: meta,
-                child: Text('${d.day}/${d.month}', style: labelStyle),
+                child: Text(arNum('${d.day}/${d.month}'), style: labelStyle),
               );
             },
           ),
