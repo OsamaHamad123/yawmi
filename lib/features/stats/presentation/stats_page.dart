@@ -5,10 +5,15 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../habits/presentation/widgets/custom_habits_stats_card.dart';
+import '../../insights/presentation/insights_card.dart';
+import '../../insights/presentation/insights_cubit.dart';
 import '../../milestones/presentation/widgets/milestones_list_card.dart';
+import '../../monthly_review/presentation/monthly_review_entry.dart';
 import '../../quran/presentation/widgets/khatma_panel.dart';
 import '../../weekly_log/domain/weekly_log_repository.dart';
 import '../../weekly_log/presentation/body_trend_card.dart';
+import '../../year_heatmap/presentation/year_heatmap_card.dart';
+import '../../year_heatmap/presentation/year_heatmap_cubit.dart';
 import 'stats_cubit.dart';
 import 'stats_state.dart';
 import 'widgets/habit_cards.dart';
@@ -73,6 +78,8 @@ class StatsView extends StatelessWidget {
                     ),
                   )
                 else ...[
+                  // I5: 1-3 sentences; guarded so Stats tests without it build.
+                  if (sl.isRegistered<InsightsCubit>()) ...[const InsightsCard(), gap],
                   PrayersCard(summary: summary),
                   gap,
                   HabitCards(summary: summary, gymThisWeek: state.gymThisWeek),
@@ -88,6 +95,9 @@ class StatsView extends StatelessWidget {
                 // G3: monthly body trend; hidden until the first reading.
                 // Guarded so Stats tests without the feature still build.
                 if (sl.isRegistered<WeeklyLogRepository>()) const BodyTrendCard(),
+                // M3 year heatmap + I4 monthly review (WS-X), guarded too.
+                if (sl.isRegistered<YearHeatmapCubit>()) ...[gap, const YearHeatmapCard()],
+                const MonthlyReviewEntry(),
               ],
             ),
           );

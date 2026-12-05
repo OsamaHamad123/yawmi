@@ -6,6 +6,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
+import '../../monthly_review/presentation/monthly_review_entry.dart';
 import '../../weekly_log/presentation/weekly_log_pages.dart';
 import '../domain/item_metrics.dart';
 import 'checkin/checkin_page.dart';
@@ -82,6 +83,8 @@ class _WeekBody extends StatelessWidget {
             ),
           ],
           if (state.showCheckinCard) ...[gap, CheckinCard(onStart: () => _openCheckin(context))],
+          // I4: last Friday of the month until the review is saved.
+          const MonthlyReviewEntry(promptOnly: true),
           if (state.review != null) ...[gap, ReviewCard(review: state.review!)],
           if (started && state.allDone) ...[
             gap,
@@ -117,6 +120,8 @@ class _WeekBody extends StatelessWidget {
           // K1 / K5: past check-ins (wins archive, area numbers).
           SizedBox(height: ds.space.x6),
           const WeeklyLogLinks(),
+          // I4: the monthly review (renders nothing if not registered).
+          const MonthlyReviewEntry(),
         ],
       ),
     );

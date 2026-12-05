@@ -55,6 +55,8 @@ class LocalStore {
     // Custom yes/no habits (B12): see custom_habits_repository.
     'habits',
     'habit_checks',
+    // Monthly review (I4): see monthly_review_repository.
+    'monthly_reviews',
     'settings',
     'sync_queue',
     'sync_dead_letters',
