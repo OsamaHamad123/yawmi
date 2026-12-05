@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
+import 'day_ritual.dart';
 import 'prayer_status.dart';
 
 /// The one thing the NowCard suggests (UX 03 §4.2, "what do I do now?").
@@ -35,6 +36,15 @@ final class NowGym extends NowSuggestion {
   const NowGym();
   @override
   List<Object?> get props => const [];
+}
+
+/// Evening, the day isn't closed yet: "سكّر يومك" → the Tomorrow card
+/// (02-features E2). [mainTask] = today's main task, if any.
+final class NowShutdown extends NowSuggestion {
+  const NowShutdown({this.mainTask});
+  final String? mainTask;
+  @override
+  List<Object?> get props => [mainTask];
 }
 
 /// The hour before the sleep target: "قرّب وقت النوم".
@@ -103,6 +113,8 @@ class NowInputs {
     required this.gymLogged,
     required this.liveStatuses,
     this.targets = const TodayTargets(),
+    this.shutdownDone = true,
+    this.mainTask,
   });
 
   final DateTime now;
@@ -123,10 +135,19 @@ class NowInputs {
   /// Statuses of the live day (for "all done so far").
   final Map<Prayer, PrayerStatus> liveStatuses;
   final TodayTargets targets;
+
+  /// The evening ritual of the logical day is done (or skipped).
+  /// Defaults to true so callers that don't know about it never see it.
+  final bool shutdownDone;
+
+  /// Main task of the logical day (shown on the shutdown card).
+  final String? mainTask;
 }
 
 abstract final class NowRules {
-  /// Priority (UX table): wake → due prayer → gym → wind-down → sleep → idle.
+  /// Priority (UX table): wake → due prayer → gym → shutdown → wind-down →
+  /// sleep → idle. The shutdown sits before wind-down on purpose: closing
+  /// the day IS the first step of winding down, and it takes 2 minutes.
   static NowSuggestion suggest(NowInputs i) {
     final now = i.now;
     final fajr = i.todayTimes[Prayer.fajr];
@@ -146,6 +167,12 @@ abstract final class NowRules {
         !now.isBefore(asr) &&
         _sinceBoundary(now) < _sinceBoundaryHm(i.targets.sleepHour, i.targets.sleepMinute) - 60) {
       return const NowGym();
+    }
+
+    if (!i.shutdownDone &&
+        !i.sleepLogged &&
+        DayRitual.isShutdownTime(now, i.todayTimes[Prayer.isha])) {
+      return NowShutdown(mainTask: i.mainTask);
     }
 
     if (!i.sleepLogged) {

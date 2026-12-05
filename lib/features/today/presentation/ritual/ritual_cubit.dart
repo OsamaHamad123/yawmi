@@ -1,0 +1,150 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/day_ritual.dart';
+
+/// The steps of the evening ritual (02-features E2), in order.
+enum RitualStep {
+  /// "المهمة الأساسية اتعملت؟" (only when today has a main task).
+  todayDone,
+
+  /// "شو أهم شي بكرة؟": one line, or a pick from this week's open items.
+  tomorrow,
+
+  /// Optional energy 1..5 (B10).
+  energy,
+}
+
+class RitualState extends Equatable {
+  const RitualState({
+    required this.steps,
+    this.index = 0,
+    this.todayTask,
+    this.todayDone,
+    this.tomorrowTask = '',
+    this.ideas = const [],
+    this.energy,
+    this.saving = false,
+    this.finished = false,
+  });
+
+  final List<RitualStep> steps;
+  final int index;
+  final String? todayTask;
+  final bool? todayDone;
+
+  /// Draft of tomorrow's main task (raw text; cleaned on finish).
+  final String tomorrowTask;
+  final List<String> ideas;
+  final int? energy;
+  final bool saving;
+  final bool finished;
+
+  RitualStep get step => steps[index];
+  bool get isFirst => index == 0;
+  bool get isLast => index == steps.length - 1;
+
+  RitualState copyWith({
+    int? index,
+    bool? todayDone,
+    String? tomorrowTask,
+    int? Function()? energy,
+    bool? saving,
+    bool? finished,
+  }) => RitualState(
+    steps: steps,
+    index: index ?? this.index,
+    todayTask: todayTask,
+    todayDone: todayDone ?? this.todayDone,
+    tomorrowTask: tomorrowTask ?? this.tomorrowTask,
+    ideas: ideas,
+    energy: energy != null ? energy() : this.energy,
+    saving: saving ?? this.saving,
+    finished: finished ?? this.finished,
+  );
+
+  @override
+  List<Object?> get props => [
+    steps,
+    index,
+    todayTask,
+    todayDone,
+    tomorrowTask,
+    ideas,
+    energy,
+    saving,
+    finished,
+  ];
+}
+
+/// Drives the Shutdown sheet: a 2–3 step flow where every answer is
+/// optional. It only collects answers; [onFinish] (TodayCubit's
+/// `completeShutdown`) writes them, so this cubit has no repositories.
+class RitualCubit extends Cubit<RitualState> {
+  RitualCubit({
+    required this._onFinish,
+    String? todayTask,
+    bool todayDone = false,
+    String? tomorrowTask,
+    int? energy,
+    List<String> ideas = const [],
+  }) : super(
+         RitualState(
+           steps: [
+             if (todayTask != null) RitualStep.todayDone,
+             RitualStep.tomorrow,
+             RitualStep.energy,
+           ],
+           todayTask: todayTask,
+           // Already checked off on Today: start from that answer.
+           todayDone: todayTask != null && todayDone ? true : null,
+           tomorrowTask: tomorrowTask ?? '',
+           // Tomorrow's task (if any) is already written; don't offer it twice.
+           ideas: ideas.where((i) => i != tomorrowTask).toList(),
+           energy: energy,
+         ),
+       );
+
+  final Future<void> Function(ShutdownAnswers answers) _onFinish;
+
+  /// Step 1: answering moves on by itself (one tap per step).
+  void answerToday({required bool done}) {
+    emit(state.copyWith(todayDone: done));
+    next();
+  }
+
+  void setTomorrow(String text) => emit(state.copyWith(tomorrowTask: text));
+
+  void pickIdea(String idea) => emit(state.copyWith(tomorrowTask: idea));
+
+  /// Tapping the selected value again clears it (it is optional).
+  void setEnergy(int value) =>
+      emit(state.copyWith(energy: () => state.energy == value ? null : value));
+
+  void next() {
+    if (!state.isLast) emit(state.copyWith(index: state.index + 1));
+  }
+
+  void back() {
+    if (!state.isFirst) emit(state.copyWith(index: state.index - 1));
+  }
+
+  ShutdownAnswers get answers => ShutdownAnswers(
+    todayDone: state.todayDone,
+    tomorrowTask: DayRitual.cleanTask(state.tomorrowTask),
+    energy: state.energy,
+  );
+
+  /// Saves (once) and marks the flow finished.
+  Future<ShutdownAnswers?> finish() async {
+    if (state.saving || state.finished) return null;
+    emit(state.copyWith(saving: true));
+    final a = answers;
+    try {
+      await _onFinish(a);
+    } finally {
+      if (!isClosed) emit(state.copyWith(saving: false, finished: true));
+    }
+    return a;
+  }
+}

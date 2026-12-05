@@ -17,6 +17,8 @@ class TodayNowCard extends StatelessWidget {
     required this.onWakeOther,
     required this.onGym,
     required this.onSleep,
+    this.onShutdown,
+    this.onShutdownLater,
   });
 
   final NowSuggestion suggestion;
@@ -26,6 +28,10 @@ class TodayNowCard extends StatelessWidget {
   final VoidCallback onWakeOther;
   final VoidCallback onGym;
   final VoidCallback onSleep;
+
+  /// Opens the evening ritual / hides its card for tonight.
+  final VoidCallback? onShutdown;
+  final VoidCallback? onShutdownLater;
 
   @override
   Widget build(BuildContext context) => switch (suggestion) {
@@ -52,6 +58,17 @@ class TodayNowCard extends StatelessWidget {
       actionLabel: TodayStrings.nowGymCta,
       actionIcon: DsIcons.barbell,
       onAction: onGym,
+    ),
+    NowShutdown(:final mainTask) => DsNowCard(
+      title: RitualStrings.shutdownTitle,
+      subtitle: mainTask == null
+          ? RitualStrings.shutdownSubtitle
+          : RitualStrings.shutdownSubtitleTask(mainTask),
+      actionLabel: RitualStrings.shutdownCta,
+      actionIcon: DsIcons.moonStars,
+      onAction: onShutdown,
+      secondaryLabel: RitualStrings.shutdownLater,
+      onSecondary: onShutdownLater,
     ),
     NowWindDown(:final targetHour, :final targetMinute) => DsNowCard(
       title: TodayStrings.nowWindDown,

@@ -16,6 +16,7 @@ import '../../../core/utils/dates.dart';
 import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../domain/day_repository.dart';
+import '../domain/day_ritual.dart';
 import '../domain/expense_repository.dart';
 import '../domain/now_suggestion.dart';
 import '../domain/prayer_status.dart';
@@ -46,8 +47,11 @@ class TodayCubit extends Cubit<TodayState> {
     DateTime Function()? clock,
     DayClock? dayClock,
     Stream<DateTime>? dayUpdates,
+    ShutdownLog? shutdown,
+    this._mainTaskIdeas,
   }) : // Injectable "now" so tests can be 02:00 or 23:00 on demand.
        _clock = clock ?? DateTime.now,
+       _shutdown = shutdown ?? InMemoryShutdownLog(),
        super(TodayState.initial(Dates.dateOnly((clock ?? DateTime.now)()))) {
     // Day rollover while open / on resume (see _rollOver).
     _daySub = dayClock?.changes.listen((_) => _rollOver());
@@ -70,6 +74,8 @@ class TodayCubit extends Cubit<TodayState> {
   final NotificationScheduler _notifications;
   final TodayTargets _targets;
   final DateTime Function() _clock;
+  final ShutdownLog _shutdown;
+  final List<String> Function(DateTime date)? _mainTaskIdeas;
   static const _uuid = Uuid();
 
   /// Before the areas cache is filled, assume both start in phase 2
@@ -236,6 +242,10 @@ class TodayCubit extends Cubit<TodayState> {
         tomorrowFajr: tomorrowFajr,
       );
       final logicalDay = dayOn(logical);
+      final shutdownDone = DayRitual.shutdownDone(
+        logged: _shutdown.isDone(logical),
+        tomorrow: dayOn(Dates.addDays(logical, 1)),
+      );
       suggestion = NowRules.suggest(
         NowInputs(
           now: now,
@@ -248,6 +258,8 @@ class TodayCubit extends Cubit<TodayState> {
           gymLogged: logicalDay.gym,
           liveStatuses: statuses,
           targets: _targets,
+          shutdownDone: shutdownDone,
+          mainTask: logicalDay.mainTask,
         ),
       );
       final evening = !now.isBefore(todayTimes[Prayer.maghrib]) ||
@@ -474,6 +486,72 @@ class TodayCubit extends Cubit<TodayState> {
   }
 
   String _time(int hour, int minute) => Dates.timeKey(DateTime(2000, 1, 1, hour, minute));
+
+  // -------------------------------------------------------------- day ritual
+
+  /// The day the evening ritual closes: the logical "now" date (at 00:30
+  /// you are still closing yesterday).
+  DateTime get ritualDate => Dates.logicalDate(_clock());
+
+  /// Open roadmap items / tasks of the week [date] falls in, to pick a main
+  /// task from (empty when the week feature isn't wired).
+  List<String> mainTaskIdeas(DateTime date) {
+    try {
+      return _mainTaskIdeas?.call(date) ?? const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// One-line main task of [on] (default: the date on screen); empty text
+  /// clears it. A different task starts undone (B7).
+  Future<void> setMainTask(String? text, {DateTime? on}) =>
+      _edit(on, (d) => DayRitual.withMainTask(d, DayRitual.cleanTask(text)));
+
+  Future<void> setMainTaskDone({required bool done, DateTime? on}) =>
+      _edit(on, (d) => d.mainTask == null ? d : d.copyWith(mainTaskDone: done));
+
+  /// Energy 1..5 (B10); null clears it.
+  Future<void> setEnergy(int? energy, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(energy: DayRitual.clampEnergy(energy)));
+
+  /// The day's one-line note (`days.note`, B11); empty clears it.
+  Future<void> setNote(String? text, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(note: DayRitual.cleanNote(text)));
+
+  /// Saves the evening ritual (E2): today's main task done or not + energy
+  /// on the ritual date, tomorrow's main task on the next date. Then the
+  /// notifications are rebuilt so 07:30 names tomorrow's task.
+  Future<void> completeShutdown(ShutdownAnswers answers) async {
+    final day = ritualDate;
+    await _shutdown.markDone(day);
+    final done = answers.todayDone;
+    final energy = DayRitual.clampEnergy(answers.energy);
+    if (done != null || energy != null) {
+      await _edit(
+        day,
+        (d) => d.copyWith(
+          mainTaskDone: done != null && d.mainTask != null ? done : d.mainTaskDone,
+          energy: energy ?? d.energy,
+        ),
+      );
+    }
+    final task = DayRitual.cleanTask(answers.tomorrowTask);
+    if (task != null) {
+      await _edit(Dates.addDays(day, 1), (d) => DayRitual.withMainTask(d, task));
+    } else {
+      _emitDerived(state); // the card goes away even if nothing was written
+    }
+    unawaited(_notifications.rescheduleAll());
+  }
+
+  /// "مش الليلة": hide the card until tomorrow evening.
+  Future<void> skipShutdown() async {
+    final day = ritualDate;
+    await _shutdown.markDone(day);
+    _emitDerived(state);
+    unawaited(_notifications.onDayLogged(day));
+  }
 
   // ---------------------------------------------------------------- expenses
 
