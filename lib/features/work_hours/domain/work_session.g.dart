@@ -13,11 +13,17 @@ _WorkSession _$WorkSessionFromJson(Map<String, dynamic> json) => _WorkSession(
   date: const DateOnlyConverter().fromJson(json['date'] as String),
   minutes: (json['minutes'] as num).toInt(),
   note: json['note'] as String?,
-  billedAt: const NullableUtcDateTimeConverter().fromJson(json['billed_at'] as String?),
-  createdAt: const UtcDateTimeConverter().fromJson(json['created_at'] as String),
+  billedAt: const NullableUtcDateTimeConverter().fromJson(
+    json['billed_at'] as String?,
+  ),
+  createdAt: const UtcDateTimeConverter().fromJson(
+    json['created_at'] as String,
+  ),
 );
 
-Map<String, dynamic> _$WorkSessionToJson(_WorkSession instance) => <String, dynamic>{
+Map<String, dynamic> _$WorkSessionToJson(
+  _WorkSession instance,
+) => <String, dynamic>{
   'id': instance.id,
   'user_id': instance.userId,
   'client_id': instance.clientId,

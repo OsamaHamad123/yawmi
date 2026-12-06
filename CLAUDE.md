@@ -102,7 +102,7 @@ v2 identity, decided 2026-12-05. Full spec: `docs/redesign/04-brand.md`; plan: `
 - Keep files small and readable; no god-widgets. Repository interfaces in `domain`, Supabase implementations in `data`.
 - All user-facing strings in Arabic, centralized (e.g. `lib/core/l10n/strings_ar.dart` or ARB).
 - Dates: use local date (Africa/Cairo), never `toUtc()` for date keys.
-- Don't over-engineer: this must ship tonight. If something is slow to build, stub it and note it in `TODO.md`.
+- Don't over-engineer: this must ship tonight. If something is slow to build, stub it and note it in `docs/TODO.md`.
 
 ## Reference projects (study, don't copy wholesale)
 Write our own code. Learn from these (all MIT-licensed) and credit them in the README:

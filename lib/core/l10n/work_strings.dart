@@ -67,9 +67,11 @@ abstract final class WorkStrings {
     _ => 'صارلك ${arNum(hours)} ساعات. إذا خلصت، وقّف العدّاد',
   };
   static const notifCapTitle = 'العدّاد وصل ٨ ساعات';
-  static const notifCapBody = 'أكتر من هيك ما بينحسب. وقّفه، وإذا اشتغلت أقل احذف الجلسة وضيف الوقت الصح';
+  static const notifCapBody =
+      'أكتر من هيك ما بينحسب. وقّفه، وإذا اشتغلت أقل احذف الجلسة وضيف الوقت الصح';
   static String notifSaved(int minutes) => 'انحفظ ${hm(minutes)} ساعة';
-  static const notifSavedCapped = 'انحفظ ٨ ساعات، الحد الأعلى للعدّاد. إذا اشتغلت أقل عدّلها من التطبيق';
+  static const notifSavedCapped =
+      'انحفظ ٨ ساعات، الحد الأعلى للعدّاد. إذا اشتغلت أقل عدّلها من التطبيق';
   static const paused = 'استراحة';
   static const resume = 'كمّل الشغل';
   static String pausedFor(String client, int minutes) => 'استراحة · $client · ${hm(minutes)}';

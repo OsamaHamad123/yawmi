@@ -1,6 +1,6 @@
 # TODO
 
-The v2 plan lives in [`docs/redesign/00-master-plan.md`](docs/redesign/00-master-plan.md)
+The v2 plan lives in [`docs/redesign/00-master-plan.md`](redesign/00-master-plan.md)
 (details in `05-tech-plan.md`). This file tracks what is still open plus known
 stubs and pins. Last reviewed after v2.0.0 (all v2 workstreams merged).
 
