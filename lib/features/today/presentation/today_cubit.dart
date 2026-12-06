@@ -46,7 +46,7 @@ class TodayCubit extends Cubit<TodayState> {
     required this._areas,
     required this._prayers,
     required this._notifications,
-    this._targets = const TodayTargets(),
+    this._targets = _defaultTargets,
     DateTime Function()? clock,
     DayClock? dayClock,
     Stream<DateTime>? dayUpdates,
@@ -77,7 +77,12 @@ class TodayCubit extends Cubit<TodayState> {
   final AreasRepository _areas;
   final PrayerTimesService _prayers;
   final NotificationScheduler _notifications;
-  final TodayTargets _targets;
+
+  /// The personal targets for a date (onboarding / Settings, halved in a
+  /// comeback week), read on every derive so a Settings change shows on the
+  /// next tick.
+  final TodayTargets Function(DateTime date) _targets;
+  static TodayTargets _defaultTargets(DateTime _) => const TodayTargets();
   final DateTime Function() _clock;
   final ShutdownLog _shutdown;
   final List<String> Function(DateTime date)? _mainTaskIdeas;
@@ -243,8 +248,10 @@ class TodayCubit extends Cubit<TodayState> {
     );
 
     final ramadanPrefs = _ramadanPrefs?.call();
-    TodayTargets targetsOn(DateTime d) =>
-        ramadanPrefs != null && ramadanPrefs.isOn(d) ? RamadanRules.targets(_targets) : _targets;
+    TodayTargets targetsOn(DateTime d) {
+      final base = _targets(d);
+      return ramadanPrefs != null && ramadanPrefs.isOn(d) ? RamadanRules.targets(base) : base;
+    }
 
     NowSuggestion? suggestion;
     var slot = SleepWakeSlot.both;
@@ -293,6 +300,7 @@ class TodayCubit extends Cubit<TodayState> {
         live: live,
         sleepWake: slot,
         gymDay: targetsOn(s.date).isGymDay(s.date),
+        quranTarget: targetsOn(s.date).quranPages,
         hijri: () => ramadanPrefs?.hijriOf(s.date),
         ramadan: () =>
             ramadanPrefs == null ? null : RamadanRules.dayOf(s.date, times, ramadanPrefs),
@@ -378,15 +386,23 @@ class TodayCubit extends Cubit<TodayState> {
     Prayer.isha => d.copyWith(isha: v),
   };
 
-  /// Tap on a pill: logs (on time or late, decided by the clock) / unlogs.
+  /// Tap on a pill: logs (on time) / unlogs.
   Future<void> togglePrayer(Prayer p) => setPrayer(p, done: !state.logged(p));
 
-  /// Sets [p] on [on] (default: the date on screen). [late] null = decide
-  /// from the clock: logged after the next prayer's adhan = late.
-  Future<void> setPrayer(Prayer p, {required bool done, bool? late, DateTime? on}) async {
+  /// True when [p]'s window on [on] (default: the date on screen) has
+  /// closed: a log now is a catch-up, and the UI offers "was it late?".
+  bool isCatchUp(Prayer p, {DateTime? on}) {
     final date = on ?? state.date;
-    final isLate =
-        done && (late ?? PrayerTiming.isLate(p, _timesOn(date), _fajrAfter(date), _clock()));
+    return PrayerTiming.isLate(p, _timesOn(date), _fajrAfter(date), _clock());
+  }
+
+  /// Sets [p] on [on] (default: the date on screen). [late] defaults to on
+  /// time: the tap time says when he *logged*, not when he prayed, so a
+  /// batch of catch-up taps at night must not turn the day "late". The
+  /// toast after a catch-up offers the late mark instead.
+  Future<void> setPrayer(Prayer p, {required bool done, bool late = false, DateTime? on}) async {
+    final date = on ?? state.date;
+    final isLate = done && late;
     // One row edit: unlogging also clears the late mark.
     await _edit(date, (d) => _withLate(_withPrayer(d, p, done), p, isLate));
   }

@@ -307,13 +307,15 @@ void main() {
   });
 
   group('v2: prayer timing, NowCard, external updates', () {
-    test('a prayer logged inside its window is on time, after it late', () async {
+    test('a tap logs on time, even a catch-up; isCatchUp tells them apart', () async {
       cachedDay = DayLog.empty(_uid, _dec10);
       final cubit = await loaded(); // 14:00: Dhuhr window is 12:00-15:00
+      expect(cubit.isCatchUp(Prayer.dhuhr), isFalse);
+      expect(cubit.isCatchUp(Prayer.fajr), isTrue); // Fajr's window closed at 12:00
       await cubit.togglePrayer(Prayer.dhuhr);
       expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.doneOnTime);
-      await cubit.togglePrayer(Prayer.fajr); // Fajr's window closed at 12:00
-      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneLate);
+      await cubit.togglePrayer(Prayer.fajr);
+      expect(cubit.state.statuses[Prayer.fajr], PrayerStatus.doneOnTime);
       expect(cubit.state.statuses[Prayer.asr], PrayerStatus.upcoming);
       // Unlogging clears the late mark too.
       await cubit.togglePrayer(Prayer.fajr);
@@ -326,7 +328,7 @@ void main() {
       final cubit = await loaded();
       await cubit.setPrayer(Prayer.dhuhr, done: true, late: true);
       expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.doneLate);
-      await cubit.setPrayer(Prayer.dhuhr, done: true, late: false);
+      await cubit.setPrayer(Prayer.dhuhr, done: true);
       expect(cubit.state.statuses[Prayer.dhuhr], PrayerStatus.doneOnTime);
       await cubit.close();
     });
@@ -334,7 +336,7 @@ void main() {
     test('a late mark is stored in the day row (late_prayers)', () async {
       cachedDay = DayLog.empty(_uid, _dec10);
       final cubit = await loaded();
-      await cubit.togglePrayer(Prayer.fajr); // 14:00: late
+      await cubit.setPrayer(Prayer.fajr, done: true, late: true); // "كانت متأخرة؟"
       final saved = verify(() => days.saveDay(captureAny())).captured.single as DayLog;
       expect(saved.fajr, isTrue);
       expect(saved.latePrayers, ['fajr']);
@@ -352,7 +354,7 @@ void main() {
       await cubit.togglePrayer(Prayer.fajr); // unlog
       expect(cubit.state.day.latePrayers, ['isha']);
       expect(cubit.state.day.fajr, isFalse);
-      await cubit.setPrayer(Prayer.isha, done: true, late: false);
+      await cubit.setPrayer(Prayer.isha, done: true);
       expect(cubit.state.day.latePrayers, isEmpty);
       expect(cubit.state.statuses[Prayer.isha], PrayerStatus.doneOnTime);
       await cubit.close();

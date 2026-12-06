@@ -15,10 +15,12 @@ import '../../../core/router/quick_log.dart';
 import '../../../core/storage/local_store.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/domain/auth_repository.dart';
+import '../../onboarding/data/local_onboarding_repository.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../ramadan/domain/ramadan_prefs.dart';
 import '../../today/data/local_shutdown_log.dart';
 import '../../today/domain/day_ritual.dart';
+import '../../today/domain/now_suggestion.dart';
 import '../../week/domain/open_tasks_counter.dart';
 import '../background/notifications_background.dart';
 import '../domain/notification_ids.dart';
@@ -301,6 +303,9 @@ class LocalNotificationScheduler implements NotificationScheduler {
         tomorrow: _dayLog(Dates.addDays(day, 1)) ?? DayLog.empty('', Dates.addDays(day, 1)),
       ),
       openTasksToday: _safeOpenTasks(),
+      // Personal targets from the same settings box (works in the
+      // background isolate too): gym days + bedtime for the brief.
+      targets: TodayTargets.personal(LocalOnboardingPrefs(_store).read()),
       isRamadan: ramadan.isOn,
       suhoorBefore: ramadan.suhoorReminder ? Duration(minutes: ramadan.suhoorMinutes) : null,
     );

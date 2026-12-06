@@ -14,6 +14,7 @@ import 'domain/day_ritual.dart';
 import 'domain/expense_repository.dart';
 import 'presentation/today_cubit.dart';
 import 'presentation/today_quick_logs.dart';
+import 'today_targets_di.dart';
 
 /// Registers the today feature's repositories, cubit and quick-log sheets.
 void registerTodayFeature(GetIt sl) {
@@ -56,6 +57,8 @@ void registerTodayFeature(GetIt sl) {
         },
         // Device-only prefs, re-read on every derive (cheap Hive read).
         ramadanPrefs: () => RamadanPrefs.fromStore(sl()),
+        // Personal targets (+ comeback halving), re-read on every derive.
+        targets: (date) => readTodayTargets(sl, date),
       ),
       dispose: (c) => c.close(),
     );

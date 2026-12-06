@@ -5,6 +5,7 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../habits/presentation/widgets/custom_habits_settings_section.dart';
+import '../../onboarding/presentation/settings/targets_settings_section.dart';
 import '../../ramadan/presentation/ramadan_settings_section.dart';
 import 'settings_cubit.dart';
 import 'settings_state.dart';
@@ -70,6 +71,7 @@ class SettingsView extends StatelessWidget {
           ),
           children: [
             const AccountSection(),
+            const TargetsSettingsSection(),
             ProgramSection(programStart: state.profile.programStart),
             PrayerSection(cityId: state.profile.city),
             const CustomHabitsSettingsSection(),

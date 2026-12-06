@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/design_system/design_system.dart';
+import '../../../core/l10n/design_system_strings.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/prayer/prayer_times_service.dart';
@@ -28,8 +29,13 @@ class TodayActions {
 
   final TodayCubit cubit;
 
-  void _toast(BuildContext context, String message, {VoidCallback? onUndo}) {
-    showDsUndoSnackBar(context, message: message, onUndo: onUndo);
+  void _toast(
+    BuildContext context,
+    String message, {
+    VoidCallback? onUndo,
+    String undoLabel = DsStrings.undo,
+  }) {
+    showDsUndoSnackBar(context, message: message, onUndo: onUndo, undoLabel: undoLabel);
   }
 
   /// [prayer] null = the prayer whose time is in now.
@@ -46,6 +52,24 @@ class TodayActions {
       context,
       TodayStrings.loggedPrayer(name),
       onUndo: () => unawaited(cubit.setPrayer(r.window.prayer, done: false, on: r.window.date)),
+    );
+  }
+
+  /// Tap on a prayer pill. Unlogs a logged prayer; logs an open one on
+  /// time. A catch-up (its window already closed) gets a toast whose action
+  /// is "كانت متأخرة؟" instead of undo, so on-time stays the honest default.
+  Future<void> tapPrayer(BuildContext context, Prayer prayer) async {
+    final on = cubit.state.date;
+    final wasLogged = cubit.state.logged(prayer);
+    final catchUp = !wasLogged && cubit.isCatchUp(prayer, on: on);
+    await cubit.setPrayer(prayer, done: !wasLogged, on: on);
+    if (!catchUp || !context.mounted) return;
+    final name = TodayFormat.prayer(prayer);
+    _toast(
+      context,
+      TodayStrings.loggedPrayerOnTime(name),
+      onUndo: () => unawaited(cubit.setPrayer(prayer, done: true, late: true, on: on)),
+      undoLabel: TodayStrings.markLate,
     );
   }
 

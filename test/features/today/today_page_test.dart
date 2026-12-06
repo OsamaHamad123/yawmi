@@ -111,8 +111,8 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('صلاة الفجر.*مسجّلة')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('صلاة الظهر.*دخل وقتها')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('صلاة العشاء.*لسا ما دخل وقتها')), findsOneWidget);
-    expect(find.bySemanticsLabel('القرآن، صفحتين'), findsOneWidget);
-    final quran = tester.getSemantics(find.bySemanticsLabel('القرآن، صفحتين'));
+    expect(find.bySemanticsLabel('القرآن، صفحتين من ٥'), findsOneWidget);
+    final quran = tester.getSemantics(find.bySemanticsLabel('القرآن، صفحتين من ٥'));
     expect(
       quran.getSemanticsData().customSemanticsActionIds,
       isNotEmpty,
@@ -139,7 +139,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tile-quran')));
     await tester.pump();
     expect(f.cubit.state.day.quranPages, 3);
-    expect(find.bySemanticsLabel('القرآن، ٣ صفحات'), findsOneWidget);
+    expect(find.bySemanticsLabel('القرآن، ٣ صفحات من ٥'), findsOneWidget);
   });
 
   testWidgets('a past day shows the banner and no NowCard', (tester) async {

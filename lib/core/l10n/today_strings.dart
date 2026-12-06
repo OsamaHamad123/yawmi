@@ -66,10 +66,12 @@ abstract final class TodayStrings {
   static const gymRest = 'مش يومه';
   static const tapToLog = 'اضغط تسجّل هلأ';
   static String pagesUnit(int n) => ArNouns.page.unit(n);
+  static String pagesOfTarget(int target) => 'من ${arNum(target)} ${ArNouns.page.unit(target)}';
   static String sessionsUnit(int n) => ArNouns.session.unit(n);
   static const minutesShort = 'د';
 
-  static String quranSemantics(int n) => 'القرآن، ${ArNouns.page.count(n)}';
+  static String quranSemantics(int n, int target) =>
+      'القرآن، ${ArNouns.page.count(n)} من ${arNum(target)}';
   static String focusSemantics(int n) => 'التركيز، ${ArNouns.session.count(n)}';
   static String englishSemantics(int n) => 'الإنجليزي، ${ArNouns.minute.count(n)}';
   static const hintAddPage = 'اضغط مرتين لتزيد صفحة';
@@ -110,6 +112,9 @@ abstract final class TodayStrings {
   // Toasts (undo snackbars)
   static String loggedPrayer(String prayer) => 'انسجلت $prayer ✓';
   static String alreadyLogged(String prayer) => '$prayer مسجّلة من قبل';
+  static String loggedPrayerOnTime(String prayer) => 'انسجلت $prayer بوقتها ✓';
+  static const markLate = 'كانت متأخرة؟';
+  static String markedLate(String prayer) => '$prayer: متأخرة';
   static String quranNow(int n) => 'القرآن اليوم: ${ArNouns.page.count(n)}';
   static String focusNow(int n) => 'التركيز اليوم: ${ArNouns.session.count(n)}';
   static String englishNow(int n) => 'الإنجليزي اليوم: ${ArNouns.minute.count(n)}';

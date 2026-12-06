@@ -65,5 +65,6 @@ abstract final class RamadanRules {
     // ignore: avoid_redundant_argument_values
     sleepMinute: sleepMinute,
     gymAfterMaghrib: gymAfterIftar,
+    quranPages: base.quranPages,
   );
 }

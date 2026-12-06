@@ -72,17 +72,26 @@ class HabitGrid extends StatelessWidget {
     return BalancedRows(columns: columns, gap: context.ds.space.x2, children: tiles);
   }
 
-  Widget _quran(DayLog d, HabitActions a) => DsHabitTile(
+  Widget _quran(DayLog d, HabitActions a) {
+    // Ramadan's own wird wins when set (10 / 20 pages).
+    final target = switch (state.ramadan?.quranTarget) {
+      final r? when r > 0 => r,
+      _ => state.quranTarget,
+    };
+    return _quranTile(d, a, target);
+  }
+
+  Widget _quranTile(DayLog d, HabitActions a, int target) => DsHabitTile(
     key: const ValueKey('tile-quran'),
     icon: DsIcons.bookOpen,
     activeIcon: DsIconsFill.bookOpen,
     title: TodayStrings.quran,
     value: arNum(d.quranPages),
-    caption: TodayStrings.pagesUnit(d.quranPages),
-    done: d.quranPages > 0,
+    caption: TodayStrings.pagesOfTarget(target),
+    done: d.quranPages >= target,
     onTap: a.onQuranTap,
     onLongPress: a.onQuranSheet,
-    semanticLabel: TodayStrings.quranSemantics(d.quranPages),
+    semanticLabel: TodayStrings.quranSemantics(d.quranPages, target),
     semanticHint: TodayStrings.hintAddPage,
     semanticActions: {
       TodayStrings.actionDecrease: a.onQuranMinus,

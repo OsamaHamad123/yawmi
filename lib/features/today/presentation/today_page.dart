@@ -148,7 +148,7 @@ class _TodayBody extends StatelessWidget {
             TodayPrayerStrip(
               times: times,
               statuses: s.statuses,
-              onTap: cubit.togglePrayer,
+              onTap: (p) => unawaited(a.tapPrayer(context, p)),
               onLongPress: (p) => a.openPrayer(context, p),
             ),
           gap,

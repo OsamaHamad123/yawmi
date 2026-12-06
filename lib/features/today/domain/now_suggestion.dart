@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
+import '../../onboarding/domain/onboarding_targets.dart';
 import 'day_ritual.dart';
 import 'prayer_status.dart';
 
@@ -77,16 +78,25 @@ final class NowIdle extends NowSuggestion {
   List<Object?> get props => [next, nextAt, allDone];
 }
 
-/// Daily targets the suggestions use. Until the "targets profile" exists
-/// (02-features A5, needs a migration), these are fixed defaults.
-// TODO(targets): read gym days + sleep target from the targets profile (A5).
+/// Daily targets Today and the notifications use. Built from the personal
+/// targets (onboarding / Settings "أهدافي") via [TodayTargets.personal];
+/// the defaults below match the onboarding defaults.
 class TodayTargets extends Equatable {
   const TodayTargets({
     this.gymWeekdays = const {DateTime.sunday, DateTime.tuesday, DateTime.thursday},
     this.sleepHour = 23,
     this.sleepMinute = 0,
     this.gymAfterMaghrib,
+    this.quranPages = 5,
   });
+
+  /// From the personal targets object.
+  factory TodayTargets.personal(OnboardingTargets t) => TodayTargets(
+    gymWeekdays: t.gymWeekdays,
+    sleepHour: t.sleepMinutes ~/ 60,
+    sleepMinute: t.sleepMinutes % 60,
+    quranPages: t.quranPagesPerDay,
+  );
 
   /// `DateTime.weekday` values.
   final Set<int> gymWeekdays;
@@ -99,10 +109,24 @@ class TodayTargets extends Equatable {
   /// starts this long after Maghrib (iftar) instead.
   final Duration? gymAfterMaghrib;
 
+  /// Daily Quran pages: the tile counts as done at this many.
+  final int quranPages;
+
   bool isGymDay(DateTime date) => gymWeekdays.contains(date.weekday);
 
+  /// The same targets, lighter: comeback week uses 0.5. Quran never goes
+  /// below one page; gym days and bedtime stay (those are about rhythm,
+  /// not volume).
+  TodayTargets scaled(double factor) => TodayTargets(
+    gymWeekdays: gymWeekdays,
+    sleepHour: sleepHour,
+    sleepMinute: sleepMinute,
+    gymAfterMaghrib: gymAfterMaghrib,
+    quranPages: (quranPages * factor).ceil().clamp(1, quranPages),
+  );
+
   @override
-  List<Object?> get props => [gymWeekdays, sleepHour, sleepMinute, gymAfterMaghrib];
+  List<Object?> get props => [gymWeekdays, sleepHour, sleepMinute, gymAfterMaghrib, quranPages];
 }
 
 /// What the suggestion depends on, resolved by the cubit from the cache.

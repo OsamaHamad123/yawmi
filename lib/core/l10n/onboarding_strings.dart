@@ -38,6 +38,27 @@ abstract final class OnboardingStrings {
   static const targetGym = 'أيام جيم بالأسبوع';
   static const targetSleep = 'وقت النوم';
 
+  // Settings → "أهدافي" (same targets, editable after onboarding)
+  static const goalsSection = 'أهدافي';
+  static const goalQuranValue = 'صفحات باليوم';
+  static String quranPerDay(int n) => '${arNum(n)} باليوم';
+  static const goalGymDays = 'أيام الجيم';
+  static const goalGymHint = 'اختار الأيام نفسها، مش بس العدد';
+  static const goalNoGym = 'ولا يوم';
+  static String gymDaysValue(int n) => '${arNum(n)} بالأسبوع';
+  static const goalsHint = 'شاشة اليوم والتنبيهات بتمشي على هالأرقام';
+
+  /// Sunday-first, `DateTime.weekday` order for the picker.
+  static const gymPickerDays = [
+    (DateTime.sunday, 'أحد'),
+    (DateTime.monday, 'اثنين'),
+    (DateTime.tuesday, 'ثلاثاء'),
+    (DateTime.wednesday, 'أربعاء'),
+    (DateTime.thursday, 'خميس'),
+    (DateTime.friday, 'جمعة'),
+    (DateTime.saturday, 'سبت'),
+  ];
+
   // O5 · إذن التنبيهات
   static const notifTitle = 'خلّيني أذكّرك';
   static const notifPreviewTitle = 'الظهر أذّن';

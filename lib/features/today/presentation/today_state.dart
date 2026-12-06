@@ -34,6 +34,7 @@ class TodayState extends Equatable {
     this.live = true,
     this.sleepWake = SleepWakeSlot.wake,
     this.gymDay = false,
+    this.quranTarget = 5,
     this.hijri,
     this.ramadan,
   });
@@ -74,6 +75,9 @@ class TodayState extends Equatable {
   final bool live;
   final SleepWakeSlot sleepWake;
   final bool gymDay;
+
+  /// Daily Quran pages target: the tile is done at this many.
+  final int quranTarget;
 
   /// Hijri date of [date] (F3); null when the Ramadan feature isn't wired.
   final HijriDate? hijri;
@@ -124,6 +128,7 @@ class TodayState extends Equatable {
     bool? live,
     SleepWakeSlot? sleepWake,
     bool? gymDay,
+    int? quranTarget,
     HijriDate? Function()? hijri,
     RamadanDay? Function()? ramadan,
   }) => TodayState(
@@ -145,6 +150,7 @@ class TodayState extends Equatable {
     live: live ?? this.live,
     sleepWake: sleepWake ?? this.sleepWake,
     gymDay: gymDay ?? this.gymDay,
+    quranTarget: quranTarget ?? this.quranTarget,
     hijri: hijri != null ? hijri() : this.hijri,
     ramadan: ramadan != null ? ramadan() : this.ramadan,
   );
@@ -169,6 +175,7 @@ class TodayState extends Equatable {
     live,
     sleepWake,
     gymDay,
+    quranTarget,
     hijri,
     ramadan,
   ];
