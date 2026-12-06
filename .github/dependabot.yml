@@ -1,7 +1,7 @@
 version: 2
 updates:
   # Dart/Flutter packages (pubspec.yaml). Grouped into one weekly PR so it
-  # doesn't flood the repo; pinned packages (see TODO.md) are ignored for
+  # doesn't flood the repo; pinned packages (see docs/TODO.md) are ignored for
   # majors on purpose.
   - package-ecosystem: pub
     directory: /

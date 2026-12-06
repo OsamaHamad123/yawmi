@@ -44,4 +44,4 @@
 
 # NOTE: resource shrinking can't see drawables loaded by *name* at runtime
 # (e.g. a notification small icon passed as 'ic_stat_daab' from Dart). Those
-# need a res/raw/keep.xml with tools:keep, not a ProGuard rule. See TODO.md.
+# need a res/raw/keep.xml with tools:keep, not a ProGuard rule. See docs/TODO.md.

@@ -50,7 +50,7 @@ jobs:
       - name: Design-system guardrail
         run: dart tool/check_design_system.dart
       - run: flutter test --exclude-tags golden --coverage
-      # No minimum yet: the report is there to watch the trend (TODO.md).
+      # No minimum yet: the report is there to watch the trend (docs/TODO.md).
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v4

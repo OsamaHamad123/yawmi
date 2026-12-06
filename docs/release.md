@@ -76,7 +76,7 @@ keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk
 
 ## ٥. لاحقاً: التوقيع من CI
 
-الفكرة (مش مفعّلة لسا، شوف `TODO.md`): workflow بيشتغل على tag `v*`، بياخد الـ keystore
+الفكرة (مش مفعّلة لسا، شوف [`TODO.md`](TODO.md)): workflow بيشتغل على tag `v*`، بياخد الـ keystore
 من GitHub Secrets كـ base64:
 
 ```bash

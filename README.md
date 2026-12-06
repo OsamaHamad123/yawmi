@@ -12,6 +12,15 @@ Arabic, RTL, offline‑first. I use it every day.
   <img src="docs/screenshots/demo.gif" width="300" alt="Daab demo: log a prayer, stop the work timer, browse Week, Money and Progress">
 </p>
 
+**In short:**
+- **Problem:** following a 12‑month personal plan while also keeping track of
+  prayers, habits, money and client hours, every single day.
+- **What I built:** an Arabic, offline‑first Android app that logs the whole
+  day in a few taps, shows only this week's steps of the plan, and gets a
+  weekly review written by an AI agent.
+- **Result:** I use it every day; it opens from a local cache with or without
+  a network, and 1,100+ automated tests run on every change.
+
 > The repository, Dart package and Android `applicationId` keep the original
 > name `yawmi` so existing installs keep updating; only the user‑facing name
 > changed in v2.
