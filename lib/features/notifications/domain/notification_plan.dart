@@ -220,6 +220,8 @@ abstract final class NotificationPlanner {
     final at = DateTime(day.year, day.month, day.day, logHour, logMinute);
     if (!at.isAfter(input.now)) return null;
     final log = input.dayLog(day) ?? DayLog.empty('', day);
+    // A sick / off day (day mode) gets no "what is missing" nudge.
+    if (log.mode.pausesStreaks) return null;
     final String title;
     final String body;
     if (offset > 0) {

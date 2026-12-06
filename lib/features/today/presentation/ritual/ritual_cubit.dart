@@ -11,7 +11,7 @@ enum RitualStep {
   /// "شو أهم شي بكرة؟": one line, or a pick from this week's open items.
   tomorrow,
 
-  /// Optional energy 1..5 (B10).
+  /// Optional energy 1..5 (B10) + one line about today (B11).
   energy,
 }
 
@@ -24,6 +24,7 @@ class RitualState extends Equatable {
     this.tomorrowTask = '',
     this.ideas = const [],
     this.energy,
+    this.note = '',
     this.saving = false,
     this.finished = false,
   });
@@ -37,6 +38,9 @@ class RitualState extends Equatable {
   final String tomorrowTask;
   final List<String> ideas;
   final int? energy;
+
+  /// Draft of today's one-line note (raw text; cleaned on finish).
+  final String note;
   final bool saving;
   final bool finished;
 
@@ -49,6 +53,7 @@ class RitualState extends Equatable {
     bool? todayDone,
     String? tomorrowTask,
     int? Function()? energy,
+    String? note,
     bool? saving,
     bool? finished,
   }) => RitualState(
@@ -59,6 +64,7 @@ class RitualState extends Equatable {
     tomorrowTask: tomorrowTask ?? this.tomorrowTask,
     ideas: ideas,
     energy: energy != null ? energy() : this.energy,
+    note: note ?? this.note,
     saving: saving ?? this.saving,
     finished: finished ?? this.finished,
   );
@@ -72,6 +78,7 @@ class RitualState extends Equatable {
     tomorrowTask,
     ideas,
     energy,
+    note,
     saving,
     finished,
   ];
@@ -87,6 +94,7 @@ class RitualCubit extends Cubit<RitualState> {
     bool todayDone = false,
     String? tomorrowTask,
     int? energy,
+    String? note,
     List<String> ideas = const [],
     this.offerCatchUp = false,
   }) : super(
@@ -103,6 +111,7 @@ class RitualCubit extends Cubit<RitualState> {
            // Tomorrow's task (if any) is already written; don't offer it twice.
            ideas: ideas.where((i) => i != tomorrowTask).toList(),
            energy: energy,
+           note: note ?? '',
          ),
        );
 
@@ -132,6 +141,8 @@ class RitualCubit extends Cubit<RitualState> {
   void setEnergy(int value) =>
       emit(state.copyWith(energy: () => state.energy == value ? null : value));
 
+  void setNote(String text) => emit(state.copyWith(note: text));
+
   void next() {
     if (!state.isLast) emit(state.copyWith(index: state.index + 1));
   }
@@ -144,6 +155,7 @@ class RitualCubit extends Cubit<RitualState> {
     todayDone: state.todayDone,
     tomorrowTask: DayRitual.cleanTask(state.tomorrowTask),
     energy: state.energy,
+    note: DayRitual.cleanNote(state.note),
   );
 
   /// Saves (once) and marks the flow finished.

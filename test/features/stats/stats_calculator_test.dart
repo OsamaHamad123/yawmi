@@ -127,6 +127,20 @@ void main() {
       expect(st.quran, 1);
     });
 
+    test('a sick / off day skips instead of breaking (day mode)', () {
+      final st = StatsCalculator.streaks([
+        _day(ago(0), prayers: 5, quran: 1),
+        _day(ago(1)).copyWith(dayMode: 'sick'),
+        _day(ago(2), prayers: 5, quran: 1),
+        _day(ago(3), quran: 1).copyWith(dayMode: 'off'), // done anyway: counts
+        _day(ago(4), prayers: 5, quran: 1),
+        _day(ago(5)).copyWith(dayMode: 'light'), // light still breaks
+        _day(ago(6), prayers: 5, quran: 1),
+      ], today: today);
+      expect(st.allPrayers, 3);
+      expect(st.quran, 4);
+    });
+
     test('gym count this week starts on Sunday', () {
       final st = StatsCalculator.streaks([
         _day(DateTime(2026, 12, 5), gym: true), // Saturday, last week

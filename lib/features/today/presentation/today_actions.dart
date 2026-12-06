@@ -11,6 +11,7 @@ import '../../../core/utils/dates.dart';
 import 'ritual/ritual_cubit.dart';
 import 'ritual/shutdown_sheet.dart';
 import 'sheets/counter_sheet.dart';
+import 'sheets/day_mode_sheet.dart';
 import 'sheets/english_checks_sheet.dart';
 import 'sheets/expense_sheet.dart';
 import 'sheets/main_task_sheet.dart';
@@ -92,6 +93,29 @@ class TodayActions {
       TodayStrings.quranNow(cubit.dayOn(on).quranPages),
       onUndo: () => unawaited(cubit.addQuran(-1, on: on)),
     );
+  }
+
+  /// The Quran tile tap: adds the usual session size. When that is more
+  /// than one page, the toast offers "+١ بس" (keep just one page).
+  Future<void> tapQuran(BuildContext context) async {
+    final on = cubit.state.date;
+    final step = await cubit.incrementQuran();
+    if (step <= 1 || !context.mounted) return;
+    _toast(
+      context,
+      TodayStrings.quranAdded(step, cubit.dayOn(on).quranPages),
+      onUndo: () => unawaited(cubit.addQuran(1 - step, on: on)),
+      undoLabel: TodayStrings.quranJustOne,
+    );
+  }
+
+  /// The day-mode chip: pick normal / light / travel / sick / off for the
+  /// date on screen.
+  Future<void> pickDayMode(BuildContext context) async {
+    final on = cubit.state.date;
+    final picked = await showDayModeSheet(context, current: cubit.state.dayMode);
+    if (picked == null) return;
+    await cubit.setDayMode(picked, on: on);
   }
 
   Future<void> addFocus(BuildContext context) async {
@@ -212,6 +236,7 @@ class TodayActions {
       todayDone: today.mainTaskDone,
       tomorrowTask: cubit.dayOn(tomorrowDate).mainTask,
       energy: today.energy,
+      note: today.note,
       ideas: cubit.mainTaskIdeas(tomorrowDate),
       offerCatchUp: offerCatchUp && hook != null && hook.pending(cubit),
     );

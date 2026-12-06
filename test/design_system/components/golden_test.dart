@@ -180,6 +180,49 @@ void main() {
     );
   });
 
+  testWidgets('habit tiles: empty, partial, goal met, text value', (t) async {
+    Widget tile(String value, {double? progress, bool done = false, bool text = false}) => Expanded(
+      child: DsHabitTile(
+        icon: DsIcons.bookOpen,
+        activeIcon: DsIconsFill.bookOpen,
+        title: 'القرآن',
+        value: value,
+        caption: 'من ٥ صفحات',
+        progress: progress,
+        done: done,
+        textValue: text,
+        onTap: () {},
+      ),
+    );
+    await _golden(
+      t,
+      'habit_tiles',
+      Column(
+        children: [
+          Row(
+            children: [
+              tile('٠', progress: 0),
+              const SizedBox(width: 8),
+              tile('٢', progress: 0.4),
+              const SizedBox(width: 8),
+              tile('٥', progress: 1),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              tile('مش يومه', text: true),
+              const SizedBox(width: 8),
+              tile('رحت ✓', done: true, text: true),
+              const Spacer(),
+            ],
+          ),
+        ],
+      ),
+      size: const Size(400, 400),
+    );
+  });
+
   testWidgets('states + mark', (t) async {
     await _golden(
       t,

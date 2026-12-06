@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
+import '../../../../core/models/day_mode.dart';
+import '../sheets/day_mode_sheet.dart';
 import 'today_format.dart';
 
 /// Date + week line, prev/next day, the sprout mark and the account icon
@@ -18,6 +20,8 @@ class TodayTopBar extends StatelessWidget {
     required this.onNext,
     required this.onAccount,
     this.hijri,
+    this.dayMode = DayMode.normal,
+    this.onDayMode,
   });
 
   final DateTime date;
@@ -32,6 +36,12 @@ class TodayTopBar extends StatelessWidget {
   /// Formatted Hijri date (F3), shown before the week line; null = hidden.
   final String? hijri;
 
+  /// The kind of day on screen; its button (next to the account icon)
+  /// opens the sheet ([onDayMode]; null = no button). A non-normal day adds
+  /// one caption line under the bar saying what it changes.
+  final DayMode dayMode;
+  final VoidCallback? onDayMode;
+
   String _program() =>
       programStarted ? TodayStrings.weekPhase(week, phase) : TodayStrings.beforeStart;
 
@@ -40,7 +50,7 @@ class TodayTopBar extends StatelessWidget {
     final ds = context.ds;
     // Above 160% text the secondary line goes (UX §9.4).
     final big = MediaQuery.textScalerOf(context).scale(10) / 10 > 1.6;
-    return Row(
+    final bar = Row(
       children: [
         const DaabMark(size: 28, semanticLabel: null),
         SizedBox(width: ds.space.x1),
@@ -80,11 +90,34 @@ class TodayTopBar extends StatelessWidget {
           onPressed: canGoNext ? onNext : null,
           haptic: DsHaptic.selection,
         ),
+        if (onDayMode case final onMode?)
+          DsIconButton(
+            key: const ValueKey('day-mode-chip'),
+            icon: DayModeText.icon(dayMode),
+            semanticLabel: TodayStrings.dayModeSemantics(DayModeText.label(dayMode)),
+            selected: dayMode != DayMode.normal,
+            onPressed: onMode,
+            haptic: DsHaptic.selection,
+          ),
         DsIconButton(
           icon: DsIcons.userCircle,
           semanticLabel: TodayStrings.account,
           onPressed: onAccount,
           iconSize: 28,
+        ),
+      ],
+    );
+    if (onDayMode == null || dayMode == DayMode.normal) return bar;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        bar,
+        Text(
+          '${DayModeText.label(dayMode)} · ${DayModeText.hint(dayMode)}',
+          key: const ValueKey('day-mode-hint'),
+          textAlign: TextAlign.center,
+          style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
         ),
       ],
     );

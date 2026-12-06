@@ -161,6 +161,21 @@ void main() {
       expect(tomorrow.body, 'دقيقة وحدة: صلاة، قرآن، وبطاقة بكرة');
     });
 
+    test('a sick / off day gets no nudge; a light day still does', () {
+      for (final mode in ['sick', 'off']) {
+        final plan = _plan(
+          now: now,
+          dayLog: (_) => day().copyWith(dayMode: mode),
+        );
+        expect(_has(plan, NotificationIds.logReminder(sat)), isFalse, reason: mode);
+      }
+      final light = _plan(
+        now: now,
+        dayLog: (_) => day().copyWith(dayMode: 'light'),
+      );
+      expect(_has(light, NotificationIds.logReminder(sat)), isTrue);
+    });
+
     test('evening() alone (used by onDayLogged) matches the full plan', () {
       final input = NotificationPlanInput(
         now: now,

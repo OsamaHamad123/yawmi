@@ -163,4 +163,47 @@ abstract final class TodayStrings {
         : amount.toStringAsFixed(2);
     return usd ? '\$${arNum(v)}' : '${arNum(v)} ج.م';
   }
+
+  // Quran tap = usual session size (UX audit wave B)
+  static String quranAdded(int step, int total) =>
+      '+${arNum(step)} ${ArNouns.page.unit(step)} · صاروا ${arNum(total)}';
+  static const quranJustOne = '+١ بس';
+  static String hintAddPages(int n) => 'اضغط مرتين لتزيد ${ArNouns.page.count(n)}';
+  static String progressOf(int done, int target) => '${arNum(done)} من ${arNum(target)}';
+  static String focusOfTarget(int target) => 'من ${arNum(target)} ${ArNouns.session.unit(target)}';
+
+  // Ramadan tile (replaces the Ramadan card on Today)
+  static String iftarAt(String time) => 'الفطار $time';
+
+  // Expenses row
+  static const showExpenses = 'ورجيني المصاريف';
+  static const hideExpenses = 'خبّي المصاريف';
+  static const noExpensesShort = 'لسا ولا شي';
+
+  // Evening ritual: the day's note
+  static const ritualNoteHint = 'كلمة عن اليوم (اختياري)';
+
+  // Day mode (normal / light / travel / sick / off)
+  static const dayModeTitle = 'شو نوع اليوم؟';
+  static const dayModeNormal = 'يوم عادي';
+  static const dayModeLight = 'يوم خفيف';
+  static const dayModeTravel = 'سفر';
+  static const dayModeSick = 'تعبان';
+  static const dayModeOff = 'إجازة';
+  static const dayModeNormalHint = 'الأهداف زي ما هي';
+  static const dayModeLightHint = 'الأهداف نصها اليوم';
+  static const dayModeTravelHint = 'سجّل اللي بتقدر عليه، والباقي مش مشكلة';
+  static const dayModeSickHint = 'سلامتك. الأهداف نصها، والسلاسل ما بتنكسر';
+  static const dayModeOffHint = 'السلاسل ما بتنكسر، وما في تذكير الليلة';
+  static String dayModeSemantics(String mode) => 'نوع اليوم: $mode';
+  static const dayModeHintTap = 'اضغط مرتين لتغيّره';
+
+  // Settings → tiles on Today
+  static const tilesSection = 'مربعات اليوم';
+  static const tileAuto = 'تلقائي';
+  static const tileAlways = 'دايمًا';
+  static const tileHidden = 'مخفي';
+  static const wakeSleepTile = 'الصحيان والنوم';
+  static const tileVisibilityHint =
+      'تلقائي: حسب المرحلة ووقت اليوم. المخفي بتقدر تسجّله من زر (+).';
 }

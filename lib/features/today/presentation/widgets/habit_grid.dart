@@ -23,6 +23,7 @@ class HabitActions {
     required this.onFocusMinus,
     required this.onFocusSheet,
     required this.onEnglishTap,
+    this.onTarawihTap,
   });
 
   final VoidCallback onQuranTap;
@@ -39,12 +40,16 @@ class HabitActions {
 
   /// Opens the English checks sheet (K2).
   final VoidCallback onEnglishTap;
+
+  /// Ramadan mode: tarawih yes/no (the tile that replaced the Ramadan card).
+  final VoidCallback? onTarawihTap;
 }
 
 /// Today's habit tiles: tap = the quick action, long-press = its sheet.
-/// Only what is relevant shows (focus/English when their area is active,
-/// one sleep-or-wake tile by time of day), and the rows rebalance so there
-/// is no empty slot. 3 columns, 2 above 130% text, 1 above 170% (UX §9.4).
+/// Which tiles show, and in what order, is [TodayState.tiles] (phase, time
+/// of day, the per-tile setting, the live-day budget); the rows rebalance
+/// so there is no empty slot. Tiles with a goal have three states: empty,
+/// partial (a bar), goal met (filled). 3 columns, 2 above 130% text, 1 above 170% (UX §9.4).
 class HabitGrid extends StatelessWidget {
   const HabitGrid({super.key, required this.state, required this.actions, this.focusLive});
 
@@ -62,12 +67,16 @@ class HabitGrid extends StatelessWidget {
     final d = state.day;
     final a = actions;
     final tiles = <Widget>[
-      _quran(d, a),
-      _gym(d, a),
-      if (state.sleepWake != SleepWakeSlot.sleep) _wake(d, a),
-      if (state.sleepWake != SleepWakeSlot.wake) _sleep(d, a),
-      if (state.showFocus) _focus(d, a),
-      if (state.showEnglish) _english(d, a),
+      for (final t in state.tiles)
+        switch (t) {
+          TodayTile.quran => _quran(d, a),
+          TodayTile.tarawih => _tarawih(d, a),
+          TodayTile.gym => _gym(d, a),
+          TodayTile.wake => _wake(d, a),
+          TodayTile.sleep => _sleep(d, a),
+          TodayTile.focus => _focus(d, a),
+          TodayTile.english => _english(d, a),
+        },
     ];
     return BalancedRows(columns: columns, gap: context.ds.space.x2, children: tiles);
   }
@@ -89,10 +98,13 @@ class HabitGrid extends StatelessWidget {
     value: arNum(d.quranPages),
     caption: TodayStrings.pagesOfTarget(target),
     done: d.quranPages >= target,
+    progress: target > 0 ? d.quranPages / target : null,
     onTap: a.onQuranTap,
     onLongPress: a.onQuranSheet,
     semanticLabel: TodayStrings.quranSemantics(d.quranPages, target),
-    semanticHint: TodayStrings.hintAddPage,
+    semanticHint: state.quranStep > 1
+        ? TodayStrings.hintAddPages(state.quranStep)
+        : TodayStrings.hintAddPage,
     semanticActions: {
       TodayStrings.actionDecrease: a.onQuranMinus,
       TodayStrings.actionEdit: a.onQuranSheet,
@@ -108,6 +120,8 @@ class HabitGrid extends StatelessWidget {
         ? TodayStrings.gymDone
         : (state.gymDay ? TodayStrings.gymToday : TodayStrings.gymRest),
     done: d.gym,
+    // A word, not a number: title style (UX audit wave A, a11y).
+    textValue: true,
     highlight: state.gymDay && !d.gym && state.live,
     onTap: a.onGymTap,
     haptic: DsHaptic.log,
@@ -150,14 +164,32 @@ class HabitGrid extends StatelessWidget {
     );
   }
 
+  Widget _tarawih(DayLog d, HabitActions a) {
+    final iftar = state.ramadan?.iftar;
+    return DsHabitTile(
+      key: const ValueKey('tile-tarawih'),
+      icon: DsIcons.mosque,
+      activeIcon: DsIconsFill.mosque,
+      title: RamadanStrings.tarawih,
+      value: d.tarawih ? RamadanStrings.tarawihDone : RamadanStrings.tarawihNotYet,
+      textValue: true,
+      caption: iftar == null ? null : TodayStrings.iftarAt(TodayFormat.shortTime(iftar)),
+      done: d.tarawih,
+      onTap: a.onTarawihTap,
+      haptic: DsHaptic.log,
+      semanticLabel: RamadanStrings.tarawihSemantics(done: d.tarawih),
+    );
+  }
+
   Widget _focus(DayLog d, HabitActions a) => DsHabitTile(
     key: const ValueKey('tile-focus'),
     icon: DsIcons.target,
     activeIcon: DsIconsFill.target,
     title: TodayStrings.focus,
     value: focusLive ?? arNum(d.focusSessions),
-    caption: focusLive == null ? TodayStrings.sessionsUnit(d.focusSessions) : null,
-    done: d.focusSessions > 0,
+    caption: focusLive == null ? TodayStrings.focusOfTarget(state.focusTarget) : null,
+    done: d.focusSessions >= state.focusTarget,
+    progress: state.focusTarget > 0 ? d.focusSessions / state.focusTarget : null,
     // A running session gets the amber "now" dot.
     highlight: focusLive != null,
     onTap: a.onFocusTap,
@@ -180,7 +212,8 @@ class HabitGrid extends StatelessWidget {
       title: TodayStrings.english,
       value: EnglishStrings.tileValue(done, total),
       caption: EnglishStrings.tileCaption,
-      done: done > 0,
+      done: done >= total,
+      progress: total > 0 ? done / total : null,
       onTap: a.onEnglishTap,
       onLongPress: a.onEnglishTap,
       semanticLabel: EnglishStrings.semantics(done, total),
