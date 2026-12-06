@@ -189,15 +189,30 @@ class _TomorrowStepState extends State<_TomorrowStep> {
   }
 }
 
-class _EnergyStep extends StatelessWidget {
+class _EnergyStep extends StatefulWidget {
   const _EnergyStep({required this.state, required this.cubit});
 
   final RitualState state;
   final RitualCubit cubit;
 
   @override
+  State<_EnergyStep> createState() => _EnergyStepState();
+}
+
+class _EnergyStepState extends State<_EnergyStep> {
+  late final _note = TextEditingController(text: widget.state.note);
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final ds = context.ds;
+    final state = widget.state;
+    final cubit = widget.cubit;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -208,6 +223,18 @@ class _EnergyStep extends StatelessWidget {
         ),
         SizedBox(height: ds.space.x3),
         EnergyPicker(value: state.energy, onChanged: cubit.setEnergy),
+        SizedBox(height: ds.space.x4),
+        // The day's note moved here from Today (UX audit wave B): the
+        // evening is when there is something to say about the day.
+        TextField(
+          key: const ValueKey('ritual-note-field'),
+          controller: _note,
+          minLines: 1,
+          maxLines: 3,
+          textInputAction: TextInputAction.done,
+          decoration: const InputDecoration(hintText: TodayStrings.ritualNoteHint),
+          onChanged: cubit.setNote,
+        ),
       ],
     );
   }

@@ -55,24 +55,28 @@ void main() {
     expect(find.text(RitualStrings.shutdownTitle), findsNothing);
   });
 
-  testWidgets('main task card: tick it off with a toast, 48dp toggle', (tester) async {
+  testWidgets('main task card: not on the live day; on a past day tick it off', (tester) async {
+    final dec9 = DateTime(2026, 12, 9);
+    f.put(DayLog.empty('u', dec9).copyWith(mainTask: 'Write the spec'));
     setPhone(tester, const Size(360, 740));
     await tester.pumpWidget(todayApp(const TodayPage()));
     await tester.pump();
+    // Live day: the main task and the note live in the evening ritual.
+    expect(find.byKey(const ValueKey('main-task-toggle')), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel(TodayStrings.previousDay));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('main-task-toggle')),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    // The card now sits lower (messages moved below the tiles):
-    // scrollUntilVisible stops at the first visible pixel, so bring the
-    // whole toggle into view before tapping it.
     await tester.ensureVisible(find.byKey(const ValueKey('main-task-toggle')));
     await tester.pumpAndSettle();
-    expect(find.text('Ship the API'), findsOneWidget);
+    expect(find.text('Write the spec'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('main-task-toggle')));
     await tester.pump();
-    expect(f.days.cachedDay(dec10).mainTaskDone, isTrue);
+    expect(f.days.cachedDay(dec9).mainTaskDone, isTrue);
     expect(find.text(RitualStrings.mainTaskDoneToast), findsOneWidget);
     expect(tester.getSize(find.byKey(const ValueKey('main-task-toggle'))).height, 48);
   });

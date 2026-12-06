@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/models/day_log.dart';
+import '../../../core/models/day_mode.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/money_enums.dart';
 import '../../../core/prayer/prayer_times_service.dart';
@@ -13,6 +14,9 @@ import '../domain/prayer_status.dart';
 /// Which sleep/wake tile(s) the grid shows (UX §4.2: one contextual tile on
 /// the live day, both on a past day where there is no NowCard).
 enum SleepWakeSlot { wake, sleep, both }
+
+/// One habit tile on Today, in display order (see [TodayState.tiles]).
+enum TodayTile { quran, tarawih, gym, wake, sleep, focus, english }
 
 class TodayState extends Equatable {
   const TodayState({
@@ -37,6 +41,9 @@ class TodayState extends Equatable {
     this.quranTarget = 5,
     this.hijri,
     this.ramadan,
+    this.tiles = const [],
+    this.quranStep = 1,
+    this.focusTarget = 1,
   });
 
   /// The date being viewed/edited (local, time stripped).
@@ -85,6 +92,24 @@ class TodayState extends Equatable {
   /// Ramadan mode info for [date] (F4); null when the mode is off.
   final RamadanDay? ramadan;
 
+  /// The habit tiles to show, in order: phase / time of day, the per-tile
+  /// visibility setting, at most [maxLiveTiles] on the live day.
+  final List<TodayTile> tiles;
+
+  /// Pages one Quran tile tap adds: the usual daily amount of the last 7
+  /// days (default 1).
+  final int quranStep;
+
+  /// Focus sessions planned for the day (FocusRamp by program week).
+  final int focusTarget;
+
+  /// The Today budget (UX audit wave B): at most this many tiles on the
+  /// live day.
+  static const maxLiveTiles = 6;
+
+  /// What kind of day [date] is (normal / light / travel / sick / off).
+  DayMode get dayMode => day.mode;
+
   /// Placeholder until `load()` runs (synchronously, from cache).
   factory TodayState.initial(DateTime today) =>
       TodayState(date: today, today: today, day: DayLog.empty('', today));
@@ -131,6 +156,9 @@ class TodayState extends Equatable {
     int? quranTarget,
     HijriDate? Function()? hijri,
     RamadanDay? Function()? ramadan,
+    List<TodayTile>? tiles,
+    int? quranStep,
+    int? focusTarget,
   }) => TodayState(
     date: date ?? this.date,
     today: today ?? this.today,
@@ -153,6 +181,9 @@ class TodayState extends Equatable {
     quranTarget: quranTarget ?? this.quranTarget,
     hijri: hijri != null ? hijri() : this.hijri,
     ramadan: ramadan != null ? ramadan() : this.ramadan,
+    tiles: tiles ?? this.tiles,
+    quranStep: quranStep ?? this.quranStep,
+    focusTarget: focusTarget ?? this.focusTarget,
   );
 
   @override
@@ -178,5 +209,8 @@ class TodayState extends Equatable {
     quranTarget,
     hijri,
     ramadan,
+    tiles,
+    quranStep,
+    focusTarget,
   ];
 }

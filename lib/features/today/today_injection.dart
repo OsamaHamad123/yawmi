@@ -12,6 +12,8 @@ import 'data/supabase_expense_repository.dart';
 import 'domain/day_repository.dart';
 import 'domain/day_ritual.dart';
 import 'domain/expense_repository.dart';
+import 'domain/today_tile_prefs.dart';
+import 'presentation/settings/today_tiles_settings_cubit.dart';
 import 'presentation/today_cubit.dart';
 import 'presentation/today_quick_logs.dart';
 import 'today_targets_di.dart';
@@ -57,10 +59,16 @@ void registerTodayFeature(GetIt sl) {
         },
         // Device-only prefs, re-read on every derive (cheap Hive read).
         ramadanPrefs: () => RamadanPrefs.fromStore(sl()),
+        // Per-tile visibility (device-only), re-read on every derive.
+        tilePrefs: () => TodayTilePrefs.fromStore(sl()),
         // Personal targets (+ comeback halving), re-read on every derive.
         targets: (date) => readTodayTargets(sl, date),
       ),
       dispose: (c) => c.close(),
+    )
+    // Settings → "مربعات اليوم" (TodayTilesSettingsSection).
+    ..registerFactory<TodayTilesSettingsCubit>(
+      () => TodayTilesSettingsCubit(sl(), onChanged: () => sl<TodayCubit>().tick()),
     );
 
   if (sl.isRegistered<QuickLogRegistry>()) {

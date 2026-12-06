@@ -26,7 +26,7 @@ class InMemoryShutdownLog implements ShutdownLog {
 /// What the user answered in the evening ritual. Every answer is optional:
 /// null = skipped (the ritual must never feel like a form).
 class ShutdownAnswers extends Equatable {
-  const ShutdownAnswers({this.todayDone, this.tomorrowTask, this.energy});
+  const ShutdownAnswers({this.todayDone, this.tomorrowTask, this.energy, this.note});
 
   /// Did today's main task get done? Null = no main task / not answered.
   final bool? todayDone;
@@ -37,8 +37,12 @@ class ShutdownAnswers extends Equatable {
   /// 1..5, null = skipped.
   final int? energy;
 
+  /// One line about today (`days.note`); null = skipped. The note lives in
+  /// the ritual on the live day (Today shows it only on past days).
+  final String? note;
+
   @override
-  List<Object?> get props => [todayDone, tomorrowTask, energy];
+  List<Object?> get props => [todayDone, tomorrowTask, energy, note];
 }
 
 /// Pure rules of the evening ritual and the day's main task.

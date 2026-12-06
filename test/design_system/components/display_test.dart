@@ -139,6 +139,46 @@ void main() {
     });
   });
 
+  group('DsHabitTile three states', () {
+    Future<void> pump(WidgetTester t, {double? progress, bool done = false}) => pumpDs(
+      t,
+      SizedBox(
+        width: 120,
+        child: DsHabitTile(
+          icon: DsIcons.bookOpen,
+          title: 'قرآن',
+          value: '٢',
+          progress: progress,
+          done: done,
+          onTap: () {},
+        ),
+      ),
+    );
+    final bar = find.byKey(const ValueKey('ds-habit-tile-partial'));
+    void expectToggled(WidgetTester t, {required bool on}) =>
+        expect(t.getSemantics(find.byType(DsHabitTile)), isSemantics(isToggled: on));
+
+    testWidgets('empty: no bar, not done', (t) async {
+      await pump(t, progress: 0);
+      expect(bar, findsNothing);
+      expectToggled(t, on: false);
+    });
+
+    testWidgets('partial: a bar, not done', (t) async {
+      await pump(t, progress: 0.4);
+      expect(bar, findsOneWidget);
+      expectToggled(t, on: false);
+    });
+
+    testWidgets('goal met (progress >= 1 or done): filled, no bar', (t) async {
+      await pump(t, progress: 1.2);
+      expect(bar, findsNothing);
+      expectToggled(t, on: true);
+      await pump(t, done: true);
+      expectToggled(t, on: true);
+    });
+  });
+
   group('DsNowCard', () {
     testWidgets('one action, light-impact haptic', (t) async {
       final haptics = recordHaptics(t);

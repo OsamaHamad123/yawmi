@@ -9,15 +9,11 @@ import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/utils/dates.dart';
-import '../../comeback/presentation/comeback_card.dart';
 import '../../focus/presentation/focus_cubit.dart';
 import '../../focus/presentation/focus_page.dart';
 import '../../focus/presentation/focus_state.dart';
 import '../../habits/presentation/widgets/custom_habit_tiles.dart';
-import '../../milestones/presentation/widgets/milestone_card.dart';
-import '../../notifications/presentation/anti_nag_card.dart';
 import '../../notifications/presentation/anti_nag_cubit.dart';
-import '../../ramadan/presentation/ramadan_card.dart';
 import 'sheets/counter_sheet.dart';
 import 'today_actions.dart';
 import 'today_cubit.dart';
@@ -26,12 +22,16 @@ import 'widgets/day_reflection_card.dart';
 import 'widgets/expense_summary.dart';
 import 'widgets/habit_grid.dart';
 import 'widgets/main_task_card.dart';
+import 'widgets/today_message_slot.dart';
 import 'widgets/today_now_card.dart';
 import 'widgets/today_prayer_strip.dart';
 import 'widgets/today_top_bar.dart';
 
-/// اليوم: everything you log daily, above the fold on a 6" phone
-/// (UX 03 §4.2): top bar, NowCard, prayer strip, habit tiles, expenses row.
+/// اليوم: everything you log daily, above the fold on a 6" phone (UX audit
+/// wave B budget): top bar (+ day mode), NowCard, prayer strip, at most six
+/// habit tiles, the one-line expenses row. Below: one message card a day;
+/// on a past day the main task and reflection cards (live, they are asked
+/// in the evening ritual).
 class TodayPage extends StatefulWidget {
   const TodayPage({super.key});
 
@@ -123,6 +123,8 @@ class _TodayBody extends StatelessWidget {
               final h? => RamadanStrings.hijriDate(h.day, h.month, h.year),
               null => null,
             },
+            dayMode: s.dayMode,
+            onDayMode: () => unawaited(a.pickDayMode(context)),
           ),
           SizedBox(height: ds.space.x2),
           if (!s.live) ...[PastDayBanner(date: s.date, onBack: cubit.goToToday), gap],
@@ -153,7 +155,7 @@ class _TodayBody extends StatelessWidget {
               state: s,
               focusLive: focusLive,
               actions: HabitActions(
-                onQuranTap: cubit.incrementQuran,
+                onQuranTap: () => unawaited(a.tapQuran(context)),
                 onQuranMinus: cubit.decrementQuran,
                 onQuranSheet: () => a.openCounter(context, CounterKind.quran),
                 onGymTap: cubit.toggleGym,
@@ -166,39 +168,33 @@ class _TodayBody extends StatelessWidget {
                 onFocusMinus: cubit.decrementFocus,
                 onFocusSheet: () => a.openCounter(context, CounterKind.focus),
                 onEnglishTap: () => a.openEnglish(context),
+                onTarawihTap: cubit.toggleTarawih,
               ),
             ),
           ),
           // B12: the user's own yes/no habits (none = nothing shown).
           CustomHabitTiles(date: s.date),
           gap,
-          // Messages (comeback, milestone, anti-nag) sit below the logging
-          // rows: the NowCard and the tiles are what Today is opened for
-          // (UX audit 2026-12-06). Live day only.
-          if (s.live) ...[ComebackCard(date: s.date), const MilestoneCard()],
-          if (nag case final nag? when s.live)
-            AntiNagCard(cubit: nag, onMove: () => context.push(Routes.settings)),
-          if (s.ramadan case final ramadan?) ...[
-            RamadanCard(
-              day: ramadan,
-              quranPages: s.day.quranPages,
-              tarawih: s.day.tarawih,
-              gymDay: s.gymDay,
-              onTarawih: cubit.toggleTarawih,
-            ),
-            gap,
-          ],
           ExpenseSummary(
+            // A new day starts folded.
+            key: ValueKey('expenses-${Dates.key(s.date)}'),
             expenses: s.expenses,
             totals: s.totals,
             onAdd: () => a.openExpense(context),
             onDelete: (e) => a.deleteExpense(context, e),
           ),
           gap,
-          // Below the fold on purpose (UX §4.2): the logging rows above
-          // must all fit on a 6" phone; the evening card and the 07:30
-          // notification already bring the main task to the front.
-          if (s.live || s.day.mainTask != null) ...[
+          // At most one message a day (comeback > anti-nag > milestone),
+          // below the logging rows: they are what Today is opened for.
+          if (s.live)
+            TodayMessageSlot(
+              date: s.date,
+              nag: nag,
+              onMoveNag: () => context.push(Routes.settings),
+            ),
+          // Live day: the main task and the note belong to the evening
+          // ritual (UX audit wave B). A past day keeps them editable here.
+          if (!s.live) ...[
             MainTaskCard(
               task: s.day.mainTask,
               done: s.day.mainTaskDone,
@@ -207,16 +203,15 @@ class _TodayBody extends StatelessWidget {
               onToggle: () => a.toggleMainTask(context),
             ),
             gap,
+            DayReflectionCard(
+              dateKey: Dates.key(s.date),
+              energy: s.day.energy,
+              note: s.day.note,
+              showEnergy: true,
+              onEnergy: (v) => cubit.setEnergy(v, on: s.date),
+              onNote: (t) => cubit.setNote(t, on: s.date),
+            ),
           ],
-          DayReflectionCard(
-            dateKey: Dates.key(s.date),
-            energy: s.day.energy,
-            note: s.day.note,
-            // Asked in the evening ritual; editable here on past days.
-            showEnergy: !s.live || s.day.energy != null,
-            onEnergy: (v) => cubit.setEnergy(v, on: s.date),
-            onNote: (t) => cubit.setNote(t, on: s.date),
-          ),
         ],
       ),
     );

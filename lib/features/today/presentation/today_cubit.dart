@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/models/day_log.dart';
+import '../../../core/models/day_mode.dart';
 import '../../../core/models/expense.dart';
 import '../../../core/models/money_enums.dart';
 import '../../../core/prayer/prayer_times_service.dart';
@@ -13,6 +14,7 @@ import '../../../core/program/areas_repository.dart';
 import '../../../core/program/program_calendar.dart';
 import '../../../core/time/day_clock.dart';
 import '../../../core/utils/dates.dart';
+import '../../focus/domain/focus_ramp.dart';
 import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../ramadan/domain/ramadan_day.dart';
@@ -23,6 +25,7 @@ import '../domain/english_check.dart';
 import '../domain/expense_repository.dart';
 import '../domain/now_suggestion.dart';
 import '../domain/prayer_status.dart';
+import '../domain/today_tile_prefs.dart';
 import 'today_state.dart';
 
 /// Result of logging a prayer from the NowCard / a shortcut.
@@ -54,6 +57,7 @@ class TodayCubit extends Cubit<TodayState> {
     this._mainTaskIdeas,
     this._onQuranPages,
     this._ramadanPrefs,
+    this._tilePrefs,
   }) : // Injectable "now" so tests can be 02:00 or 23:00 on demand.
        _clock = clock ?? DateTime.now,
        _shutdown = shutdown ?? InMemoryShutdownLog(),
@@ -95,6 +99,10 @@ class TodayCubit extends Cubit<TodayState> {
   /// Settings change shows on the next tick. Null = feature not wired
   /// (tests): no Hijri line, never Ramadan.
   final RamadanPrefs Function()? _ramadanPrefs;
+
+  /// Per-tile visibility (device-only setting), re-read on every derive.
+  /// Null = not wired (tests): every tile on auto.
+  final TodayTilePrefs Function()? _tilePrefs;
   static const _uuid = Uuid();
 
   /// Before the areas cache is filled, assume both start in phase 2
@@ -218,8 +226,29 @@ class TodayCubit extends Cubit<TodayState> {
         phase: phase,
         showFocus: _isActive(areas, 'discipline', phase),
         showEnglish: _isActive(areas, 'english', phase),
+        quranStep: usualQuranStep(date),
+        focusTarget: FocusRamp.sessionsPerDay(calendar.week(date)),
       ),
     );
+  }
+
+  /// How many days back [usualQuranStep] looks.
+  static const usualWindowDays = 7;
+
+  /// "Your usual session size": the most common positive Quran count of the
+  /// [usualWindowDays] cached days before [date] (ties: the smaller, so a
+  /// tap never overshoots). 1 when there is no history.
+  int usualQuranStep(DateTime date) {
+    final counts = <int, int>{};
+    for (var i = 1; i <= usualWindowDays; i++) {
+      final pages = _days.cachedDay(Dates.addDays(date, -i)).quranPages;
+      if (pages > 0) counts[pages] = (counts[pages] ?? 0) + 1;
+    }
+    if (counts.isEmpty) return 1;
+    final best = counts.entries.reduce(
+      (a, b) => b.value > a.value || (b.value == a.value && b.key < a.key) ? b : a,
+    );
+    return best.key;
   }
 
   /// Recomputes everything that depends on "now" (pills, NowCard, which
@@ -248,15 +277,19 @@ class TodayCubit extends Cubit<TodayState> {
     );
 
     final ramadanPrefs = _ramadanPrefs?.call();
+    DayLog dayOn(DateTime d) => Dates.key(d) == key ? s.day : _days.cachedDay(d);
     TodayTargets targetsOn(DateTime d) {
       final base = _targets(d);
-      return ramadanPrefs != null && ramadanPrefs.isOn(d) ? RamadanRules.targets(base) : base;
+      final withRamadan = ramadanPrefs != null && ramadanPrefs.isOn(d)
+          ? RamadanRules.targets(base)
+          : base;
+      // A light / sick day halves the volume (same scaling as comeback).
+      return dayOn(d).mode.scalesTargets ? withRamadan.scaled(0.5) : withRamadan;
     }
 
     NowSuggestion? suggestion;
     var slot = SleepWakeSlot.both;
     if (live) {
-      DayLog dayOn(DateTime d) => Dates.key(d) == key ? s.day : _days.cachedDay(d);
       final todayTimes = _timesOn(calendarDay);
       final tomorrowFajr = _fajrAfter(calendarDay);
       final current = PrayerTiming.current(
@@ -296,8 +329,11 @@ class TodayCubit extends Cubit<TodayState> {
           : (logicalDay.wakeAt == null ? SleepWakeSlot.both : SleepWakeSlot.sleep);
     }
 
+    final ramadan = ramadanPrefs == null ? null : RamadanRules.dayOf(s.date, times, ramadanPrefs);
+
     emit(
       s.copyWith(
+        tiles: _tiles(s, slot: slot, live: live, ramadan: ramadan != null),
         prayerTimes: times,
         nextPrayer: () => key == Dates.key(calendarDay) ? times.nextAfter(now) : null,
         statuses: statuses,
@@ -307,10 +343,38 @@ class TodayCubit extends Cubit<TodayState> {
         gymDay: targetsOn(s.date).isGymDay(s.date),
         quranTarget: targetsOn(s.date).quranPages,
         hijri: () => ramadanPrefs?.hijriOf(s.date),
-        ramadan: () =>
-            ramadanPrefs == null ? null : RamadanRules.dayOf(s.date, times, ramadanPrefs),
+        ramadan: () => ramadan,
       ),
     );
+  }
+
+  /// Which habit tiles show, in order (UX audit wave B "Today budget"):
+  /// auto = phase (focus, English) and time of day (wake / sleep), then the
+  /// per-tile setting; in Ramadan tarawih takes a tile. The live day keeps
+  /// at most [TodayState.maxLiveTiles]; a past day shows all (editing).
+  List<TodayTile> _tiles(
+    TodayState s, {
+    required SleepWakeSlot slot,
+    required bool live,
+    required bool ramadan,
+  }) {
+    final prefs = _tilePrefs?.call() ?? const TodayTilePrefs();
+    final sleepWake = prefs.of(TodayTileKind.wakeSleep);
+    final both = sleepWake == TileVisibility.always;
+    final tiles = [
+      if (prefs.shows(TodayTileKind.quran, auto: true)) TodayTile.quran,
+      if (ramadan) TodayTile.tarawih,
+      if (prefs.shows(TodayTileKind.gym, auto: true)) TodayTile.gym,
+      if (sleepWake != TileVisibility.hidden) ...[
+        if (both || slot != SleepWakeSlot.sleep) TodayTile.wake,
+        if (both || slot != SleepWakeSlot.wake) TodayTile.sleep,
+      ],
+      if (prefs.shows(TodayTileKind.focus, auto: s.showFocus)) TodayTile.focus,
+      if (prefs.shows(TodayTileKind.english, auto: s.showEnglish)) TodayTile.english,
+    ];
+    return live && tiles.length > TodayState.maxLiveTiles
+        ? tiles.take(TodayState.maxLiveTiles).toList()
+        : tiles;
   }
 
   static bool _isLogged(DayLog d, Prayer p) => switch (p) {
@@ -462,12 +526,23 @@ class TodayCubit extends Cubit<TodayState> {
     }
   }
 
-  Future<void> incrementQuran() => addQuran(1);
+  /// The tile tap: adds the usual session size ([TodayState.quranStep]).
+  /// Returns how many pages it added.
+  Future<int> incrementQuran() async {
+    final step = state.quranStep;
+    await addQuran(step);
+    return step;
+  }
 
   Future<void> decrementQuran() async {
     if (state.day.quranPages <= 0) return;
     await addQuran(-1);
   }
+
+  /// The kind of day on [on] (default: the date on screen). Normal is
+  /// stored as null. Targets, streaks and the 21:30 nudge follow it.
+  Future<void> setDayMode(DayMode mode, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(dayMode: mode.stored));
 
   Future<void> toggleGym() => _update((d) => d.copyWith(gym: !d.gym));
 
@@ -588,12 +663,14 @@ class TodayCubit extends Cubit<TodayState> {
     await _shutdown.markDone(day);
     final done = answers.todayDone;
     final energy = DayRitual.clampEnergy(answers.energy);
-    if (done != null || energy != null) {
+    final note = DayRitual.cleanNote(answers.note);
+    if (done != null || energy != null || note != null) {
       await _edit(
         day,
         (d) => d.copyWith(
           mainTaskDone: done != null && d.mainTask != null ? done : d.mainTaskDone,
           energy: energy ?? d.energy,
+          note: note ?? d.note,
         ),
       );
     }

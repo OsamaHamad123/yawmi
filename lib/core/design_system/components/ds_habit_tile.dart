@@ -6,13 +6,17 @@ import '../tokens/tokens.dart';
 import 'ds_haptics.dart';
 import 'ds_icon.dart';
 import 'ds_motion.dart';
+import 'ds_progress.dart';
 
 /// Today's habit tile (Quran, gym, wake/sleep, focus, English, expense):
 /// icon, small title, big value, optional caption. >= 96dp tall.
 ///
 /// Tap = the quick action (+1, toggle gym, log now); long-press = its sheet.
-/// [done] fills it with `primarySoft` + primary border and switches to
-/// [activeIcon] (Phosphor Fill). [highlight] adds the amber now-dot (e.g.
+///
+/// Three states: empty (surface), partial (a [progress] between 0 and 1
+/// draws a thin bar along the bottom) and goal met ([done], or [progress]
+/// >= 1: fills it with `primarySoft` + primary border and switches to
+/// [activeIcon], Phosphor Fill). [highlight] adds the amber now-dot (e.g.
 /// "today is gym day"). Give TalkBack the full sentence in [semanticLabel]
 /// and extra actions ("نقّص", "عدّل") in [semanticActions].
 class DsHabitTile extends StatelessWidget {
@@ -31,6 +35,8 @@ class DsHabitTile extends StatelessWidget {
     this.semanticHint,
     this.semanticActions = const {},
     this.haptic = DsHaptic.selection,
+    this.progress,
+    this.textValue = false,
   });
 
   final IconData icon;
@@ -49,10 +55,23 @@ class DsHabitTile extends StatelessWidget {
   final Map<String, VoidCallback> semanticActions;
   final DsHaptic haptic;
 
+  /// Share of the goal reached, 0..1; null = a yes/no tile ([done] only).
+  final double? progress;
+
+  /// [value] is a word ("مش يومه"), not a number: title style instead of
+  /// the big display numerals.
+  final bool textValue;
+
+  bool get _full => done || (progress ?? 0) >= 1;
+
+  /// Started but not met: the partial state.
+  bool get _partial => !_full && (progress ?? 0) > 0;
+
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
     final c = ds.colors;
+    final done = _full;
     return Semantics(
       button: true,
       // Always report the state, so TalkBack says "not done" too.
@@ -105,9 +124,17 @@ class DsHabitTile extends StatelessWidget {
                   ),
                   SizedBox(height: ds.space.x2),
                   Text(title, style: ds.type.label.copyWith(color: c.inkMuted)),
-                  Text(value, style: ds.type.numeric(ds.type.headline)),
+                  Text(value, style: textValue ? ds.type.title : ds.type.numeric(ds.type.headline)),
                   if (caption != null)
                     Text(caption!, style: ds.type.caption.copyWith(color: c.inkMuted)),
+                  if (_partial) ...[
+                    SizedBox(height: ds.space.x2),
+                    DsProgressBar(
+                      key: const ValueKey('ds-habit-tile-partial'),
+                      value: progress!,
+                      height: 4,
+                    ),
+                  ],
                 ],
               ),
             ),

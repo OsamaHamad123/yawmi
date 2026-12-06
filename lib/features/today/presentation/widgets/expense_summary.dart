@@ -6,15 +6,17 @@ import '../../../../core/models/expense.dart';
 import '../../../../core/models/money_enums.dart';
 import 'today_format.dart';
 
-/// "مصاريف اليوم · ١٢٠ ج.م  (+)": one row above the fold that opens the
-/// expense sheet, then the day's expenses (swipe = delete + undo).
-class ExpenseSummary extends StatelessWidget {
+/// "مصاريف اليوم · ١٢٠ ج.م  (+)": one line on Today (UX audit wave B
+/// budget) that opens the expense sheet. The day's expenses (swipe =
+/// delete + undo) fold out from the caret, closed by default.
+class ExpenseSummary extends StatefulWidget {
   const ExpenseSummary({
     super.key,
     required this.expenses,
     required this.totals,
     required this.onAdd,
     required this.onDelete,
+    this.initiallyExpanded = false,
   });
 
   /// Newest first.
@@ -22,40 +24,64 @@ class ExpenseSummary extends StatelessWidget {
   final Map<Currency, double> totals;
   final VoidCallback onAdd;
   final ValueChanged<Expense> onDelete;
+  final bool initiallyExpanded;
+
+  @override
+  State<ExpenseSummary> createState() => _ExpenseSummaryState();
+}
+
+class _ExpenseSummaryState extends State<ExpenseSummary> {
+  late bool _expanded = widget.initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
+    final expenses = widget.expenses;
+    final open = _expanded && expenses.isNotEmpty;
     return DsCard(
       padding: EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DsListRow(
-            key: const ValueKey('expense-summary'),
-            leadingIcon: DsIcons.wallet,
-            title: TodayStrings.expensesToday,
-            subtitle: expenses.isEmpty
-                ? TodayStrings.noExpenses
-                : TodayStrings.expensesCount(expenses.length),
-            trailingText: TodayFormat.totals(totals),
-            trailing: ExcludeSemantics(
-              child: DsIcon(DsIconsBold.plus, size: 20, color: ds.colors.primary),
-            ),
-            onTap: onAdd,
+          Row(
+            children: [
+              Expanded(
+                child: DsListRow(
+                  key: const ValueKey('expense-summary'),
+                  leadingIcon: DsIcons.wallet,
+                  title: TodayStrings.expensesToday,
+                  trailingText: expenses.isEmpty
+                      ? TodayStrings.noExpensesShort
+                      : TodayFormat.totals(widget.totals),
+                  trailing: ExcludeSemantics(
+                    child: DsIcon(DsIconsBold.plus, size: 20, color: ds.colors.primary),
+                  ),
+                  onTap: widget.onAdd,
+                ),
+              ),
+              if (expenses.isNotEmpty)
+                DsIconButton(
+                  key: const ValueKey('expense-expand'),
+                  icon: open ? DsIcons.caretUp : DsIcons.caretDown,
+                  semanticLabel: open ? TodayStrings.hideExpenses : TodayStrings.showExpenses,
+                  onPressed: () => setState(() => _expanded = !_expanded),
+                  haptic: DsHaptic.selection,
+                ),
+            ],
           ),
-          for (final e in expenses)
-            DsListRow(
-              key: ValueKey('expense-row-${e.id}'),
-              deleteKey: ValueKey('expense-${e.id}'),
-              leadingIcon: TodayFormat.categoryIcon(e.category),
-              title: TodayFormat.category(e.category),
-              subtitle: e.note,
-              trailingText: TodayFormat.money(e.amount, e.currency),
-              onDelete: () => onDelete(e),
-              deleteLabel: TodayStrings.deleteExpense,
-            ),
+          if (open)
+            for (final e in expenses)
+              DsListRow(
+                key: ValueKey('expense-row-${e.id}'),
+                deleteKey: ValueKey('expense-${e.id}'),
+                leadingIcon: TodayFormat.categoryIcon(e.category),
+                title: TodayFormat.category(e.category),
+                subtitle: e.note,
+                trailingText: TodayFormat.money(e.amount, e.currency),
+                onDelete: () => widget.onDelete(e),
+                deleteLabel: TodayStrings.deleteExpense,
+              ),
         ],
       ),
     );
