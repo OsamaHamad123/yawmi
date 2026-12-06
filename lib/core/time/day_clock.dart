@@ -10,7 +10,7 @@ import 'local_date.dart';
 class DayInfo {
   const DayInfo({required this.calendar, required this.logical});
 
-  factory DayInfo.at(DateTime now, {int boundaryHour = LocalDate.defaultBoundaryHour}) => DayInfo(
+  factory DayInfo.at(DateTime now, {int? boundaryHour}) => DayInfo(
     calendar: LocalDate.fromDateTime(now),
     logical: LocalDate.logical(now, boundaryHour: boundaryHour),
   );
@@ -45,14 +45,18 @@ class DayClock {
   DayClock({
     // Private named parameter: callers still write `clock:`.
     this._clock = const SystemClock(),
-    this.boundaryHour = LocalDate.defaultBoundaryHour,
+    this._boundaryHour,
     this.listenToLifecycle = true,
   }) {
     _changes = StreamController<DayInfo>.broadcast(onListen: _start, onCancel: _stop);
   }
 
   final Clock _clock;
-  final int boundaryHour;
+  final int? _boundaryHour;
+
+  /// Fixed by the constructor, else the user's setting
+  /// ([LocalDate.boundaryHour]) read on every check.
+  int get boundaryHour => _boundaryHour ?? LocalDate.boundaryHour;
   final bool listenToLifecycle;
   DayInfo? _last;
   late final StreamController<DayInfo> _changes;

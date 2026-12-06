@@ -77,7 +77,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
   /// Background side: cache only (no Supabase in that isolate).
   factory LocalNotificationScheduler.background(LocalStore store) => LocalNotificationScheduler(
     store: store,
-    prayers: PrayerTimesService(),
+    prayers: PrayerTimesService.fromStore(store),
     userId: () => store.getString(userIdKey),
     cityId: () => store.getString(cityKey),
     rememberContext: false,

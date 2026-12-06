@@ -10,8 +10,9 @@ abstract final class Dates {
   static final _key = DateFormat('yyyy-MM-dd');
 
   /// Hour before which "now" still belongs to the previous logical day
-  /// (sleeping at 02:00 is part of last night).
-  static const logicalDayStartHour = LocalDate.defaultBoundaryHour;
+  /// (sleeping at 02:00 is part of last night). 05:00 unless the user moved
+  /// it (03:00 to 06:00, `DayBoundaryPrefs`).
+  static int get logicalDayStartHour => LocalDate.boundaryHour;
 
   /// `2026-12-06` style key for Supabase `date` columns and cache keys.
   static String key(DateTime d) => _key.format(d);
@@ -23,7 +24,8 @@ abstract final class Dates {
 
   static DateTime today() => dateOnly(DateTime.now());
 
-  /// The day a late-night action belongs to: before 05:00 → yesterday.
+  /// The day a late-night action belongs to: before the boundary hour
+  /// (05:00 by default) → yesterday.
   /// Calendar arithmetic (not `Duration`), so it is right on DST nights.
   static DateTime logicalDate(DateTime now) => LocalDate.logical(now).toDateTime();
 

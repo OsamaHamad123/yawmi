@@ -17,6 +17,7 @@ import '../../habits/presentation/widgets/custom_habit_tiles.dart';
 import '../../milestones/presentation/widgets/milestone_card.dart';
 import '../../notifications/presentation/anti_nag_card.dart';
 import '../../notifications/presentation/anti_nag_cubit.dart';
+import '../../prayer/presentation/widgets/travel_prompt.dart';
 import '../../ramadan/presentation/ramadan_card.dart';
 import 'sheets/counter_sheet.dart';
 import 'today_actions.dart';
@@ -125,6 +126,7 @@ class _TodayBody extends StatelessWidget {
             },
           ),
           SizedBox(height: ds.space.x2),
+          TravelPrompt(onCityChanged: cubit.refresh), // WS5: "مسافر؟", once per trip
           if (!s.live) ...[PastDayBanner(date: s.date, onBack: cubit.goToToday), gap],
           if (s.suggestion case final suggestion?) ...[
             TodayNowCard(

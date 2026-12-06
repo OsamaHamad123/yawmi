@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import '../storage/local_store.dart';
+import '../time/day_boundary_prefs.dart';
 
 /// Opens the Hive cache inside a background isolate, runs one job, closes it.
 ///
@@ -29,6 +30,8 @@ abstract final class BackgroundStore {
         DartPluginRegistrant.ensureInitialized();
         final store = LocalStore();
         await store.init();
+        // Background engines don't run main: apply the user's day boundary.
+        DayBoundaryPrefs.apply(store);
         try {
           result.complete(await job(store));
         } finally {

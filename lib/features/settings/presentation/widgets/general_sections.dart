@@ -3,10 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
-import '../../../../core/prayer/prayer_times_service.dart';
 import '../../../money/presentation/widgets/limits_sheet.dart';
 import '../../../money/presentation/widgets/money_format.dart';
 import '../../../money/presentation/widgets/rate_sheet.dart';
+import '../../../prayer/presentation/widgets/prayer_settings_group.dart';
 import '../settings_cubit.dart';
 import '../settings_state.dart';
 import '../sync_cubit.dart';
@@ -78,51 +78,18 @@ class ProgramSection extends StatelessWidget {
   );
 }
 
+/// Settings → الصلاة: city (synced profile), method and day boundary
+/// (device-only). The rows live in the prayer feature; the city still goes
+/// through [SettingsCubit.setCity] (profile + reschedule).
 class PrayerSection extends StatelessWidget {
   const PrayerSection({super.key, required this.cityId});
 
   final String cityId;
 
-  Future<void> _pickCity(BuildContext context) async {
-    final cubit = context.read<SettingsCubit>();
-    final current = PrayerCities.byId(cityId);
-    final picked = await showDsSheet<PrayerCity>(
-      context: context,
-      title: SettingsStrings.city,
-      builder: (ctx) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final city in PrayerCities.all)
-            DsListRow(
-              title: city.nameAr,
-              leadingIcon: DsIcons.mapPin,
-              trailing: city.id == current.id
-                  ? DsIcon(DsIconsBold.check, color: ctx.ds.colors.primary)
-                  : null,
-              onTap: () => Navigator.of(ctx).pop(city),
-            ),
-        ],
-      ),
-    );
-    if (picked != null) await cubit.setCity(picked);
-  }
-
   @override
-  Widget build(BuildContext context) => SettingsGroup(
-    title: SettingsStrings.prayerSection,
-    children: [
-      SettingsRow(
-        title: SettingsStrings.city,
-        icon: DsIcons.mapPin,
-        value: PrayerCities.byId(cityId).nameAr,
-        onTap: () => _pickCity(context),
-      ),
-      const SettingsRow(
-        title: SettingsStrings.method,
-        icon: DsIcons.mosque,
-        value: SettingsStrings.methodName,
-      ),
-    ],
+  Widget build(BuildContext context) => PrayerSettingsGroup(
+    cityId: cityId,
+    onCity: (city) => context.read<SettingsCubit>().setCity(city),
   );
 }
 

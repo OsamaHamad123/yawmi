@@ -1,42 +1,16 @@
 import 'package:adhan/adhan.dart';
 import 'package:equatable/equatable.dart';
 
+import '../storage/local_store.dart';
 import '../utils/dates.dart';
+import 'prayer_cities.dart';
+import 'prayer_method.dart';
+
+export 'prayer_cities.dart';
+export 'prayer_method.dart';
 
 /// The five daily prayers, in order. `name` matches the `days` columns.
 enum Prayer { fajr, dhuhr, asr, maghrib, isha }
-
-/// A city the user can pick in Settings.
-class PrayerCity extends Equatable {
-  const PrayerCity(this.id, this.nameAr, this.lat, this.lng);
-  final String id;
-  final String nameAr;
-  final double lat;
-  final double lng;
-
-  @override
-  List<Object?> get props => [id];
-}
-
-abstract final class PrayerCities {
-  static const cairo = PrayerCity('Cairo', 'القاهرة', 30.0444, 31.2357);
-  static const all = <PrayerCity>[
-    cairo,
-    PrayerCity('Giza', 'الجيزة', 30.0131, 31.2089),
-    PrayerCity('Alexandria', 'الإسكندرية', 31.2001, 29.9187),
-    PrayerCity('Mansoura', 'المنصورة', 31.0409, 31.3785),
-    PrayerCity('Tanta', 'طنطا', 30.7865, 31.0004),
-    PrayerCity('Asyut', 'أسيوط', 27.1783, 31.1859),
-    PrayerCity('Luxor', 'الأقصر', 25.6872, 32.6396),
-    PrayerCity('Aswan', 'أسوان', 24.0889, 32.8998),
-    PrayerCity('Amman', 'عمّان', 31.9539, 35.9106),
-    PrayerCity('Gaza', 'غزة', 31.5017, 34.4668),
-    PrayerCity('Riyadh', 'الرياض', 24.7136, 46.6753),
-    PrayerCity('Dubai', 'دبي', 25.2048, 55.2708),
-  ];
-
-  static PrayerCity byId(String? id) => all.firstWhere((c) => c.id == id, orElse: () => cairo);
-}
 
 /// Computed local times for one day.
 class DayPrayerTimes extends Equatable {
@@ -59,16 +33,30 @@ class DayPrayerTimes extends Equatable {
   List<Object?> get props => [date, times];
 }
 
-/// Prayer times with the Egyptian General Authority method (adhan package).
+/// Prayer times (adhan package) with the user's calculation method,
+/// Egyptian General Authority by default.
 class PrayerTimesService {
-  CalculationParameters get _params => CalculationMethod.egyptian.getParameters();
+  /// [method] is read on every call, so a change in Settings applies to the
+  /// next computation without rebuilding anything. Null = Egyptian.
+  PrayerTimesService({this._method});
+
+  /// Reads the method the user picked (device setting). Works in the
+  /// background isolate too: it only needs the store.
+  factory PrayerTimesService.fromStore(LocalStore store) {
+    final prefs = PrayerPrefs(store);
+    return PrayerTimesService(method: () => prefs.method);
+  }
+
+  final PrayerMethod Function()? _method;
+
+  PrayerMethod get method => _method?.call() ?? PrayerMethod.fallback;
 
   DayPrayerTimes forDate(DateTime date, {PrayerCity city = PrayerCities.cairo}) {
     final d = Dates.dateOnly(date);
     final pt = PrayerTimes(
       Coordinates(city.lat, city.lng),
       DateComponents(d.year, d.month, d.day),
-      _params,
+      method.adhan.getParameters(),
     );
     return DayPrayerTimes(d, {
       Prayer.fajr: pt.fajr.toLocal(),
