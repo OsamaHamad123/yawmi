@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../core/program/program_calendar.dart';
 import '../../core/router/quick_log.dart';
+import '../../core/utils/dates.dart';
 import '../profile/domain/profile_repository.dart';
 import '../today/domain/day_repository.dart';
 import '../today/presentation/today_cubit.dart';
@@ -34,6 +35,10 @@ void registerFocusFeature(GetIt sl) {
         },
         sessionsOn: (date) => sl<DayRepository>().cachedDay(date).focusSessions,
         weekOf: (now) => ProgramCalendar(sl<ProfileRepository>().current().programStart).week(now),
+        mainTaskOn: (now) {
+          final day = sl<DayRepository>().cachedDay(Dates.logicalDate(now));
+          return day.mainTaskDone ? null : day.mainTask;
+        },
       ),
       dispose: (c) => c.close(),
     );

@@ -9,6 +9,7 @@ abstract final class FocusStrings {
   // Setup
   static const goalLabel = 'هدف الجلسة';
   static const goalHint = 'شو بدك تخلّص بهالجلسة؟ (سطر واحد)';
+  static String useMainTask(String task) => 'مهمة اليوم: $task';
   static const durationLabel = 'المدة';
   static String minutes(int n) => '${arNum(n)} د';
   static String weekTarget(int week, int minutes) =>

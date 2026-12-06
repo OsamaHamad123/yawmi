@@ -15,6 +15,7 @@ class PlanItemRow extends StatefulWidget {
     required this.item,
     required this.status,
     required this.onCycleStatus,
+    this.onJumpStatus,
     this.footer,
     this.initiallyExpanded = false,
   });
@@ -22,6 +23,9 @@ class PlanItemRow extends StatefulWidget {
   final RoadmapItem item;
   final ItemStatus status;
   final VoidCallback? onCycleStatus;
+
+  /// Long-press on the pill (see [ItemStatus.jump]).
+  final VoidCallback? onJumpStatus;
   final Widget? footer;
   final bool initiallyExpanded;
 
@@ -90,7 +94,11 @@ class _PlanItemRowState extends State<PlanItemRow> {
                 ),
               ),
               SizedBox(width: ds.space.x2),
-              StatusPill(status: widget.status, onTap: widget.onCycleStatus),
+              StatusPill(
+                status: widget.status,
+                onTap: widget.onCycleStatus,
+                onLongPress: widget.onJumpStatus,
+              ),
             ],
           ),
           if (_expanded) ...[

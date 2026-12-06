@@ -11,6 +11,7 @@ abstract final class RoadmapStrings {
   static const statusDoing = 'ماشي';
   static const statusDone = 'خلص';
   static const tapToChange = 'اضغط لتغيّر الحالة';
+  static String longPressJump({required bool done}) => done ? 'رجّعها لسا' : 'علّمها خلص';
   static String statusA11y(String status) => 'الحالة: $status';
 
   // Item details

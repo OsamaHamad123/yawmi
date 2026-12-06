@@ -59,8 +59,10 @@ class _CheckinScaffold extends StatelessWidget {
                   onPressed: () => Navigator.of(context).maybePop(),
                 )
               : DsIconButton(
-                  // arrowRight mirrors in RTL: "back" points to the right.
-                  icon: DsIcons.arrowRight,
+                  // Like Material's arrow_back: arrowLeft mirrors in RTL, so
+                  // "back" points to the right (→). arrowRight would point ←,
+                  // which reads as "forward" in Arabic.
+                  icon: DsIcons.arrowLeft,
                   semanticLabel: WeekStrings.back,
                   onPressed: cubit.back,
                 ),

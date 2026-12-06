@@ -133,18 +133,17 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
           gap: ds.space.x2,
           children: [
             for (final c in ExpenseCategory.values)
-              GestureDetector(
+              DsChip(
                 key: ValueKey('category-${c.name}'),
+                label: TodayFormat.category(c),
+                icon: TodayFormat.categoryIcon(c),
+                large: true,
+                enabled: valid,
+                haptic: DsHaptic.none,
+                onSelected: (_) => _save(c),
+                onDisabledTap: _askAmount,
                 onLongPress: valid ? () => _save(c, keepOpen: true) : null,
-                child: DsChip(
-                  label: TodayFormat.category(c),
-                  icon: TodayFormat.categoryIcon(c),
-                  large: true,
-                  enabled: valid,
-                  haptic: DsHaptic.none,
-                  onSelected: (_) => _save(c),
-                  onDisabledTap: _askAmount,
-                ),
+                onLongPressHint: TodayStrings.saveAndAddMore,
               ),
           ],
         ),

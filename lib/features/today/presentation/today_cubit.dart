@@ -288,7 +288,12 @@ class TodayCubit extends Cubit<TodayState> {
       );
       final evening =
           !now.isBefore(todayTimes[Prayer.maghrib]) || now.hour < Dates.logicalDayStartHour;
-      slot = evening ? SleepWakeSlot.sleep : SleepWakeSlot.wake;
+      // A wake time not logged by evening stays on screen next to sleep:
+      // after Maghrib it used to vanish and could only be fixed from a
+      // past-day edit (UX audit 2026-12-06).
+      slot = !evening
+          ? SleepWakeSlot.wake
+          : (logicalDay.wakeAt == null ? SleepWakeSlot.both : SleepWakeSlot.sleep);
     }
 
     emit(

@@ -12,12 +12,14 @@ abstract final class Palette {
   static const paper2 = Color(0xFFEEEBE3); // surface-2: fields, tracks
   static const paperLine = Color(0xFFE2DED4); // hairlines on paper
   static const paperOutline = Color(0xFFC9C4B8); // stronger borders
+  static const paperOutlineStrong = Color(0xFF878275); // >= 3:1 on paper
   static const ink = Color(0xFF14171F);
   static const muted = Color(0xFF5B6172);
   static const indigo = Color(0xFF3B3F9E); // primary / Layl
   static const indigoDeep = Color(0xFF2C2F7E); // icon bg, splash
   static const indigoSoft = Color(0xFFE6E7F5); // selected chips, nav
   static const amber = Color(0xFFE9A23B); // accent / Fajr: "now" only
+  static const amberDeep = Color(0xFFA86F12); // accent strokes/dots: >= 3:1 on paper
   static const green = Color(0xFF1D7A50);
   static const orange = Color(0xFFA35F00);
   static const red = Color(0xFFC0392B);
@@ -28,6 +30,7 @@ abstract final class Palette {
   static const nightSurface2 = Color(0xFF20242F);
   static const nightLine = Color(0xFF2A2F3B);
   static const nightOutline = Color(0xFF454B5A);
+  static const nightOutlineStrong = Color(0xFF737A8C); // >= 3:1 on night
   static const inkDark = Color(0xFFECEEF3);
   static const mutedDark = Color(0xFFA2A8B7);
   static const indigoLight = Color(0xFFA9ADFF);

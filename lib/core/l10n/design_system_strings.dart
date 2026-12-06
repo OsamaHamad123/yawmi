@@ -13,6 +13,7 @@ abstract final class DsStrings {
   static const offline = 'محفوظ على جهازك. بيترفع لما يرجع النت.';
   static String offlinePending(int n) => '${arNum(n)} تسجيلات بانتظار النت. محفوظة على جهازك.';
   static const seeAll = 'كلها';
+  static const itsTimeNow = 'وقتها هلأ';
   static const appMark = 'دأب';
 
   // Stepper.

@@ -28,6 +28,8 @@ class DsChip extends StatelessWidget {
     this.onDisabledTap,
     this.semanticLabel,
     this.haptic = DsHaptic.selection,
+    this.onLongPress,
+    this.onLongPressHint,
   });
 
   final String label;
@@ -48,6 +50,11 @@ class DsChip extends StatelessWidget {
   final VoidCallback? onDisabledTap;
   final String? semanticLabel;
   final DsHaptic haptic;
+
+  /// Optional second action (e.g. "save and keep adding"). Exposed to
+  /// TalkBack with [onLongPressHint], unlike a wrapping GestureDetector.
+  final VoidCallback? onLongPress;
+  final String? onLongPressHint;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +91,8 @@ class DsChip extends StatelessWidget {
     return Semantics(
       button: true,
       onTap: tap,
+      onLongPress: onLongPress,
+      onLongPressHint: onLongPress == null ? null : onLongPressHint,
       selected: selected,
       enabled: enabled && onSelected != null,
       label: semanticLabel ?? label,
@@ -100,6 +109,7 @@ class DsChip extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: tap,
+            onLongPress: onLongPress,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: large ? ds.space.frequentTouch : ds.space.minTouch,

@@ -64,6 +64,11 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // The card now sits lower (messages moved below the tiles):
+    // scrollUntilVisible stops at the first visible pixel, so bring the
+    // whole toggle into view before tapping it.
+    await tester.ensureVisible(find.byKey(const ValueKey('main-task-toggle')));
+    await tester.pumpAndSettle();
     expect(find.text('Ship the API'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('main-task-toggle')));
     await tester.pump();

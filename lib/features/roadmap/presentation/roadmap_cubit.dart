@@ -6,6 +6,7 @@ import '../../../core/program/areas_repository.dart';
 import '../../../core/program/program_calendar.dart';
 import '../../../core/utils/dates.dart';
 import '../../profile/domain/profile_repository.dart';
+import '../domain/item_status.dart';
 import '../domain/roadmap_repository.dart';
 import 'roadmap_state.dart';
 
@@ -41,8 +42,12 @@ class RoadmapCubit extends Cubit<RoadmapState> {
     if (!isClosed) emit(_fromCache());
   }
 
-  Future<void> cycleStatus(String itemId) async {
-    final next = state.statusOf(itemId).next;
+  Future<void> cycleStatus(String itemId) => _setStatus(itemId, state.statusOf(itemId).next);
+
+  /// Long-press: straight to done, or back to todo from done.
+  Future<void> jumpStatus(String itemId) => _setStatus(itemId, state.statusOf(itemId).jump);
+
+  Future<void> _setStatus(String itemId, ItemStatus next) async {
     emit(state.copyWith(progress: {...state.progress, itemId: next}));
     await _roadmap.setStatus(itemId, next);
   }

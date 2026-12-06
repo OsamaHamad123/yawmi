@@ -26,6 +26,7 @@ class FocusCubit extends Cubit<FocusState> {
     required this._logSession,
     required this._sessionsOn,
     required this._weekOf,
+    this._mainTaskOn,
     this._clock = const SystemClock(),
     FocusTickerFactory? ticker,
   }) : _tickerFactory = ticker ?? Timer.periodic,
@@ -36,6 +37,9 @@ class FocusCubit extends Cubit<FocusState> {
   final FocusSessionLogger _logSession;
   final FocusSessionsOn _sessionsOn;
   final int Function(DateTime now) _weekOf;
+
+  /// Today's main task (the Tomorrow card), offered as the session goal.
+  final String? Function(DateTime date)? _mainTaskOn;
   final Clock _clock;
   final FocusTickerFactory _tickerFactory;
 
@@ -122,6 +126,13 @@ class FocusCubit extends Cubit<FocusState> {
   void setMinutes(int minutes) {
     if (state.phase != FocusPhase.setup) return;
     emit(state.copyWith(minutes: FocusRamp.clampMinutes(minutes)));
+  }
+
+  /// Today's main task when it is set and not done yet; the setup screen
+  /// offers it as a one-tap goal. Null = nothing to offer.
+  String? get goalSuggestion {
+    final task = _mainTaskOn?.call(_clock.now())?.trim();
+    return task == null || task.isEmpty || task == state.goal ? null : task;
   }
 
   void setGoal(String goal) {

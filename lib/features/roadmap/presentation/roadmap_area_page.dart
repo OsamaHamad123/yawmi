@@ -72,6 +72,7 @@ class _AreaPlanState extends State<_AreaPlan> {
       status: state.statusOf(item.id),
       // Not started yet: readable, not editable.
       onCycleStatus: active ? () => cubit.cycleStatus(item.id) : null,
+      onJumpStatus: active ? () => cubit.jumpStatus(item.id) : null,
     );
 
     List<Widget> periods(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
+import '../../l10n/design_system_strings.dart';
 import '../tokens/tokens.dart';
 import 'ds_haptics.dart';
 import 'ds_icon.dart';
@@ -54,9 +55,10 @@ class DsHabitTile extends StatelessWidget {
     final c = ds.colors;
     return Semantics(
       button: true,
-      toggled: done ? true : null,
+      // Always report the state, so TalkBack says "not done" too.
+      toggled: done,
       label: semanticLabel ?? '$title، $value',
-      hint: semanticHint,
+      hint: semanticHint ?? (highlight ? DsStrings.itsTimeNow : null),
       customSemanticsActions: {
         for (final e in semanticActions.entries) CustomSemanticsAction(label: e.key): e.value,
       },
@@ -97,7 +99,7 @@ class DsHabitTile extends StatelessWidget {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: c.accentStroke, shape: BoxShape.circle),
                         ),
                     ],
                   ),

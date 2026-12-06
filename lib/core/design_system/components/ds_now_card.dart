@@ -49,7 +49,7 @@ class DsNowCard extends StatelessWidget {
               child: Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: c.accentStroke, shape: BoxShape.circle),
               ),
             ),
             SizedBox(width: ds.space.x3),

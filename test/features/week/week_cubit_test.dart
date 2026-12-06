@@ -221,13 +221,27 @@ void main() {
   );
 
   blocTest<WeekCubit, WeekState>(
-    'cycleStatus wraps done back to todo',
+    'cycleStatus on done steps back to doing, never silently to todo',
     build: () => build(DateTime(2026, 12, 8)),
     seed: () => const WeekState(loading: false, progress: {'x': ItemStatus.done}),
     act: (c) => c.cycleStatus('x'),
     verify: (c) {
+      expect(c.state.statusOf('x'), ItemStatus.doing);
+      verify(() => roadmap.setStatus('x', ItemStatus.doing)).called(1);
+    },
+  );
+
+  blocTest<WeekCubit, WeekState>(
+    'jumpStatus (long-press) marks todo done, and done back to todo',
+    build: () => build(DateTime(2026, 12, 8)),
+    seed: () => const WeekState(loading: false, progress: {'x': ItemStatus.done}),
+    act: (c) async {
+      await c.jumpStatus('y'); // todo → done
+      await c.jumpStatus('x'); // done → todo
+    },
+    verify: (c) {
+      expect(c.state.statusOf('y'), ItemStatus.done);
       expect(c.state.statusOf('x'), ItemStatus.todo);
-      verify(() => roadmap.setStatus('x', ItemStatus.todo)).called(1);
     },
   );
 

@@ -126,8 +126,6 @@ class _TodayBody extends StatelessWidget {
           ),
           SizedBox(height: ds.space.x2),
           if (!s.live) ...[PastDayBanner(date: s.date, onBack: cubit.goToToday), gap],
-          // D3 welcome back / comeback week, D2 milestone: live day only.
-          if (s.live) ...[ComebackCard(date: s.date), const MilestoneCard()],
           if (s.suggestion case final suggestion?) ...[
             TodayNowCard(
               suggestion: suggestion,
@@ -142,8 +140,6 @@ class _TodayBody extends StatelessWidget {
             ),
             gap,
           ],
-          if (nag case final nag? when s.live)
-            AntiNagCard(cubit: nag, onMove: () => context.push(Routes.settings)),
           if (s.prayerTimes case final times?)
             TodayPrayerStrip(
               times: times,
@@ -176,6 +172,12 @@ class _TodayBody extends StatelessWidget {
           // B12: the user's own yes/no habits (none = nothing shown).
           CustomHabitTiles(date: s.date),
           gap,
+          // Messages (comeback, milestone, anti-nag) sit below the logging
+          // rows: the NowCard and the tiles are what Today is opened for
+          // (UX audit 2026-12-06). Live day only.
+          if (s.live) ...[ComebackCard(date: s.date), const MilestoneCard()],
+          if (nag case final nag? when s.live)
+            AntiNagCard(cubit: nag, onMove: () => context.push(Routes.settings)),
           if (s.ramadan case final ramadan?) ...[
             RamadanCard(
               day: ramadan,

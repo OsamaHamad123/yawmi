@@ -80,6 +80,7 @@ class _WeekBody extends StatelessWidget {
               statusOf: state.statusOf,
               metrics: metrics,
               onCycleStatus: started ? cubit.cycleStatus : null,
+              onJumpStatus: started ? cubit.jumpStatus : null,
             ),
           ],
           if (state.showCheckinCard) ...[gap, CheckinCard(onStart: () => _openCheckin(context))],
@@ -103,6 +104,7 @@ class _WeekBody extends StatelessWidget {
               statusOf: state.statusOf,
               metrics: metrics,
               onCycleStatus: started ? cubit.cycleStatus : null,
+              onJumpStatus: started ? cubit.jumpStatus : null,
             ),
           ],
           if (state.inactiveCount > 0) ...[

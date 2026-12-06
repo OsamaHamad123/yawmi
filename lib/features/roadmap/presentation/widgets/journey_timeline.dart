@@ -100,7 +100,10 @@ class _StationRow extends StatelessWidget {
             : past
             ? c.primary
             : c.surface,
-        border: Border.all(color: current ? c.accent : (past ? c.primary : c.outline), width: 2),
+        border: Border.all(
+          color: current ? c.accentStroke : (past ? c.primary : c.outlineStrong),
+          width: 2,
+        ),
       ),
     );
     Widget line(bool visible) =>

@@ -18,12 +18,14 @@ class WeekFocusCard extends StatelessWidget {
     required this.statusOf,
     required this.metrics,
     required this.onCycleStatus,
+    this.onJumpStatus,
   });
 
   final List<RoadmapItem> items;
   final ItemStatus Function(String itemId) statusOf;
   final Map<String, ItemMetric> metrics;
   final void Function(String itemId)? onCycleStatus;
+  final void Function(String itemId)? onJumpStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +55,7 @@ class WeekFocusCard extends StatelessWidget {
               item: item,
               status: statusOf(item.id),
               onCycleStatus: onCycleStatus == null ? null : () => onCycleStatus!(item.id),
+              onJumpStatus: onJumpStatus == null ? null : () => onJumpStatus!(item.id),
               footer: switch (metrics[item.id]) {
                 final m? => ItemMetricLine(metric: m, areaId: item.areaId),
                 null => null,

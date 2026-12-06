@@ -114,6 +114,7 @@ abstract final class TodayStrings {
   static String alreadyLogged(String prayer) => '$prayer مسجّلة من قبل';
   static String loggedPrayerOnTime(String prayer) => 'انسجلت $prayer بوقتها ✓';
   static const markLate = 'كانت متأخرة؟';
+  static const saveAndAddMore = 'احفظ وضيف كمان';
   static String markedLate(String prayer) => '$prayer: متأخرة';
   static String quranNow(int n) => 'القرآن اليوم: ${ArNouns.page.count(n)}';
   static String focusNow(int n) => 'التركيز اليوم: ${ArNouns.session.count(n)}';

@@ -69,6 +69,21 @@ class _FocusSetupViewState extends State<FocusSetupView> {
           decoration: const InputDecoration(hintText: FocusStrings.goalHint),
           onChanged: cubit.setGoal,
         ),
+        if (cubit.goalSuggestion case final task?) ...[
+          SizedBox(height: ds.space.x2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DsChip(
+              key: const ValueKey('focus-goal-main-task'),
+              label: FocusStrings.useMainTask(task),
+              icon: DsIcons.target,
+              onSelected: (_) {
+                _goal.text = task;
+                cubit.setGoal(task);
+              },
+            ),
+          ),
+        ],
         SizedBox(height: ds.space.x3),
         Text(FocusStrings.protocol, style: ds.type.caption.copyWith(color: c.inkMuted)),
         SizedBox(height: ds.space.x5),

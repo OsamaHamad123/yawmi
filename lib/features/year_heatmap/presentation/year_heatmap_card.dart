@@ -57,7 +57,7 @@ class YearHeatmapView extends StatelessWidget {
         ds.colors.primary,
       ],
       futureStroke: ds.colors.line,
-      today: ds.colors.accent,
+      today: ds.colors.accentStroke,
     );
     final geometry = HeatmapGeometry(
       cell: cell,

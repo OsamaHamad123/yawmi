@@ -39,7 +39,7 @@ class DsSpotIllustration extends StatelessWidget {
                 child: Container(
                   width: size * 0.1,
                   height: size * 0.1,
-                  decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: c.accentStroke, shape: BoxShape.circle),
                 ),
               ),
           ],

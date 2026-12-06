@@ -112,9 +112,9 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             key: const ValueKey('quick-log-button'),
             tooltip: S.quickLogSemantics,
-            icon: Semantics(
-              label: S.quickLogSemantics,
-              button: true,
+            // The destination already has a label + tooltip; nested
+            // semantics made TalkBack read it twice (UX audit 2026-12-06).
+            icon: ExcludeSemantics(
               child: Container(
                 width: 48,
                 height: 48,

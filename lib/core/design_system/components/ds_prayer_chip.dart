@@ -95,7 +95,7 @@ class _DsPrayerChipState extends State<DsPrayerChip> with SingleTickerProviderSt
     final c = ds.colors;
     final s = widget.state;
     final (Color bg, Color border, double borderW, Color fg, Color timeFg) = switch (s) {
-      DsPrayerState.upcoming => (c.surface, c.outline, 1.0, c.inkMuted, c.inkMuted),
+      DsPrayerState.upcoming => (c.surface, c.outlineStrong, 1.0, c.inkMuted, c.inkMuted),
       DsPrayerState.next => (c.surface, c.prayerNext, 2.0, c.ink, c.ink),
       DsPrayerState.missed => (
         c.warning.withValues(alpha: 0.12),
@@ -109,7 +109,7 @@ class _DsPrayerChipState extends State<DsPrayerChip> with SingleTickerProviderSt
     };
 
     final Widget glyph = switch (s) {
-      DsPrayerState.upcoming => _dot(Colors.transparent, border: c.outline),
+      DsPrayerState.upcoming => _dot(Colors.transparent, border: c.outlineStrong),
       DsPrayerState.next => _dot(c.prayerNext),
       DsPrayerState.missed => DsIcon(DsIconsFill.warningCircle, size: 18, color: c.warning),
       DsPrayerState.doneOnTime => DsIcon(DsIconsBold.check, size: 18, color: c.onPrimary),

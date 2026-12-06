@@ -11,34 +11,34 @@ onboarding never reach the app. "Log your day in seconds" is slipping.
 ## Wave A: quick wins (all S, ~1-2 days)
 
 Correctness first:
-- [ ] Catch-up prayers are saved as *late* because "late" is decided at tap time
+- [x] Catch-up prayers are saved as *late* because "late" is decided at tap time
       (`today_cubit.dart:386-389`). Past prayer logged later = on time, undo toast offers "متأخرة؟".
-- [ ] Onboarding targets are ignored: `TodayTargets` is a const default (gym Sun/Tue/Thu,
+- [x] Onboarding targets are ignored: `TodayTargets` is a const default (gym Sun/Tue/Thu,
       bed 23:00) in `now_suggestion.dart:82-87`, `today_cubit.dart:49`, `notification_plan.dart:57`.
       Build it from one targets source; Quran tile shows progress against the target.
-- [ ] "أهدافي" section in Settings reusing the onboarding step widgets.
-- [ ] Comeback week really halves targets: `TodayTargets.scaled(0.5)` (`comeback.dart:28`).
+- [x] "أهدافي" section in Settings reusing the onboarding step widgets.
+- [x] Comeback week really halves targets: `TodayTargets.scaled(0.5)` (`comeback.dart:28`).
 
 Flow:
-- [ ] NowCard first on Today; at most one message card per day (comeback / milestone / anti-nag)
+- [x] NowCard first on Today; at most one message card per day (comeback / milestone / anti-nag)
       (`today_page.dart:127-131`).
-- [ ] Week item status: long-press = done, no silent wrap done → todo (`item_status.dart:8`).
-- [ ] Wake tile stays until filled; "usual time" chip (`today_cubit.dart:282`, `time_sheet.dart:83`).
-- [ ] Focus goal pre-filled with today's main task (`focus_setup_view.dart:64`).
+- [x] Week item status: long-press = done, no silent wrap done → todo (`item_status.dart:8`).
+- [x] Wake tile stays until filled; "usual time" chip (`today_cubit.dart:282`, `time_sheet.dart:83`).
+- [x] Focus goal pre-filled with today's main task (`focus_setup_view.dart:64`).
 - [ ] Widget +page and gym save in the background like prayers (`DaabWidgets.kt:79-81`).
 - [ ] One home per destination: monthly review (`week_page.dart:87,124`, `stats_page.dart:100`),
       settings only from Today; push `/roadmap` instead of `go` (`week_page.dart:115`).
 - [ ] Morning/evening notification times editable; wind-down = bedtime − 1h.
 
 Accessibility:
-- [ ] Tokens `accentStroke` (light ~#A86F12) and `outlineStrong` (~#8F8A80): light amber is
+- [x] Tokens `accentStroke` (light ~#A86F12) and `outlineStrong` (~#8F8A80): light amber is
       2.17:1, outline 1.74:1 (`palette.dart`). Bright amber stays for fills.
-- [ ] `test/design_system/contrast_test.dart`: every light/dark pair, text ≥4.5, UI ≥3.
-- [ ] Quick-log grid overflows at ~1.5x text (`quick_log_sheet.dart:61` fixed 96dp extent).
-- [ ] `DsChip` long-press exposed to TalkBack (`expense_sheet.dart:136`, `ds_chip.dart:84`).
-- [ ] Check-in back arrow direction in RTL (`checkin_page.dart:62`), verify on device.
-- [ ] `DsHabitTile` `toggled: done` (not null); "now" in the label when highlighted.
-- [ ] `ExcludeSemantics` on the quick-log nav icon (`home_shell.dart:116`).
+- [x] `test/design_system/contrast_test.dart`: every light/dark pair, text ≥4.5, UI ≥3.
+- [x] Quick-log grid overflows at ~1.5x text (`quick_log_sheet.dart:61` fixed 96dp extent).
+- [x] `DsChip` long-press exposed to TalkBack (`expense_sheet.dart:136`, `ds_chip.dart:84`).
+- [x] Check-in back arrow direction in RTL (`checkin_page.dart:62`), verify on device.
+- [x] `DsHabitTile` `toggled: done` (not null); "now" in the label when highlighted.
+- [x] `ExcludeSemantics` on the quick-log nav icon (`home_shell.dart:116`).
 - [ ] Gym tile text value in title style, not display numerals; number separators on Money.
 
 ## Wave B: Today rework + flexibility (M, ~1 week)

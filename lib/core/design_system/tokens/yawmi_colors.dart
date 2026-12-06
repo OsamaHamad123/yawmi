@@ -16,6 +16,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     required this.surface2,
     required this.line,
     required this.outline,
+    required this.outlineStrong,
     required this.ink,
     required this.inkMuted,
     required this.primary,
@@ -23,6 +24,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     required this.primaryDeep,
     required this.primarySoft,
     required this.accent,
+    required this.accentStroke,
     required this.onAccent,
     required this.success,
     required this.warning,
@@ -37,6 +39,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     surface2: Palette.paper2,
     line: Palette.paperLine,
     outline: Palette.paperOutline,
+    outlineStrong: Palette.paperOutlineStrong,
     ink: Palette.ink,
     inkMuted: Palette.muted,
     primary: Palette.indigo,
@@ -44,6 +47,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     primaryDeep: Palette.indigoDeep,
     primarySoft: Palette.indigoSoft,
     accent: Palette.amber,
+    accentStroke: Palette.amberDeep,
     onAccent: Palette.ink,
     success: Palette.green,
     warning: Palette.orange,
@@ -58,6 +62,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     surface2: Palette.nightSurface2,
     line: Palette.nightLine,
     outline: Palette.nightOutline,
+    outlineStrong: Palette.nightOutlineStrong,
     ink: Palette.inkDark,
     inkMuted: Palette.mutedDark,
     primary: Palette.indigoLight,
@@ -65,6 +70,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     primaryDeep: Palette.indigoDeep,
     primarySoft: Palette.indigoNightSoft,
     accent: Palette.amberDark,
+    accentStroke: Palette.amberDark,
     onAccent: Palette.ink,
     success: Palette.greenDark,
     // Same as the accent in dark mode: always pair it with an icon + text.
@@ -89,6 +95,10 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
   /// Stronger borders (outlined buttons, focused-less inputs).
   final Color outline;
 
+  /// Borders that carry meaning (an upcoming prayer, a future step):
+  /// >= 3:1 on [bg] and [surface] (WCAG 1.4.11), unlike [outline].
+  final Color outlineStrong;
+
   final Color ink;
   final Color inkMuted;
   final Color primary;
@@ -102,6 +112,11 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
 
   /// Fajr amber: "now / today" only.
   final Color accent;
+
+  /// The accent as a thin stroke or small dot ("now" marker): bright amber
+  /// is only 2:1 on paper, so light mode uses a deeper amber here. Fills
+  /// keep [accent].
+  final Color accentStroke;
   final Color onAccent;
   final Color success;
   final Color warning;
@@ -114,8 +129,8 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
   /// A logged / done prayer.
   Color get prayerDone => primary;
 
-  /// The current / next prayer.
-  Color get prayerNext => accent;
+  /// The current / next prayer (its border and dot).
+  Color get prayerNext => accentStroke;
 
   /// A prayer not logged yet.
   Color get prayerPending => surface2;
@@ -133,6 +148,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     Color? surface2,
     Color? line,
     Color? outline,
+    Color? outlineStrong,
     Color? ink,
     Color? inkMuted,
     Color? primary,
@@ -140,6 +156,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     Color? primaryDeep,
     Color? primarySoft,
     Color? accent,
+    Color? accentStroke,
     Color? onAccent,
     Color? success,
     Color? warning,
@@ -153,6 +170,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
       surface2: surface2 ?? this.surface2,
       line: line ?? this.line,
       outline: outline ?? this.outline,
+      outlineStrong: outlineStrong ?? this.outlineStrong,
       ink: ink ?? this.ink,
       inkMuted: inkMuted ?? this.inkMuted,
       primary: primary ?? this.primary,
@@ -160,6 +178,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
       primaryDeep: primaryDeep ?? this.primaryDeep,
       primarySoft: primarySoft ?? this.primarySoft,
       accent: accent ?? this.accent,
+      accentStroke: accentStroke ?? this.accentStroke,
       onAccent: onAccent ?? this.onAccent,
       success: success ?? this.success,
       warning: warning ?? this.warning,
@@ -179,6 +198,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
       surface2: l(surface2, other.surface2),
       line: l(line, other.line),
       outline: l(outline, other.outline),
+      outlineStrong: l(outlineStrong, other.outlineStrong),
       ink: l(ink, other.ink),
       inkMuted: l(inkMuted, other.inkMuted),
       primary: l(primary, other.primary),
@@ -186,6 +206,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
       primaryDeep: l(primaryDeep, other.primaryDeep),
       primarySoft: l(primarySoft, other.primarySoft),
       accent: l(accent, other.accent),
+      accentStroke: l(accentStroke, other.accentStroke),
       onAccent: l(onAccent, other.onAccent),
       success: l(success, other.success),
       warning: l(warning, other.warning),

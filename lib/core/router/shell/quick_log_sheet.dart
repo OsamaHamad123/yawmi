@@ -54,11 +54,13 @@ class QuickLogSheet extends StatelessWidget {
           GridView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+            // Height follows the text scale: 28dp icon + gap + two label
+            // lines, so large text no longer overflows the tiles.
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: MediaQuery.textScalerOf(context).scale(10) > 15 ? 2 : 3,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              mainAxisExtent: 96,
+              mainAxisExtent: 56 + MediaQuery.textScalerOf(context).scale(40),
             ),
             children: [
               for (final (kind, icon, label) in tiles)

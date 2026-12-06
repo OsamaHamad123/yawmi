@@ -8,10 +8,13 @@ import '../../domain/item_status.dart';
 /// The state is told by icon + word + fill, never by color alone.
 /// Shared by the Week tab and the area detail page.
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.status, required this.onTap});
+  const StatusPill({super.key, required this.status, required this.onTap, this.onLongPress});
 
   final ItemStatus status;
   final VoidCallback? onTap;
+
+  /// Jumps to done (or back to todo from done): see [ItemStatus.jump].
+  final VoidCallback? onLongPress;
 
   static String label(ItemStatus s) => switch (s) {
     ItemStatus.todo => RoadmapStrings.statusTodo,
@@ -32,6 +35,9 @@ class StatusPill extends StatelessWidget {
       button: onTap != null,
       label: RoadmapStrings.statusA11y(label(status)),
       hint: onTap == null ? null : RoadmapStrings.tapToChange,
+      onLongPressHint: onLongPress == null
+          ? null
+          : RoadmapStrings.longPressJump(done: status == ItemStatus.done),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap == null
@@ -39,6 +45,12 @@ class StatusPill extends StatelessWidget {
             : () {
                 status.next == ItemStatus.done ? DsHaptics.success() : DsHaptics.selection();
                 onTap!();
+              },
+        onLongPress: onLongPress == null
+            ? null
+            : () {
+                status.jump == ItemStatus.done ? DsHaptics.success() : DsHaptics.selection();
+                onLongPress!();
               },
         borderRadius: BorderRadius.circular(ds.radii.pill),
         child: ConstrainedBox(
