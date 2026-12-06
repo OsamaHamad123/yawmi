@@ -177,16 +177,24 @@ abstract final class StatsCalculator {
 
   /// Counts back from today. Today not done yet doesn't break the streak
   /// (the day isn't over), so in that case we start counting from yesterday.
+  /// A sick / off day (`DayMode.pausesStreaks`) that isn't done is skipped:
+  /// it neither counts nor breaks the streak.
   static int _streak(Map<String, DayLog> map, DateTime today, bool Function(DayLog) ok) {
     bool okOn(DateTime d) {
       final log = map[Dates.key(d)];
       return log != null && ok(log);
     }
 
+    bool pausedOn(DateTime d) => map[Dates.key(d)]?.mode.pausesStreaks ?? false;
+
     var day = okOn(today) ? today : _addDays(today, -1);
     var count = 0;
-    while (okOn(day)) {
-      count++;
+    while (true) {
+      if (okOn(day)) {
+        count++;
+      } else if (!pausedOn(day)) {
+        break;
+      }
       day = _addDays(day, -1);
     }
     return count;

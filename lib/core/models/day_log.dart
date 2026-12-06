@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../utils/dates.dart';
+import 'day_mode.dart';
 
 part 'day_log.freezed.dart';
 part 'day_log.g.dart';
@@ -58,6 +59,11 @@ abstract class DayLog with _$DayLog {
     /// from migration 20261208000100; synced like [latePrayers].
     @Default(false) bool tarawih,
 
+    /// What kind of day this is (`DayMode.name`; null = normal). Column
+    /// from migration 20261210000100; synced like [latePrayers]. Read it
+    /// through [mode].
+    String? dayMode,
+
     /// Set by a DB trigger; never sent.
     @JsonKey(includeToJson: false) DateTime? updatedAt,
   }) = _DayLog;
@@ -82,6 +88,9 @@ abstract class DayLog with _$DayLog {
   /// Column name of [tarawih] (migration 20261208000100).
   static const tarawihColumn = 'tarawih';
 
+  /// Column name of [dayMode] (migration 20261210000100).
+  static const dayModeColumn = 'day_mode';
+
   /// Columns added after the init schema whose migration may not be applied
   /// on the server yet. Each one is synced in its own upsert tagged
   /// `requiresColumn`, so a missing column parks that op instead of
@@ -93,6 +102,7 @@ abstract class DayLog with _$DayLog {
     mainTaskDoneColumn,
     energyColumn,
     tarawihColumn,
+    dayModeColumn,
   ];
 
   /// Max length of [mainTask] (the DB checks 200; the UI stays well below).
@@ -128,6 +138,9 @@ abstract class DayLog with _$DayLog {
   }
 
   static const _prayerOrder = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+  /// [dayMode] parsed (unknown / null = [DayMode.normal]).
+  DayMode get mode => DayMode.parse(dayMode);
 
   int get prayersDone => [fajr, dhuhr, asr, maghrib, isha].where((p) => p).length;
 
