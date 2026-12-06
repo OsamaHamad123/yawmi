@@ -14,6 +14,7 @@ class MainTaskCard extends StatelessWidget {
     required this.live,
     required this.onEdit,
     required this.onToggle,
+    this.onStartFocus,
   });
 
   final String? task;
@@ -21,6 +22,10 @@ class MainTaskCard extends StatelessWidget {
   final bool live;
   final VoidCallback onEdit;
   final VoidCallback onToggle;
+
+  /// Set on the live day: a "start a session" button that opens the focus
+  /// timer (which offers this task as the session goal).
+  final VoidCallback? onStartFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +99,14 @@ class MainTaskCard extends StatelessWidget {
               ),
             ),
           ),
+          if (onStartFocus case final start? when !done)
+            DsIconButton(
+              key: const ValueKey('main-task-focus'),
+              icon: DsIcons.timer,
+              color: c.primary,
+              semanticLabel: RitualStrings.startFocus,
+              onPressed: start,
+            ),
         ],
       ),
     );

@@ -7,6 +7,8 @@ import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
 import '../../monthly_review/presentation/monthly_review_entry.dart';
+import '../../today/presentation/sheets/make_main_task_sheet.dart';
+import '../../today/presentation/today_cubit.dart';
 import '../../weekly_log/presentation/weekly_log_pages.dart';
 import '../domain/item_metrics.dart';
 import 'checkin/checkin_page.dart';
@@ -104,6 +106,15 @@ class _WeekBody extends StatelessWidget {
             metrics: metrics,
             onCycleStatus: started ? cubit.cycleStatus : null,
             onJumpStatus: started ? cubit.jumpStatus : null,
+            onMakeMainTask: sl.isRegistered<TodayCubit>()
+                ? (title) => showMakeMainTaskSheet(
+                    context,
+                    task: title,
+                    // Through Today's cubit: the normal cache + sync path,
+                    // and Today shows it at once.
+                    setMainTask: (t, day) => sl<TodayCubit>().setMainTask(t, on: day),
+                  )
+                : null,
           ),
         ],
         const DsGap(DsSpace.x2),

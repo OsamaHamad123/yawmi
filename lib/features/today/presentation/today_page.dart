@@ -146,6 +146,20 @@ class _TodayBody extends StatelessWidget {
             ),
             gap,
           ],
+          // The day's one main task stays in sight all day (set the night
+          // before, by Claude's plan or from a plan item), one tap from a
+          // focus session: the trigger has to be visible when he can act.
+          if (s.live && (s.day.mainTask?.isNotEmpty ?? false)) ...[
+            MainTaskCard(
+              task: s.day.mainTask,
+              done: s.day.mainTaskDone,
+              live: true,
+              onEdit: () => a.openMainTask(context),
+              onToggle: () => a.toggleMainTask(context),
+              onStartFocus: () => openFocusPage(context),
+            ),
+            gap,
+          ],
           if (s.prayerTimes case final times?)
             TodayPrayerStrip(
               times: times,

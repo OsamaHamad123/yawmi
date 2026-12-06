@@ -17,6 +17,7 @@ class AreaItemsGroup extends StatelessWidget {
     required this.metrics,
     required this.onCycleStatus,
     this.onJumpStatus,
+    this.onMakeMainTask,
   });
 
   final AreaItems group;
@@ -25,6 +26,9 @@ class AreaItemsGroup extends StatelessWidget {
   final Map<String, ItemMetric> metrics;
   final void Function(String itemId)? onCycleStatus;
   final void Function(String itemId)? onJumpStatus;
+
+  /// Long-press an item: make its title the main task of a day.
+  final void Function(String title)? onMakeMainTask;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,7 @@ class AreaItemsGroup extends StatelessWidget {
               status: statusOf(item.id),
               onCycleStatus: onCycleStatus == null ? null : () => onCycleStatus!(item.id),
               onJumpStatus: onJumpStatus == null ? null : () => onJumpStatus!(item.id),
+              onMakeMainTask: onMakeMainTask == null ? null : () => onMakeMainTask!(item.title),
               footer: switch (metrics[item.id]) {
                 final m? => ItemMetricLine(metric: m, areaId: area.id),
                 null => null,

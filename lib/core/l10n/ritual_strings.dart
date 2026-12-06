@@ -6,6 +6,13 @@ import 'digits.dart';
 abstract final class RitualStrings {
   // NowCard (evening)
   static const shutdownTitle = 'سكّر يومك';
+  static const startFocus = 'ابدأ جلسة تركيز عليها';
+  static const makeMainTaskTitle = 'خلّيها المهمة الأساسية';
+  static const makeMainTaskToday = 'لليوم';
+  static const makeMainTaskTomorrow = 'لبكرة';
+  static const madeMainTaskToday = 'صارت مهمة اليوم';
+  static const madeMainTaskTomorrow = 'صارت مهمة بكرة';
+  static const makeMainTaskHint = 'ضغطة مطوّلة: خلّيها مهمة اليوم';
   static const shutdownSubtitle = 'دقيقتين: شو صار اليوم، وشو أهم شي بكرة';
   static String shutdownSubtitleTask(String task) => 'مهمة اليوم: $task';
   static const shutdownCta = 'بطاقة بكرة';

@@ -16,6 +16,7 @@ class PlanItemRow extends StatefulWidget {
     required this.status,
     required this.onCycleStatus,
     this.onJumpStatus,
+    this.onMakeMainTask,
     this.footer,
     this.initiallyExpanded = false,
   });
@@ -26,6 +27,9 @@ class PlanItemRow extends StatefulWidget {
 
   /// Long-press on the pill (see [ItemStatus.jump]).
   final VoidCallback? onJumpStatus;
+
+  /// Long-press on the row: make this item today's / tomorrow's main task.
+  final VoidCallback? onMakeMainTask;
   final Widget? footer;
   final bool initiallyExpanded;
 
@@ -61,8 +65,12 @@ class _PlanItemRowState extends State<PlanItemRow> {
                   button: _hasDetails,
                   expanded: _hasDetails ? _expanded : null,
                   hint: _hasDetails ? RoadmapStrings.showDetails : null,
+                  onLongPressHint: widget.onMakeMainTask == null
+                      ? null
+                      : RitualStrings.makeMainTaskTitle,
                   child: InkWell(
                     onTap: _hasDetails ? () => setState(() => _expanded = !_expanded) : null,
+                    onLongPress: widget.onMakeMainTask,
                     borderRadius: ds.radii.chipBorder,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: ds.space.minTouch),
