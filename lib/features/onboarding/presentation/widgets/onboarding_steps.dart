@@ -200,7 +200,7 @@ class CityStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _StepHeader(OnboardingStrings.cityTitle, OnboardingStrings.citySubtitle),
-        for (final city in PrayerCities.all)
+        for (final city in PrayerCities.popular)
           _ChoiceTile(
             title: city.nameAr,
             selected: city.id == state.cityId,

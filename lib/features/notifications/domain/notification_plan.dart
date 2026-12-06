@@ -110,7 +110,7 @@ abstract final class NotificationPlanner {
 
   /// Hours before this belong to the previous (logical) day, as in
   /// [Dates.logicalDate]: a 00:30 wind-down is the night of the day before.
-  static const _dayStartHour = Dates.logicalDayStartHour;
+  static int get _dayStartHour => Dates.logicalDayStartHour;
 
   /// Deep links carried by reminder payloads (opened on tap, see
   /// LocalNotificationScheduler): the evening one opens the ritual.

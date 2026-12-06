@@ -9,9 +9,10 @@ import '../../../../core/l10n/strings_ar.dart';
 import '../../../today/presentation/widgets/balanced_rows.dart';
 import '../custom_habits_cubit.dart';
 
-/// The user's own yes/no habits as Today tiles (B12), under the built-in
-/// ones. Tap = done / not done on the shown [date]. Nothing at all when
-/// there are none (they are added from Settings, Today stays short) or
+/// The user's own habits as Today tiles (B12), under the built-in ones.
+/// Only the habits due on the shown [date] (weekdays); a yes/no tile flips
+/// done, a count tile adds one (long press takes one off). Nothing at all
+/// when none is due (they are added from Settings, Today stays short) or
 /// when the feature isn't registered (tests).
 class CustomHabitTiles extends StatefulWidget {
   const CustomHabitTiles({super.key, required this.date, this.cubit});
@@ -60,7 +61,8 @@ class _CustomHabitTilesState extends State<CustomHabitTiles> {
     return BlocBuilder<CustomHabitsCubit, CustomHabitsState>(
       bloc: cubit,
       builder: (context, s) {
-        if (s.habits.isEmpty) return const SizedBox.shrink();
+        final due = s.dueOnDate;
+        if (due.isEmpty) return const SizedBox.shrink();
         final ds = context.ds;
         final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
         final columns = scale > 1.7 ? 1 : (scale > 1.3 ? 2 : 3);
@@ -70,24 +72,46 @@ class _CustomHabitTilesState extends State<CustomHabitTiles> {
             columns: columns,
             gap: ds.space.x2,
             children: [
-              for (final h in s.habits)
-                DsHabitTile(
-                  key: ValueKey('tile-habit-${h.id}'),
-                  icon: DsIcons.checkCircle,
-                  activeIcon: DsIconsFill.checkCircle,
-                  title: h.title,
-                  value: s.doneOnDate.contains(h.id)
-                      ? HabitsStrings.tileDone
-                      : HabitsStrings.tileNotYet,
-                  done: s.doneOnDate.contains(h.id),
-                  haptic: DsHaptic.log,
-                  onTap: () => unawaited(cubit.toggle(h.id)),
-                  semanticLabel: HabitsStrings.semantics(
-                    h.title,
+              for (final h in due)
+                if (h.target case final target?)
+                  DsHabitTile(
+                    key: ValueKey('tile-habit-${h.id}'),
+                    icon: DsIcons.checkCircle,
+                    activeIcon: DsIconsFill.checkCircle,
+                    title: h.title,
+                    value: HabitsStrings.countValue(s.counts[h.id] ?? 0, target),
                     done: s.doneOnDate.contains(h.id),
+                    haptic: DsHaptic.log,
+                    onTap: () => unawaited(cubit.addCount(h.id, 1)),
+                    onLongPress: () => unawaited(cubit.addCount(h.id, -1)),
+                    semanticLabel: HabitsStrings.countSemantics(
+                      h.title,
+                      s.counts[h.id] ?? 0,
+                      target,
+                    ),
+                    semanticHint: HabitsStrings.hintCount,
+                    semanticActions: {
+                      HabitsStrings.decrease: () => unawaited(cubit.addCount(h.id, -1)),
+                    },
+                  )
+                else
+                  DsHabitTile(
+                    key: ValueKey('tile-habit-${h.id}'),
+                    icon: DsIcons.checkCircle,
+                    activeIcon: DsIconsFill.checkCircle,
+                    title: h.title,
+                    value: s.doneOnDate.contains(h.id)
+                        ? HabitsStrings.tileDone
+                        : HabitsStrings.tileNotYet,
+                    done: s.doneOnDate.contains(h.id),
+                    haptic: DsHaptic.log,
+                    onTap: () => unawaited(cubit.toggle(h.id)),
+                    semanticLabel: HabitsStrings.semantics(
+                      h.title,
+                      done: s.doneOnDate.contains(h.id),
+                    ),
+                    semanticHint: HabitsStrings.hintToggle,
                   ),
-                  semanticHint: HabitsStrings.hintToggle,
-                ),
             ],
           ),
         );

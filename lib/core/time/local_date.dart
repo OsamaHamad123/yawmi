@@ -26,14 +26,33 @@ final class LocalDate implements Comparable<LocalDate> {
   factory LocalDate.parse(String key) => LocalDate.fromDateTime(DateTime.parse(key));
 
   /// The date a moment belongs to when the day starts at [boundaryHour]
-  /// (05:00 by default: going to bed at 02:00 is still "last night").
-  factory LocalDate.logical(DateTime now, {int boundaryHour = defaultBoundaryHour}) {
+  /// ([LocalDate.boundaryHour] by default, 05:00 unless the user moved it:
+  /// going to bed at 02:00 is still "last night").
+  factory LocalDate.logical(DateTime now, {int? boundaryHour}) {
     final d = LocalDate.fromDateTime(now);
-    return now.hour < boundaryHour ? d.addDays(-1) : d;
+    return now.hour < (boundaryHour ?? LocalDate.boundaryHour) ? d.addDays(-1) : d;
   }
 
-  /// Hour before which "now" still belongs to the previous logical day.
+  /// Hour before which "now" still belongs to the previous logical day,
+  /// when the user never changed it.
   static const defaultBoundaryHour = 5;
+
+  /// The range the user may pick in Settings (03:00 to 06:00).
+  static const minBoundaryHour = 3;
+  static const maxBoundaryHour = 6;
+
+  static int _boundaryHour = defaultBoundaryHour;
+
+  /// The day-boundary hour in effect. A process-wide value because pure
+  /// date code reads it everywhere; set once at startup (main and every
+  /// background isolate, see `DayBoundaryPrefs.apply`) and when the user
+  /// changes it. Clamped to [minBoundaryHour]..[maxBoundaryHour].
+  static int get boundaryHour => _boundaryHour;
+  static set boundaryHour(int hour) => _boundaryHour = hour.clamp(minBoundaryHour, maxBoundaryHour);
+
+  /// Back to 05:00 (tests).
+  @visibleForTesting
+  static void resetBoundaryHour() => _boundaryHour = defaultBoundaryHour;
 
   final int year;
   final int month;

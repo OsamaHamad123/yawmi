@@ -14,6 +14,7 @@ import 'core/storage/cipher_key_store.dart';
 import 'core/storage/local_store.dart';
 import 'core/sync/sync_queue.dart';
 import 'core/theme/font_licenses.dart';
+import 'core/time/day_boundary_prefs.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/demo/data/demo_seeder.dart';
 import 'features/demo/demo_injection.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
   // session from secure storage without any network call.
   final store = LocalStore();
   await store.init();
+  DayBoundaryPrefs.apply(store); // before any "which day is it?" read
   await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseKey);
   configureDependencies(store: store, client: Supabase.instance.client);
 

@@ -15,6 +15,8 @@ _CustomHabit _$CustomHabitFromJson(Map<String, dynamic> json) => _CustomHabit(
   createdAt: const UtcDateTimeConverter().fromJson(
     json['created_at'] as String,
   ),
+  weekdays: (json['weekdays'] as num?)?.toInt() ?? CustomHabit.everyDay,
+  target: (json['target'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$CustomHabitToJson(_CustomHabit instance) =>
@@ -25,12 +27,15 @@ Map<String, dynamic> _$CustomHabitToJson(_CustomHabit instance) =>
       'sort': instance.sort,
       'archived': instance.archived,
       'created_at': const UtcDateTimeConverter().toJson(instance.createdAt),
+      'weekdays': instance.weekdays,
+      'target': instance.target,
     };
 
 _HabitCheck _$HabitCheckFromJson(Map<String, dynamic> json) => _HabitCheck(
   userId: json['user_id'] as String,
   habitId: json['habit_id'] as String,
   date: const DateOnlyConverter().fromJson(json['date'] as String),
+  count: (json['count'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$HabitCheckToJson(_HabitCheck instance) =>
@@ -38,4 +43,5 @@ Map<String, dynamic> _$HabitCheckToJson(_HabitCheck instance) =>
       'user_id': instance.userId,
       'habit_id': instance.habitId,
       'date': const DateOnlyConverter().toJson(instance.date),
+      'count': instance.count,
     };

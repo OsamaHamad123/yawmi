@@ -14,6 +14,7 @@ import '../../focus/presentation/focus_page.dart';
 import '../../focus/presentation/focus_state.dart';
 import '../../habits/presentation/widgets/custom_habit_tiles.dart';
 import '../../notifications/presentation/anti_nag_cubit.dart';
+import '../../prayer/presentation/widgets/travel_prompt.dart';
 import 'sheets/counter_sheet.dart';
 import 'today_actions.dart';
 import 'today_cubit.dart';
@@ -127,6 +128,7 @@ class _TodayBody extends StatelessWidget {
             onDayMode: () => unawaited(a.pickDayMode(context)),
           ),
           SizedBox(height: ds.space.x2),
+          TravelPrompt(onCityChanged: cubit.refresh), // WS5: "مسافر؟", once per trip
           if (!s.live) ...[PastDayBanner(date: s.date, onBack: cubit.goToToday), gap],
           if (s.suggestion case final suggestion?) ...[
             TodayNowCard(

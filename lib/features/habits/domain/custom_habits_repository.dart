@@ -1,6 +1,6 @@
 import 'custom_habit.dart';
 
-/// Custom yes/no habits and their checks. Small data (≤ 3 active habits,
+/// Custom habits and their checks. Small data (≤ 5 active habits,
 /// one row per done day), cached whole and pulled whole.
 abstract interface class CustomHabitsRepository {
   String get userId;
@@ -21,6 +21,10 @@ abstract interface class CustomHabitsRepository {
   /// Optimistic upsert (add, rename, archive).
   Future<void> saveHabit(CustomHabit habit);
 
-  /// Marks [habitId] done / not done on [date].
+  /// Marks [habitId] (a yes/no habit) done / not done on [date].
   Future<void> setDone(String habitId, DateTime date, {required bool done});
+
+  /// Sets a count habit's amount on [date] (0 = nothing logged). [target]
+  /// decides whether the server's base row ("done") exists.
+  Future<void> setCount(String habitId, DateTime date, int count, {required int target});
 }

@@ -17,6 +17,7 @@ export 'money_strings.dart';
 export 'monthly_review_strings.dart';
 export 'notifications_strings.dart';
 export 'onboarding_strings.dart';
+export 'prayer_strings.dart';
 export 'quick_entry_strings.dart';
 export 'quran_strings.dart';
 export 'ramadan_strings.dart';

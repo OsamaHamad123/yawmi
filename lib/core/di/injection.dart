@@ -18,6 +18,7 @@ import '../../features/money/money_injection.dart';
 import '../../features/monthly_review/monthly_review_injection.dart';
 import '../../features/notifications/notifications_injection.dart';
 import '../../features/onboarding/onboarding_injection.dart';
+import '../../features/prayer/prayer_injection.dart';
 import '../../features/profile/data/supabase_profile_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/quick_entry/quick_entry_injection.dart';
@@ -48,7 +49,7 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
     ..registerSingleton<LocalStore>(store)
     ..registerSingleton<SupabaseClient>(client)
     ..registerLazySingleton<SyncQueue>(() => SyncQueue(sl(), sl()))
-    ..registerLazySingleton<PrayerTimesService>(PrayerTimesService.new)
+    ..registerLazySingleton<PrayerTimesService>(() => PrayerTimesService.fromStore(sl()))
     ..registerLazySingleton<AuthRepository>(() => SupabaseAuthRepository(sl()))
     ..registerLazySingleton<ProfileRepository>(() => SupabaseProfileRepository(sl(), sl(), sl()))
     ..registerLazySingleton<AreasRepository>(() => SupabaseAreasRepository(sl(), sl()))
@@ -77,6 +78,8 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerRamadanFeature(sl);
   // WS-T: custom habits (B12), gentle milestones (D2), comeback week (D3).
   registerHabitsFeature(sl);
+  // WS5: prayer method / place settings + the "مسافر؟" prompt.
+  registerPrayerFeature(sl);
   registerMilestonesFeature(sl);
   registerComebackFeature(sl);
   // WS-X: monthly review (I4), insights (I5), year heatmap (M3).

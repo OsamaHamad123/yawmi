@@ -45,17 +45,37 @@ class FakeCustomHabitsRepository implements CustomHabitsRepository {
     done ? checks[c.cacheKey] = c : checks.remove(c.cacheKey);
     _changes.add(null);
   }
+
+  @override
+  Future<void> setCount(String habitId, DateTime date, int count, {required int target}) async {
+    final c = HabitCheck(
+      userId: userId,
+      habitId: habitId,
+      date: Dates.dateOnly(date),
+      count: count,
+    );
+    count > 0 ? checks[c.cacheKey] = c : checks.remove(c.cacheKey);
+    _changes.add(null);
+  }
 }
 
-CustomHabit habit(String id, {int sort = 0, bool archived = false, DateTime? createdAt}) =>
-    CustomHabit(
-      id: id,
-      userId: 'u',
-      title: 'عادة $id',
-      sort: sort,
-      archived: archived,
-      createdAt: createdAt ?? DateTime(2026, 12),
-    );
+CustomHabit habit(
+  String id, {
+  int sort = 0,
+  bool archived = false,
+  DateTime? createdAt,
+  int weekdays = CustomHabit.everyDay,
+  int? target,
+}) => CustomHabit(
+  id: id,
+  userId: 'u',
+  title: 'عادة $id',
+  sort: sort,
+  archived: archived,
+  createdAt: createdAt ?? DateTime(2026, 12),
+  weekdays: weekdays,
+  target: target,
+);
 
-HabitCheck check(String habitId, DateTime date) =>
-    HabitCheck(userId: 'u', habitId: habitId, date: date);
+HabitCheck check(String habitId, DateTime date, {int? count}) =>
+    HabitCheck(userId: 'u', habitId: habitId, date: date, count: count);
