@@ -10,6 +10,7 @@ import 'package:yawmi/features/notifications/background/notifications_background
 import 'package:yawmi/features/notifications/data/local_notification_scheduler.dart';
 import 'package:yawmi/features/notifications/data/notification_action_handler.dart';
 import 'package:yawmi/features/notifications/data/prayer_mark_store.dart';
+import 'package:yawmi/features/notifications/domain/day_action.dart';
 import 'package:yawmi/features/notifications/domain/notification_scheduler.dart';
 import 'package:yawmi/features/notifications/domain/prayer_action.dart';
 import 'package:yawmi/features/today/domain/day_repository.dart';
@@ -102,8 +103,8 @@ void main() {
       final day6 = DayLog.fromJson(store.get('days', '2026-12-06')!);
       expect((day6.userId, day6.dhuhr), ('u1', true));
       expect(marks.pending(), [
-        PrayerMark(dec5, Prayer.fajr),
-        PrayerMark(DateTime(2026, 12, 6), Prayer.dhuhr),
+        PrayerDone(PrayerMark(dec5, Prayer.fajr)),
+        PrayerDone(PrayerMark(DateTime(2026, 12, 6), Prayer.dhuhr)),
       ]);
     });
 

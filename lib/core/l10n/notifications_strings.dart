@@ -64,6 +64,11 @@ abstract final class NotificationsStrings {
   static const missingShutdown = 'بطاقة بكرة';
   static String missing(List<String> items) => 'ناقص: ${items.join('، ')}';
 
+  // Background buttons on the reminders (wind-down, 21:30 nudge).
+  static const sleepNowAction = 'رايح أنام';
+  static const quranPageAction = '+صفحة';
+  static const prayedLatestAction = 'صلّيت';
+
   // Wind-down
   static const windDownTitle = 'ابدأ تطفي الشاشات';
   static const windDownBody = 'ساعة وبتنام، خفّف الضو والموبايل';

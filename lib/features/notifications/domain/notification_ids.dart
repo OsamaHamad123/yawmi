@@ -15,8 +15,20 @@ abstract final class NotificationIds {
   static int logReminder(DateTime date) =>
       30000000 + (date.year % 100) * 10000 + date.month * 100 + date.day;
 
-  /// Daily repeating wind-down.
-  static const windDown = 4000;
+  /// The date a [logReminder] id was built from (null for other ids). The
+  /// nudge's action buttons use it to log on the day the nudge was about,
+  /// even when tapped the next morning.
+  static DateTime? logReminderDate(int? id) {
+    if (id == null || id < 30000000 || id >= 40000000) return null;
+    final v = id - 30000000;
+    final (y, m, d) = (2000 + v ~/ 10000, v ~/ 100 % 100, v % 100);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    return DateTime(y, m, d);
+  }
+
+  /// Wind-down, one per day: 4000 + day offset (4000..4006). Per day, not
+  /// a daily repeat, because Ramadan days move it (see NotificationPlanner).
+  static int windDown(int dayOffset) => 4000 + dayOffset;
 
   /// Weekly repeating Friday review.
   static const weeklyReview = 5000;

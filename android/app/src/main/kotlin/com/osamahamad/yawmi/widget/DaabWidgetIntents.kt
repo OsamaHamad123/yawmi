@@ -60,4 +60,24 @@ object DaabWidgetIntents {
             context,
             Uri.parse("daabwidget://prayer?date=$date&name=$prayerId"),
         )
+
+    /**
+     * +1 Quran page on [date] without opening the app, same background
+     * path as [markPrayer]. Parsed by WidgetActions.parse (host `quran`).
+     */
+    fun addQuranPage(context: Context, date: String): PendingIntent =
+        HomeWidgetBackgroundIntent.getBroadcast(
+            context,
+            Uri.parse("daabwidget://quran?date=$date"),
+        )
+
+    /**
+     * Gym done on [date] without opening the app (sets, never clears),
+     * same background path as [markPrayer]. Host `gym` in WidgetActions.
+     */
+    fun markGym(context: Context, date: String): PendingIntent =
+        HomeWidgetBackgroundIntent.getBroadcast(
+            context,
+            Uri.parse("daabwidget://gym?date=$date"),
+        )
 }

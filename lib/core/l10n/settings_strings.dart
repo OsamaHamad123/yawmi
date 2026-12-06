@@ -36,11 +36,16 @@ abstract final class SettingsStrings {
   static const prayerAlerts = 'الصلوات';
   static String prayersOn(int n) => '${arNum(n)} من ٥';
   static const morning = 'خطة اليوم';
-  static const morningTime = '٧:٣٠ الصبح';
   static const logReminder = 'تذكير التسجيل';
-  static const logReminderTime = '٩:٣٠ المسا، إذا في شي ناقص';
   static const windDown = 'وقت تطفي الشاشات';
   static const windDownTime = 'الوقت';
+  static const reminderTime = 'الوقت';
+  static const logReminderHint = 'إذا في شي ناقص';
+  static const windDownFromBedtime = 'ساعة قبل وقت نومك';
+
+  /// Under the reminder times: Ramadan days move them later.
+  static String ramadanShift(String brief, String windDown) =>
+      'برمضان: الخطة مش قبل $brief، والشاشات مش قبل $windDown';
   static const weeklyReview = 'المراجعة الأسبوعية';
   static const weeklyReviewTime = 'الجمعة ١٠:٠٠';
   static const requestPermission = 'اسمح بالتنبيهات';

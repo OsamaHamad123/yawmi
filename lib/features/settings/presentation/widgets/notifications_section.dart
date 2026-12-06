@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/prayer/prayer_times_service.dart';
+import '../../../notifications/domain/notification_plan.dart';
 import '../../../notifications/domain/notification_prefs.dart';
 import '../settings_cubit.dart';
 import '../settings_state.dart';
@@ -54,13 +55,18 @@ class NotificationsSection extends StatelessWidget {
     );
   }
 
-  Future<void> _pickWindDown(BuildContext context) async {
-    final cubit = context.read<SettingsCubit>();
+  /// Time picker for one reminder; [save] gets the picked hour + minute.
+  Future<void> _pickTime(
+    BuildContext context,
+    int hour,
+    int minute,
+    Future<void> Function(int hour, int minute) save,
+  ) async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: prefs.windDownHour, minute: prefs.windDownMinute),
+      initialTime: TimeOfDay(hour: hour, minute: minute),
     );
-    if (picked != null) await cubit.setWindDownTime(picked.hour, picked.minute);
+    if (picked != null) await save(picked.hour, picked.minute);
   }
 
   @override
@@ -78,30 +84,61 @@ class NotificationsSection extends StatelessWidget {
         ),
         DsToggleTile(
           title: SettingsStrings.morning,
-          subtitle: SettingsStrings.morningTime,
           icon: DsIcons.sunHorizon,
           value: prefs.morning,
           onChanged: (on) => cubit.setMorning(on: on),
         ),
+        if (prefs.morning)
+          SettingsRow(
+            key: const ValueKey('morning-time'),
+            title: SettingsStrings.reminderTime,
+            icon: DsIcons.clock,
+            value: time(prefs.morningHour, prefs.morningMinute),
+            onTap: () =>
+                _pickTime(context, prefs.morningHour, prefs.morningMinute, cubit.setMorningTime),
+          ),
         DsToggleTile(
           title: SettingsStrings.logReminder,
-          subtitle: SettingsStrings.logReminderTime,
+          subtitle: SettingsStrings.logReminderHint,
           icon: DsIcons.notePencil,
           value: prefs.logReminder,
           onChanged: (on) => cubit.setLogReminder(on: on),
         ),
+        if (prefs.logReminder)
+          SettingsRow(
+            key: const ValueKey('log-time'),
+            title: SettingsStrings.reminderTime,
+            icon: DsIcons.clock,
+            value: time(prefs.logHour, prefs.logMinute),
+            onTap: () =>
+                _pickTime(context, prefs.logHour, prefs.logMinute, cubit.setLogReminderTime),
+          ),
         DsToggleTile(
           title: SettingsStrings.windDown,
+          // Follows the bedtime in "أهدافي" until a time is picked here.
+          subtitle: prefs.windDownCustom ? null : SettingsStrings.windDownFromBedtime,
           icon: DsIcons.moonStars,
           value: prefs.windDown,
           onChanged: (on) => cubit.setWindDown(on: on),
         ),
         if (prefs.windDown)
           SettingsRow(
+            key: const ValueKey('wind-down-time'),
             title: SettingsStrings.windDownTime,
+            subtitle: SettingsStrings.ramadanShift(
+              time(
+                NotificationPlanner.ramadanMorningHour,
+                NotificationPlanner.ramadanMorningMinute,
+              ),
+              time(
+                NotificationPlanner.ramadanWindDownHour,
+                NotificationPlanner.ramadanWindDownMinute,
+              ),
+            ),
             icon: DsIcons.clock,
             value: time(prefs.windDownHour, prefs.windDownMinute),
-            onTap: () => _pickWindDown(context),
+            onTap: () =>
+                _pickTime(context, prefs.windDownHour, prefs.windDownMinute, cubit.setWindDownTime),
           ),
         DsToggleTile(
           title: SettingsStrings.weeklyReview,

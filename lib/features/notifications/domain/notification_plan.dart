@@ -9,6 +9,7 @@ import '../../today/domain/now_suggestion.dart';
 import 'notification_ids.dart';
 import 'notification_prefs.dart';
 import 'prayer_action.dart';
+import 'reminder_action.dart';
 
 enum NotificationChannelKind { prayers, reminders }
 
@@ -26,6 +27,7 @@ class PlannedNotification extends Equatable {
     this.repeat = NotificationRepeat.none,
     this.payload,
     this.prayerMark,
+    this.actions = const [],
   });
 
   final int id;
@@ -41,8 +43,11 @@ class PlannedNotification extends Equatable {
   /// Set on prayer notifications: they carry the "صلّيت ✓" action.
   final PrayerMark? prayerMark;
 
+  /// Background action buttons of a reminder ("رايح أنام", "+صفحة", …).
+  final List<ReminderAction> actions;
+
   @override
-  List<Object?> get props => [id, at, title, body, channel, repeat, payload, prayerMark];
+  List<Object?> get props => [id, at, title, body, channel, repeat, payload, prayerMark, actions];
 }
 
 /// Everything the planner reads, so it can run in the app or in a background
@@ -85,7 +90,8 @@ class NotificationPlanInput {
   final int? openTasksToday;
   final int daysAhead;
 
-  /// Ramadan mode on for a date (F4): Maghrib is announced as iftar.
+  /// Ramadan mode on for a date (F4): Maghrib is announced as iftar, the
+  /// brief and the wind-down move later (see [NotificationPlanner]).
   final bool Function(DateTime day) isRamadan;
 
   /// Suhoor reminder this long before Fajr on Ramadan days; null = off.
@@ -94,9 +100,17 @@ class NotificationPlanInput {
 
 /// Builds the full schedule. Only future times are returned.
 abstract final class NotificationPlanner {
-  static const morningHour = 7, morningMinute = 30;
-  static const logHour = 21, logMinute = 30;
   static const reviewHour = 10;
+
+  /// Ramadan days (TODO "Ramadan brief/wind-down shift"): the day starts
+  /// later after suhoor + Fajr, and the night ends after tarawih. These are
+  /// the earliest times on those days; a later personal time is kept.
+  static const ramadanMorningHour = 10, ramadanMorningMinute = 0;
+  static const ramadanWindDownHour = 23, ramadanWindDownMinute = 30;
+
+  /// Hours before this belong to the previous (logical) day, as in
+  /// [Dates.logicalDate]: a 00:30 wind-down is the night of the day before.
+  static const _dayStartHour = Dates.logicalDayStartHour;
 
   /// Deep links carried by reminder payloads (opened on tap, see
   /// LocalNotificationScheduler): the evening one opens the ritual.
@@ -117,35 +131,7 @@ abstract final class NotificationPlanner {
       out.addAll(_prayers(input, day, offset));
       if (morning(input, day, offset) case final n?) out.add(n);
       if (evening(input, day, offset) case final n?) out.add(n);
-    }
-
-    if (prefs.windDown) {
-      var at = DateTime(
-        today.year,
-        today.month,
-        today.day,
-        prefs.windDownHour,
-        prefs.windDownMinute,
-      );
-      if (!at.isAfter(now)) {
-        at = DateTime(
-          today.year,
-          today.month,
-          today.day + 1,
-          prefs.windDownHour,
-          prefs.windDownMinute,
-        );
-      }
-      out.add(
-        PlannedNotification(
-          id: NotificationIds.windDown,
-          at: at,
-          title: NotificationsStrings.windDownTitle,
-          body: NotificationsStrings.windDownBody,
-          channel: NotificationChannelKind.reminders,
-          repeat: NotificationRepeat.daily,
-        ),
-      );
+      if (windDown(input, day, offset) case final n?) out.add(n);
     }
 
     if (prefs.weeklyReview) {
@@ -189,8 +175,11 @@ abstract final class NotificationPlanner {
   /// 07:30 "morning brief" (02-features L6): the day's main task + gym day
   /// or not + tonight's sleep target. Null when off or already past.
   static PlannedNotification? morning(NotificationPlanInput input, DateTime day, int offset) {
-    if (!input.prefs.morning) return null;
-    final at = DateTime(day.year, day.month, day.day, morningHour, morningMinute);
+    final prefs = input.prefs;
+    if (!prefs.morning) return null;
+    var (h, m) = (prefs.morningHour, prefs.morningMinute);
+    if (input.isRamadan(day)) (h, m) = _later((h, m), (ramadanMorningHour, ramadanMorningMinute));
+    final at = _on(day, h, m);
     if (!at.isAfter(input.now)) return null;
     final task = input.dayLog(day)?.mainTask;
     final t = input.targets;
@@ -216,20 +205,27 @@ abstract final class NotificationPlanner {
   /// time came, Quran, the Tomorrow card) and is skipped when nothing is.
   /// Later days can't be known yet: a generic body, rebuilt daily anyway.
   static PlannedNotification? evening(NotificationPlanInput input, DateTime day, int offset) {
-    if (!input.prefs.logReminder) return null;
-    final at = DateTime(day.year, day.month, day.day, logHour, logMinute);
+    final prefs = input.prefs;
+    if (!prefs.logReminder) return null;
+    final at = _on(day, prefs.logHour, prefs.logMinute);
     if (!at.isAfter(input.now)) return null;
     final log = input.dayLog(day) ?? DayLog.empty('', day);
     // A sick / off day (day mode) gets no "what is missing" nudge.
     if (log.mode.pausesStreaks) return null;
     final String title;
     final String body;
+    // Later days can't know what will be missing: offer both buttons.
+    var actions = const [ReminderAction.prayedLatest, ReminderAction.quranPage];
     if (offset > 0) {
       title = NotificationsStrings.logTitle;
       body = NotificationsStrings.logBody;
     } else {
       final missing = missingAt(input, day, at, log);
       if (missing.isEmpty) return null;
+      actions = [
+        if (duePrayers(input, day, at, log).isNotEmpty) ReminderAction.prayedLatest,
+        if (log.quranPages == 0) ReminderAction.quranPage,
+      ];
       title = log.isUntouched
           ? NotificationsStrings.logTitle
           : NotificationsStrings.logTitlePartial;
@@ -242,7 +238,53 @@ abstract final class NotificationPlanner {
       body: body,
       channel: NotificationChannelKind.reminders,
       payload: eveningPayload,
+      actions: actions,
     );
+  }
+
+  /// Wind-down ("ابدأ تطفي الشاشات") of [day]'s night with "رايح أنام".
+  /// A time before 05:00 fires after midnight (the next calendar date).
+  /// Ramadan nights: not before [ramadanWindDownHour] (after tarawih).
+  static PlannedNotification? windDown(NotificationPlanInput input, DateTime day, int offset) {
+    final prefs = input.prefs;
+    if (!prefs.windDown) return null;
+    var (h, m) = (prefs.windDownHour, prefs.windDownMinute);
+    if (input.isRamadan(day)) {
+      (h, m) = _later((h, m), (ramadanWindDownHour, ramadanWindDownMinute));
+    }
+    final at = _on(h < _dayStartHour ? Dates.addDays(day, 1) : day, h, m);
+    if (!at.isAfter(input.now)) return null;
+    return PlannedNotification(
+      id: NotificationIds.windDown(offset),
+      at: at,
+      title: NotificationsStrings.windDownTitle,
+      body: NotificationsStrings.windDownBody,
+      channel: NotificationChannelKind.reminders,
+      actions: const [ReminderAction.sleepNow],
+    );
+  }
+
+  static DateTime _on(DateTime day, int h, int m) => DateTime(day.year, day.month, day.day, h, m);
+
+  /// The later of two clock times in logical-day order (00:30 is after
+  /// 23:30: it is the same night).
+  static (int, int) _later((int, int) a, (int, int) b) {
+    int key((int, int) t) => ((t.$1 - _dayStartHour) % 24) * 60 + t.$2;
+    return key(a) >= key(b) ? a : b;
+  }
+
+  /// Prayers of [day] whose time came by [at] and that aren't logged.
+  static List<Prayer> duePrayers(
+    NotificationPlanInput input,
+    DateTime day,
+    DateTime at,
+    DayLog log,
+  ) {
+    final times = input.prayerTimes(day);
+    return [
+      for (final p in Prayer.values)
+        if (!times[p].isAfter(at) && !_logged(log, p)) p,
+    ];
   }
 
   /// What the 21:30 nudge lists, in display order. All five prayers
@@ -253,11 +295,7 @@ abstract final class NotificationPlanner {
     DateTime at,
     DayLog log,
   ) {
-    final times = input.prayerTimes(day);
-    final prayers = [
-      for (final p in Prayer.values)
-        if (!times[p].isAfter(at) && !_logged(log, p)) p,
-    ];
+    final prayers = duePrayers(input, day, at, log);
     return [
       if (prayers.length == Prayer.values.length)
         NotificationsStrings.missingPrayers

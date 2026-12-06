@@ -6,6 +6,7 @@ import 'package:yawmi/features/notifications/domain/notification_ids.dart';
 import 'package:yawmi/features/notifications/domain/notification_plan.dart';
 import 'package:yawmi/features/notifications/domain/notification_prefs.dart';
 import 'package:yawmi/features/notifications/domain/prayer_action.dart';
+import 'package:yawmi/features/notifications/domain/reminder_action.dart';
 
 /// Fixed, easy-to-read prayer times for any day.
 DayPrayerTimes _times(DateTime day) {
@@ -25,6 +26,7 @@ List<PlannedNotification> _plan({
   DayLog? Function(DateTime)? dayLog,
   bool Function(DateTime)? shutdownDone,
   int? openTasks,
+  bool Function(DateTime)? isRamadan,
 }) => NotificationPlanner.plan(
   NotificationPlanInput(
     now: now,
@@ -33,6 +35,7 @@ List<PlannedNotification> _plan({
     dayLog: dayLog ?? (_) => null,
     shutdownDone: shutdownDone ?? (_) => false,
     openTasksToday: openTasks,
+    isRamadan: isRamadan ?? (_) => false,
   ),
 );
 
@@ -197,14 +200,81 @@ void main() {
     });
   });
 
-  test('wind-down repeats daily, rolls to tomorrow once passed', () {
-    final today = _plan(now: now).firstWhere((n) => n.id == NotificationIds.windDown);
-    expect(today.at, DateTime(2026, 12, 5, 22));
-    expect(today.repeat, NotificationRepeat.daily);
+  group('wind-down', () {
+    test('one per day with "رايح أنام", skipped once passed', () {
+      final plan = _plan(now: now);
+      final today = _byId(plan, NotificationIds.windDown(0));
+      expect(today.at, DateTime(2026, 12, 5, 22));
+      expect(today.repeat, NotificationRepeat.none);
+      expect(today.actions, [ReminderAction.sleepNow]);
+      expect(_byId(plan, NotificationIds.windDown(6)).at, DateTime(2026, 12, 11, 22));
 
-    final late = _plan(now: DateTime(2026, 12, 5, 22, 30))
-        .firstWhere((n) => n.id == NotificationIds.windDown);
-    expect(late.at, DateTime(2026, 12, 6, 22));
+      final late = _plan(now: DateTime(2026, 12, 5, 22, 30));
+      expect(_has(late, NotificationIds.windDown(0)), isFalse);
+      expect(_byId(late, NotificationIds.windDown(1)).at, DateTime(2026, 12, 6, 22));
+    });
+
+    test('a time after midnight fires on the next calendar date', () {
+      final prefs = NotificationPrefs.defaults.copyWith(windDownHour: 0, windDownMinute: 30);
+      expect(
+        _byId(_plan(now: now, prefs: prefs), NotificationIds.windDown(0)).at,
+        DateTime(2026, 12, 6, 0, 30),
+      );
+    });
+
+    test('Ramadan: not before 23:30, a later personal time is kept', () {
+      final plan = _plan(now: now, isRamadan: (d) => d.day == 5);
+      expect(_byId(plan, NotificationIds.windDown(0)).at, DateTime(2026, 12, 5, 23, 30));
+      expect(_byId(plan, NotificationIds.windDown(1)).at, DateTime(2026, 12, 6, 22));
+
+      final owl = NotificationPrefs.defaults.copyWith(windDownHour: 0, windDownMinute: 15);
+      expect(
+        _byId(_plan(now: now, prefs: owl, isRamadan: (_) => true), NotificationIds.windDown(0)).at,
+        DateTime(2026, 12, 6, 0, 15),
+      );
+    });
+  });
+
+  group('editable times', () {
+    test('brief and nudge use the prefs times', () {
+      final prefs = NotificationPrefs.defaults.copyWith(
+        morningHour: 6,
+        morningMinute: 45,
+        logHour: 22,
+        logMinute: 15,
+      );
+      final plan = _plan(now: DateTime(2026, 12, 5, 6), prefs: prefs);
+      expect(_byId(plan, NotificationIds.morning(0)).at, DateTime(2026, 12, 5, 6, 45));
+      final sat = DateTime(2026, 12, 5);
+      expect(_byId(plan, NotificationIds.logReminder(sat)).at, DateTime(2026, 12, 5, 22, 15));
+    });
+
+    test('Ramadan brief: not before 10:00', () {
+      final plan = _plan(now: DateTime(2026, 12, 5, 6), isRamadan: (d) => d.day == 5);
+      expect(_byId(plan, NotificationIds.morning(0)).at, DateTime(2026, 12, 5, 10));
+      expect(_byId(plan, NotificationIds.morning(1)).at, DateTime(2026, 12, 6, 7, 30));
+    });
+  });
+
+  group('nudge buttons', () {
+    test('offer only what is missing today, both on later days', () {
+      final sat = DateTime(2026, 12, 5);
+      final plan = _plan(now: now, dayLog: (d) => DayLog.empty('u', d).copyWith(quranPages: 2));
+      expect(_byId(plan, NotificationIds.logReminder(sat)).actions, [ReminderAction.prayedLatest]);
+      expect(_byId(plan, NotificationIds.logReminder(DateTime(2026, 12, 6))).actions, [
+        ReminderAction.prayedLatest,
+        ReminderAction.quranPage,
+      ]);
+
+      final prayed = _plan(
+        now: now,
+        dayLog: (d) => DayLog.empty(
+          'u',
+          d,
+        ).copyWith(fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true),
+      );
+      expect(_byId(prayed, NotificationIds.logReminder(sat)).actions, [ReminderAction.quranPage]);
+    });
   });
 
   test('weekly review is the next Friday 10:00', () {
