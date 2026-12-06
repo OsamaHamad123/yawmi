@@ -158,6 +158,17 @@ class TodayTargets extends Equatable {
     );
   }
 
+  /// The plan's "minimum day" (اليوم الأدنى): on a hard day, the five
+  /// prayers, one page and the bedtime are the whole day, and it counts
+  /// (the habit chain keeps going). Bedtime stays; the gym is off.
+  TodayTargets minimum() => TodayTargets(
+    gymWeekdays: const <int>{},
+    sleepHour: sleepHour,
+    sleepMinute: sleepMinute,
+    gymAfterMaghrib: gymAfterMaghrib,
+    quranPages: 1,
+  );
+
   /// Weeks it takes to reach the full targets.
   static const rampWeeks = 4;
 

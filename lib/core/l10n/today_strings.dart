@@ -189,12 +189,12 @@ abstract final class TodayStrings {
   // Day mode (normal / light / travel / sick / off)
   static const dayModeTitle = 'شو نوع اليوم؟';
   static const dayModeNormal = 'يوم عادي';
-  static const dayModeLight = 'يوم خفيف';
+  static const dayModeLight = 'اليوم الأدنى';
   static const dayModeTravel = 'سفر';
   static const dayModeSick = 'تعبان';
   static const dayModeOff = 'إجازة';
   static const dayModeNormalHint = 'الأهداف زي ما هي';
-  static const dayModeLightHint = 'الأهداف نصها اليوم';
+  static const dayModeLightHint = 'يوم صعب؟ الصلوات + صفحة + سجّل نومك، وهيك يومك كامل';
   static const dayModeTravelHint = 'سجّل اللي بتقدر عليه، والباقي مش مشكلة';
   static const dayModeSickHint = 'سلامتك. الأهداف نصها، والسلاسل ما بتنكسر';
   static const dayModeOffHint = 'السلاسل ما بتنكسر، وما في تذكير الليلة';

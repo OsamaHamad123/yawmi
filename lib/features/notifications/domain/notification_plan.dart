@@ -290,7 +290,11 @@ abstract final class NotificationPlanner {
       title = log.isUntouched
           ? NotificationsStrings.logTitle
           : NotificationsStrings.logTitlePartial;
-      body = NotificationsStrings.missing(missing);
+      // A prayer or the Quran still open (not just the Tomorrow card).
+      final core = due.isNotEmpty || log.quranPages == 0;
+      body = core
+          ? '${NotificationsStrings.missing(missing)}\n${NotificationsStrings.minimumDayLine}'
+          : NotificationsStrings.missing(missing);
     }
     return PlannedNotification(
       id: NotificationIds.logReminder(day),

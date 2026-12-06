@@ -68,6 +68,10 @@ abstract final class NotificationsStrings {
   static const missingShutdown = 'بطاقة بكرة';
   static String missing(List<String> items) => 'ناقص: ${items.join('، ')}';
 
+  /// Added when a prayer or the Quran is still missing: the way out of a
+  /// bad day is the minimum, not giving the day up.
+  static const minimumDayLine = 'يوم صعب؟ اليوم الأدنى بيكفي: الصلاة وصفحة';
+
   // Background buttons on the reminders (wind-down, 21:30 nudge).
   static const sleepNowAction = 'رايح أنام';
   static const quranPageAction = '+صفحة';

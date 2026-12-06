@@ -127,14 +127,14 @@ void main() {
   });
 
   group('day mode', () {
-    test('light / sick halve the targets; travel / off keep them', () async {
+    test('light is the minimum day, sick halves; travel / off keep them', () async {
       final f = TodayFixture();
       final c = cubitFor(f);
       await c.load();
       expect(c.state.quranTarget, 5);
       await c.setDayMode(DayMode.light);
       expect(c.state.dayMode, DayMode.light);
-      expect(c.state.quranTarget, 3);
+      expect(c.state.quranTarget, 1);
       expect(f.cache.values.single.dayMode, 'light');
       await c.setDayMode(DayMode.travel);
       expect(c.state.quranTarget, 5);

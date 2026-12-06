@@ -16,7 +16,8 @@ enum DayMode {
   /// The value written to `days.day_mode`.
   String? get stored => this == normal ? null : name;
 
-  /// Light and sick days halve the targets (`TodayTargets.scaled(0.5)`).
+  /// Light and sick days lower the targets: a light day is the plan's
+  /// "minimum day" (`TodayTargets.minimum`), a sick day halves them.
   bool get scalesTargets => this == light || this == sick;
 
   /// Sick and off days neither count nor break a streak, and get no

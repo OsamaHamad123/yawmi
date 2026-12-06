@@ -1,5 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yawmi/core/l10n/notifications_strings.dart';
 import 'package:yawmi/core/models/day_log.dart';
 import 'package:yawmi/core/prayer/prayer_times_service.dart';
 import 'package:yawmi/core/utils/dates.dart';
@@ -194,14 +195,17 @@ void main() {
       final nag = _byId(_plan(now: now), NotificationIds.logReminder(sat));
       expect(nag.at, DateTime(2026, 12, 5, 21, 30));
       expect(nag.title, 'ما سجّلت يومك');
-      expect(nag.body, 'ناقص: الصلاة، القرآن، بطاقة بكرة');
+      expect(nag.body, 'ناقص: الصلاة، القرآن، بطاقة بكرة\n${NotificationsStrings.minimumDayLine}');
       expect(nag.payload, NotificationPlanner.eveningPayload);
     });
 
     test('partly logged: only the missing prayers and items', () {
       final nag = _byId(_plan(now: now, dayLog: (_) => day()), NotificationIds.logReminder(sat));
       expect(nag.title, 'ناقص شوي من يومك');
-      expect(nag.body, 'ناقص: العصر، المغرب، العشاء، القرآن، بطاقة بكرة');
+      expect(
+        nag.body,
+        'ناقص: العصر، المغرب، العشاء، القرآن، بطاقة بكرة\n${NotificationsStrings.minimumDayLine}',
+      );
     });
 
     test('only the shutdown left: says so; nothing left: no nudge today', () {

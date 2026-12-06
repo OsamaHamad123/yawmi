@@ -294,8 +294,13 @@ class TodayCubit extends Cubit<TodayState> {
       final withRamadan = ramadanPrefs != null && ramadanPrefs.isOn(d)
           ? RamadanRules.targets(base)
           : base;
-      // A light / sick day halves the volume (same scaling as comeback).
-      return dayOn(d).mode.scalesTargets ? withRamadan.scaled(0.5) : withRamadan;
+      // A light day is the minimum day; a sick day halves the volume
+      // (same scaling as comeback).
+      return switch (dayOn(d).mode) {
+        DayMode.light => withRamadan.minimum(),
+        DayMode.sick => withRamadan.scaled(0.5),
+        _ => withRamadan,
+      };
     }
 
     NowSuggestion? suggestion;
