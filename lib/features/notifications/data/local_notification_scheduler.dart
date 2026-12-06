@@ -152,21 +152,28 @@ class LocalNotificationScheduler implements NotificationScheduler {
   /// Like the prayer button: no showsUserInterface, so the tap is handled
   /// headless by [onNotificationActionInBackground] and the notification
   /// goes away.
-  static NotificationDetails _reminderWith(List<ReminderAction> actions) => NotificationDetails(
-    android: AndroidNotificationDetails(
-      _remindersChannelId,
-      NotificationsStrings.remindersChannel,
-      channelDescription: NotificationsStrings.remindersChannelDesc,
-      icon: _icon,
-      color: _brand,
-      actions: [for (final a in actions) AndroidNotificationAction(a.name, actionLabel(a))],
-    ),
-  );
+  static NotificationDetails _reminderWith(List<ReminderAction> actions, {Prayer? prayed}) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _remindersChannelId,
+          NotificationsStrings.remindersChannel,
+          channelDescription: NotificationsStrings.remindersChannelDesc,
+          icon: _icon,
+          color: _brand,
+          actions: [
+            for (final a in actions)
+              AndroidNotificationAction(a.name, actionLabel(a, prayed: prayed)),
+          ],
+        ),
+      );
 
-  static String actionLabel(ReminderAction a) => switch (a) {
+  static String actionLabel(ReminderAction a, {Prayer? prayed}) => switch (a) {
     ReminderAction.sleepNow => NotificationsStrings.sleepNowAction,
     ReminderAction.quranPage => NotificationsStrings.quranPageAction,
-    ReminderAction.prayedLatest => NotificationsStrings.prayedLatestAction,
+    ReminderAction.prayedLatest => switch (prayed) {
+      final p? => NotificationsStrings.prayedNamed(NotificationPlanner.prayerName(p)),
+      null => NotificationsStrings.prayedLatestAction,
+    },
   };
 
   /// The app only ships on Android; elsewhere (tests, desktop dev) we no-op.
@@ -380,7 +387,10 @@ class LocalNotificationScheduler implements NotificationScheduler {
     scheduledDate: tz.TZDateTime.from(n.at, tz.local),
     notificationDetails: switch (n.channel) {
       NotificationChannelKind.prayers => prayerDetails,
-      NotificationChannelKind.reminders when n.actions.isNotEmpty => _reminderWith(n.actions),
+      NotificationChannelKind.reminders when n.actions.isNotEmpty => _reminderWith(
+        n.actions,
+        prayed: n.prayedPrayer,
+      ),
       NotificationChannelKind.reminders => _reminderDetails,
     },
     androidScheduleMode: _mode,

@@ -68,6 +68,7 @@ abstract final class NotificationsStrings {
   static const sleepNowAction = 'رايح أنام';
   static const quranPageAction = '+صفحة';
   static const prayedLatestAction = 'صلّيت';
+  static String prayedNamed(String prayer) => 'صلّيت $prayer';
 
   // Wind-down
   static const windDownTitle = 'ابدأ تطفي الشاشات';

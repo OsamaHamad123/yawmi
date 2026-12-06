@@ -28,6 +28,7 @@ class PlannedNotification extends Equatable {
     this.payload,
     this.prayerMark,
     this.actions = const [],
+    this.prayedPrayer,
   });
 
   final int id;
@@ -46,8 +47,24 @@ class PlannedNotification extends Equatable {
   /// Background action buttons of a reminder ("رايح أنام", "+صفحة", …).
   final List<ReminderAction> actions;
 
+  /// The prayer the "صلّيت" button ([ReminderAction.prayedLatest]) will log,
+  /// when known at planning time: the button then names it ("صلّيت الظهر"),
+  /// so a nudge listing two missing prayers isn't ambiguous.
+  final Prayer? prayedPrayer;
+
   @override
-  List<Object?> get props => [id, at, title, body, channel, repeat, payload, prayerMark, actions];
+  List<Object?> get props => [
+    id,
+    at,
+    title,
+    body,
+    channel,
+    repeat,
+    payload,
+    prayerMark,
+    actions,
+    prayedPrayer,
+  ];
 }
 
 /// Everything the planner reads, so it can run in the app or in a background
@@ -216,14 +233,18 @@ abstract final class NotificationPlanner {
     final String body;
     // Later days can't know what will be missing: offer both buttons.
     var actions = const [ReminderAction.prayedLatest, ReminderAction.quranPage];
+    Prayer? prayed;
     if (offset > 0) {
       title = NotificationsStrings.logTitle;
       body = NotificationsStrings.logBody;
     } else {
       final missing = missingAt(input, day, at, log);
       if (missing.isEmpty) return null;
+      final due = duePrayers(input, day, at, log);
+      // PrayedLatest logs the latest due prayer that isn't logged yet.
+      prayed = due.isEmpty ? null : due.last;
       actions = [
-        if (duePrayers(input, day, at, log).isNotEmpty) ReminderAction.prayedLatest,
+        if (prayed != null) ReminderAction.prayedLatest,
         if (log.quranPages == 0) ReminderAction.quranPage,
       ];
       title = log.isUntouched
@@ -239,6 +260,7 @@ abstract final class NotificationPlanner {
       channel: NotificationChannelKind.reminders,
       payload: eveningPayload,
       actions: actions,
+      prayedPrayer: prayed,
     );
   }
 

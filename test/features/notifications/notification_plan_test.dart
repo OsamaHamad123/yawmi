@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yawmi/core/models/day_log.dart';
 import 'package:yawmi/core/prayer/prayer_times_service.dart';
 import 'package:yawmi/core/utils/dates.dart';
+import 'package:yawmi/features/notifications/data/local_notification_scheduler.dart';
 import 'package:yawmi/features/notifications/domain/notification_ids.dart';
 import 'package:yawmi/features/notifications/domain/notification_plan.dart';
 import 'package:yawmi/features/notifications/domain/notification_prefs.dart';
@@ -274,6 +275,23 @@ void main() {
         ).copyWith(fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true),
       );
       expect(_byId(prayed, NotificationIds.logReminder(sat)).actions, [ReminderAction.quranPage]);
+    });
+
+    test('"صلّيت" names the prayer it will log: the latest due one', () {
+      final sat = DateTime(2026, 12, 5);
+      final dec6 = DateTime(2026, 12, 6);
+      final partial = _plan(
+        now: now,
+        dayLog: (d) => DayLog.empty('u', d).copyWith(maghrib: true, isha: true),
+      );
+      expect(_byId(partial, NotificationIds.logReminder(sat)).prayedPrayer, Prayer.asr);
+      expect(
+        LocalNotificationScheduler.actionLabel(ReminderAction.prayedLatest, prayed: Prayer.asr),
+        'صلّيت العصر',
+      );
+      // Later days can't know yet: the plain label.
+      expect(_byId(partial, NotificationIds.logReminder(dec6)).prayedPrayer, isNull);
+      expect(LocalNotificationScheduler.actionLabel(ReminderAction.prayedLatest), 'صلّيت');
     });
   });
 
