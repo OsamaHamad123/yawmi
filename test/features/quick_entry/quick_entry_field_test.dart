@@ -53,6 +53,29 @@ void main() {
     expect(find.text(QuickEntryStrings.notUnderstood), findsOneWidget);
   });
 
+  testWidgets('with Claude available, an unread line offers it and Enter sends it', (tester) async {
+    String? sent;
+    await tester.pumpWidget(
+      todayApp(
+        Scaffold(
+          body: QuickEntryField(
+            preview: describeQuickEntry,
+            askClaude: true,
+            onSubmit: (t) => sent = t,
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byKey(const ValueKey('quick-entry-field')), 'تغديت بمية وعشرين');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('quick-entry-ask-claude')), findsOneWidget);
+    expect(find.text(QuickEntryStrings.notUnderstood), findsNothing);
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(sent, 'تغديت بمية وعشرين');
+  });
+
   test('preview lines', () {
     expect(describeQuickEntry('٥ صفحات'), QuickEntryStrings.quran(5));
     expect(describeQuickEntry('صحيت ٦:٣٠'), QuickEntryStrings.wakeAt('٦:٣٠ ص'));

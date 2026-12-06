@@ -10,6 +10,13 @@ abstract final class QuickEntryStrings {
   static const notUnderstood = 'مش فاهم. جرّب: قهوة ٤٥ · قرآن ٥ · صحيت ٦:٣٠ · صليت العصر';
   static const previewPrefix = 'هينحفظ: ';
 
+  // Lines the device can't read go to Claude (AI track, step 2).
+  static const askClaude = 'خلّي Claude يفهمها';
+  static const askClaudeSemantics = 'ابعت السطر لـ Claude يفهمه ويسجّله';
+  static const claudeReading = 'Claude عم يقرأ السطر…';
+  static const claudeNothing = 'Claude ما لقى إشي يتسجّل بهالسطر';
+  static const claudeFailed = 'ما قدرنا نوصل لـ Claude هلأ. جرّب: قهوة ٤٥ · قرآن ٥';
+
   static String expense(String money, String category) => 'مصروف $money · $category';
   static String quran(int pages) => 'قرآن +${ArNouns.page.count(pages)}';
   static String wakeAt(String time) => 'صحيت الساعة $time';

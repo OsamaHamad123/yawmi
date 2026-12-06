@@ -19,7 +19,7 @@ Future<void> showQuickLogSheet(BuildContext context, QuickLogRegistry registry) 
     isScrollControlled: true,
     builder: (sheetContext) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
-      child: QuickLogSheet(preview: registry.entryPreview),
+      child: QuickLogSheet(preview: registry.entryPreview, askClaude: registry.entryFallback),
     ),
   );
   if (request != null && context.mounted) await registry.open(context, request);
@@ -28,10 +28,13 @@ Future<void> showQuickLogSheet(BuildContext context, QuickLogRegistry registry) 
 /// Placeholder grid (03-ux §4.3.5). Wave 3 owns what each tile opens via
 /// [QuickLogRegistry.register]; this widget only picks the request.
 class QuickLogSheet extends StatelessWidget {
-  const QuickLogSheet({super.key, this.preview});
+  const QuickLogSheet({super.key, this.preview, this.askClaude = false});
 
   /// Describes a typed line; null hides the one-line field (no handler).
   final QuickLogPreview? preview;
+
+  /// Lines [preview] can't read can still be sent (to Claude).
+  final bool askClaude;
 
   static const tiles = <(QuickLogKind, IconData, String)>[
     (QuickLogKind.expense, Icons.payments_outlined, S.qlExpense),
@@ -63,6 +66,7 @@ class QuickLogSheet extends StatelessWidget {
           if (preview case final describe?) ...[
             QuickEntryField(
               preview: describe,
+              askClaude: askClaude,
               onSubmit: (text) =>
                   Navigator.of(context).pop(QuickLogRequest(QuickLogKind.entry, text: text)),
             ),
@@ -133,9 +137,18 @@ class _Tile extends StatelessWidget {
 /// Voice: not offered here. No speech-to-text plugin is in pubspec and this
 /// wave adds no native dependency; the keyboard's own mic types into it.
 class QuickEntryField extends StatefulWidget {
-  const QuickEntryField({super.key, required this.preview, required this.onSubmit});
+  const QuickEntryField({
+    super.key,
+    required this.preview,
+    required this.onSubmit,
+    this.askClaude = false,
+  });
 
   final QuickLogPreview preview;
+
+  /// When true, a line [preview] can't read is offered to Claude (a chip,
+  /// and Enter sends it) instead of only showing "not understood".
+  final bool askClaude;
   final ValueChanged<String> onSubmit;
 
   @override
@@ -161,7 +174,7 @@ class _QuickEntryFieldState extends State<QuickEntryField> {
   void _submit() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    if (_preview == null) {
+    if (_preview == null && !widget.askClaude) {
       setState(() => _tried = true);
       return;
     }
@@ -172,6 +185,7 @@ class _QuickEntryFieldState extends State<QuickEntryField> {
   Widget build(BuildContext context) {
     final ds = context.ds;
     final preview = _preview;
+    final offerClaude = preview == null && widget.askClaude && _controller.text.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -187,7 +201,19 @@ class _QuickEntryFieldState extends State<QuickEntryField> {
             hintText: QuickEntryStrings.fieldHint,
           ),
         ),
-        if (preview != null || _tried) ...[
+        if (offerClaude) ...[
+          SizedBox(height: ds.space.x2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DsChip(
+              key: const ValueKey('quick-entry-ask-claude'),
+              label: QuickEntryStrings.askClaude,
+              icon: DsIcons.sparkle,
+              semanticLabel: QuickEntryStrings.askClaudeSemantics,
+              onSelected: (_) => _submit(),
+            ),
+          ),
+        ] else if (preview != null || _tried) ...[
           SizedBox(height: ds.space.x2),
           Semantics(
             liveRegion: true,

@@ -88,6 +88,11 @@ class QuickLogRegistry {
   /// (+) sheet shows no text field.
   QuickLogPreview? entryPreview;
 
+  /// True when a line [entryPreview] can't read may still be sent: the
+  /// entry handler then asks Claude. The field offers it instead of only
+  /// saying "not understood".
+  bool entryFallback = false;
+
   /// Registers [handler] for [kind] (replacing any previous one). Returns a
   /// callback that unregisters it, if it is still the current handler.
   VoidCallback register(QuickLogKind kind, QuickLogHandler handler) {

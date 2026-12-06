@@ -60,6 +60,20 @@ class QuickEntryActions {
   Future<bool> save(BuildContext context, String text) async {
     final entry = QuickEntryParser.parse(text);
     if (entry == null) return false;
+    await saveEntry(context, entry);
+    return true;
+  }
+
+  /// Saves entries read by Claude one after another; the last toast stays
+  /// on screen, each with its own undo while it shows.
+  Future<void> saveAll(BuildContext context, List<QuickEntry> entries) async {
+    for (final entry in entries) {
+      if (!context.mounted) return;
+      await saveEntry(context, entry);
+    }
+  }
+
+  Future<void> saveEntry(BuildContext context, QuickEntry entry) async {
     switch (entry) {
       case ExpenseEntry(:final amount, :final currency, :final category, :final note):
         final saved = await cubit.addExpense(
@@ -69,7 +83,7 @@ class QuickEntryActions {
           note: note,
           on: cubit.liveDate,
         );
-        if (saved == null || !context.mounted) return saved != null;
+        if (saved == null || !context.mounted) return;
         _toast(
           context,
           TodayStrings.expenseSaved(
@@ -81,7 +95,7 @@ class QuickEntryActions {
       case QuranEntry(:final pages):
         final on = cubit.liveDate;
         await cubit.addQuran(pages, on: on);
-        if (!context.mounted) return true;
+        if (!context.mounted) return;
         _toast(
           context,
           QuickEntryStrings.savedQuran(cubit.dayOn(on).quranPages),
@@ -91,7 +105,7 @@ class QuickEntryActions {
         final on = Dates.dateOnly(cubit.now());
         final before = cubit.dayOn(on).wakeAt;
         await cubit.setWakeRaw(_timeKey(time), on: on);
-        if (!context.mounted) return true;
+        if (!context.mounted) return;
         _toast(
           context,
           TodayStrings.wokeAt(QuickEntryStrings.clock(time.hour, time.minute)),
@@ -103,7 +117,7 @@ class QuickEntryActions {
         final on = QuickEntryParser.sleepDate(time, cubit.now());
         final before = cubit.dayOn(on).sleepAt;
         await cubit.setSleepRaw(_timeKey(time), on: on);
-        if (!context.mounted) return true;
+        if (!context.mounted) return;
         _toast(
           context,
           QuickEntryStrings.sleepAt(QuickEntryStrings.clock(time.hour, time.minute)),
@@ -118,7 +132,6 @@ class QuickEntryActions {
       case PrayerEntry(:final prayers, :final late):
         await _prayers(context, prayers.isEmpty ? [null] : prayers, late: late);
     }
-    return true;
   }
 
   /// Logs each prayer on the date its latest window belongs to (Isha at

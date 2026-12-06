@@ -1,9 +1,11 @@
 import 'package:get_it/get_it.dart';
 
+import '../../core/router/quick_log.dart';
 import '../../core/storage/local_store.dart';
 import '../../core/sync/sync_queue.dart';
 import '../auth/domain/auth_repository.dart';
 import '../notifications/domain/notification_scheduler.dart';
+import '../quick_entry/domain/entry_interpreter.dart';
 import '../week/domain/ai_review_service.dart';
 import 'data/demo_auth_repository.dart';
 import 'data/demo_sync_remote.dart';
@@ -30,5 +32,7 @@ void registerDemoOverrides(GetIt sl) {
     ..unregister<NotificationScheduler>()
     ..registerLazySingleton<NotificationScheduler>(NoopNotificationScheduler.new)
     // No AI calls in the demo (the screenshots / offline build).
-    ..unregister<AiReviewService>();
+    ..unregister<AiReviewService>()
+    ..unregister<EntryInterpreter>();
+  if (sl.isRegistered<QuickLogRegistry>()) sl<QuickLogRegistry>().entryFallback = false;
 }
