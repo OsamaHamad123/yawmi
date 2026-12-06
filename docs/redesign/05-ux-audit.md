@@ -25,10 +25,10 @@ Flow:
 - [x] Week item status: long-press = done, no silent wrap done → todo (`item_status.dart:8`).
 - [x] Wake tile stays until filled; "usual time" chip (`today_cubit.dart:282`, `time_sheet.dart:83`).
 - [x] Focus goal pre-filled with today's main task (`focus_setup_view.dart:64`).
-- [ ] Widget +page and gym save in the background like prayers (`DaabWidgets.kt:79-81`).
-- [ ] One home per destination: monthly review (`week_page.dart:87,124`, `stats_page.dart:100`),
+- [x] Widget +page and gym save in the background like prayers (`DaabWidgets.kt:79-81`).
+- [x] One home per destination: monthly review (`week_page.dart:87,124`, `stats_page.dart:100`),
       settings only from Today; push `/roadmap` instead of `go` (`week_page.dart:115`).
-- [ ] Morning/evening notification times editable; wind-down = bedtime − 1h.
+- [x] Morning/evening notification times editable; wind-down = bedtime − 1h.
 
 Accessibility:
 - [x] Tokens `accentStroke` (light ~#A86F12) and `outlineStrong` (~#8F8A80): light amber is
@@ -39,36 +39,36 @@ Accessibility:
 - [x] Check-in back arrow direction in RTL (`checkin_page.dart:62`), verify on device.
 - [x] `DsHabitTile` `toggled: done` (not null); "now" in the label when highlighted.
 - [x] `ExcludeSemantics` on the quick-log nav icon (`home_shell.dart:116`).
-- [ ] Gym tile text value in title style, not display numerals; number separators on Money.
+- [x] Gym tile text value in title style, not display numerals; number separators on Money.
 
 ## Wave B: Today rework + flexibility (M, ~1 week)
-- [ ] **Today budget**: NowCard → prayers → max 6 habit tiles → one-line expense row.
+- [x] **Today budget**: NowCard → prayers → max 6 habit tiles → one-line expense row.
       Main task + reflection move to the evening ritual; Ramadan replaces a tile, not a card.
-- [ ] **Three-state tiles** (empty / partial ring / goal met fill) for habits, chips, prayers
+- [x] **Three-state tiles** (empty / partial ring / goal met fill) for habits, chips, prayers
       (`habit_grid.dart:82,151,174` mark "done" at > 0).
-- [ ] **Tile visibility**: auto (phase) / always / hidden, device-only setting.
-- [ ] **Day mode** on `days` (normal / light / travel / sick / off): scaled targets, streaks
+- [x] **Tile visibility**: auto (phase) / always / hidden, device-only setting.
+- [x] **Day mode** on `days` (normal / light / travel / sick / off): scaled targets, streaks
       and anti-nag pause, travel hint. Needs a new migration (`day_mode` column).
-- [ ] **Smarter expense sheet**: 3 "usual" one-tap buttons by time of day, categories sorted
+- [x] **Smarter expense sheet**: 3 "usual" one-tap buttons by time of day, categories sorted
       by use, remember last currency, category labels/hide on device.
-- [ ] **Quran tap = your usual session size** (mode of last 7 days), "+٥ بدل؟" in the toast.
-- [ ] **Notification actions**: wind-down "رايح أنام", 21:30 nudge "+صفحة" / "صليت".
-- [ ] **Progress screen segments**: ملخّص · الجسم · السنة, period toggle pinned.
-- [ ] **`DsScreen` scaffold** + one primary button per screen; guardrail catches raw
+- [x] **Quran tap = your usual session size** (mode of last 7 days), "+٥ بدل؟" in the toast.
+- [x] **Notification actions**: wind-down "رايح أنام", 21:30 nudge "+صفحة" / "صليت".
+- [x] **Progress screen segments**: ملخّص · الجسم · السنة, period toggle pinned.
+- [x] **`DsScreen` scaffold** + one primary button per screen; guardrail catches raw
       `SizedBox`/`EdgeInsets` numbers and `GestureDetector(` outside the design system.
-- [ ] **Heatmap a11y**: per-week semantics or list view, live-region summary, legend text.
-- [ ] **Screen sweep test** at text scale 1.0 / 1.3 / 2.0, light + dark, + `meetsGuideline`.
-- [ ] Settings regrouped: الحساب → أهدافي → اليوم → الصلاة → التنبيهات → رمضان → الفلوس → البيانات.
+- [x] **Heatmap a11y**: per-week semantics or list view, live-region summary, legend text.
+- [x] **Screen sweep test** at text scale 1.0 / 1.3 / 2.0, light + dark, + `meetsGuideline`.
+- [x] Settings regrouped: الحساب → أهدافي → اليوم → الصلاة → التنبيهات → رمضان → الفلوس → البيانات.
 
 ## Wave C: big bets (L, pick after real use)
-- [ ] **Nightly 30-second catch-up**: swipe-card stack of everything unlogged today
+- [x] **Nightly 30-second catch-up**: swipe-card stack of everything unlogged today
       (opened by the 21:30 nudge).
-- [ ] **One-line entry**: "قهوة ٤٥", "٥ صفحات", "صحيت ٦" parsed on device; voice feeds the same field.
-- [ ] **Detect, then confirm**: wake from first unlock after Fajr, sleep from last screen-off,
-      shown as one-tap chips in the NowCard.
-- [ ] Prayer: current location (one-time GPS), selectable method, "مسافر؟" on timezone change.
-- [ ] Custom habits: weekdays bitmask (e.g. Friday al-Kahf), numeric target, cap 5.
-- [ ] Ramadan profile with its own brief / wind-down / bedtime; day boundary hour as a setting.
+- [x] **One-line entry**: "قهوة ٤٥", "٥ صفحات", "صحيت ٦" parsed on device. *Voice: not yet (needs a speech plugin).*
+- [x] **Detect, then confirm**: wake from the first app open after Fajr as a one-tap NowCard chip.
+      *Sleep from last screen-off: not yet (needs native code).*
+- [x] Prayer: selectable method, ~55 cities + custom coordinates, "مسافر؟" on timezone change. *GPS: not yet (needs a location plugin).*
+- [x] Custom habits: weekdays bitmask (e.g. Friday al-Kahf), numeric target, cap 5.
+- [x] Ramadan profile with its own brief / wind-down / bedtime; day boundary hour as a setting.
 
 ## Keep opinionated (do not make configurable)
 Sunday week start and the Thursday–Saturday check-in window (Claude's Friday review depends on

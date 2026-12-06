@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
+import '../../../money/presentation/widgets/expense_categories_settings.dart';
 import '../../../money/presentation/widgets/limits_sheet.dart';
 import '../../../money/presentation/widgets/money_format.dart';
 import '../../../money/presentation/widgets/rate_sheet.dart';
@@ -134,6 +135,8 @@ class MoneySection extends StatelessWidget {
           value: SettingsStrings.limitsCount(state.limits.length),
           onTap: () => _limits(context),
         ),
+        // Rename / hide expense categories (device-only).
+        const ExpenseCategoriesSettingsRow(),
       ],
     );
   }

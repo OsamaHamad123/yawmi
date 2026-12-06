@@ -18,17 +18,18 @@ _RoadmapItem _$RoadmapItemFromJson(Map<String, dynamic> json) => _RoadmapItem(
   sort: (json['sort'] as num?)?.toInt() ?? 0,
 );
 
-Map<String, dynamic> _$RoadmapItemToJson(_RoadmapItem instance) => <String, dynamic>{
-  'id': instance.id,
-  'area_id': instance.areaId,
-  'kind': _$RoadmapKindEnumMap[instance.kind]!,
-  'period': instance.period,
-  'title': instance.title,
-  'how': instance.how,
-  'done_criteria': instance.doneCriteria,
-  'extra': instance.extra,
-  'sort': instance.sort,
-};
+Map<String, dynamic> _$RoadmapItemToJson(_RoadmapItem instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'area_id': instance.areaId,
+      'kind': _$RoadmapKindEnumMap[instance.kind]!,
+      'period': instance.period,
+      'title': instance.title,
+      'how': instance.how,
+      'done_criteria': instance.doneCriteria,
+      'extra': instance.extra,
+      'sort': instance.sort,
+    };
 
 const _$RoadmapKindEnumMap = {
   RoadmapKind.week: 'week',

@@ -7,6 +7,7 @@ import '../../../core/l10n/strings_ar.dart';
 import '../../habits/presentation/widgets/custom_habits_settings_section.dart';
 import '../../onboarding/presentation/settings/targets_settings_section.dart';
 import '../../ramadan/presentation/ramadan_settings_section.dart';
+import '../../today/presentation/settings/today_tiles_settings_section.dart';
 import 'settings_cubit.dart';
 import 'settings_state.dart';
 import 'sync_cubit.dart';
@@ -70,8 +71,7 @@ class SettingsView extends StatelessWidget {
             ds.space.x8,
           ),
           // Order (UX audit wave B): account, goals, the day, prayer,
-          // notifications, Ramadan, money, data/privacy. Sections owned by
-          // other workstreams are mounted at the marked slots at merge time.
+          // notifications, Ramadan, money, data/privacy.
           children: [
             // الحساب
             const AccountSection(),
@@ -79,18 +79,16 @@ class SettingsView extends StatelessWidget {
             const TargetsSettingsSection(),
             // اليوم
             ProgramSection(programStart: state.profile.programStart),
-            // WS1 mounts here: const TodayTilesSettingsSection(),
+            const TodayTilesSettingsSection(),
             const CustomHabitsSettingsSection(),
             // الصلاة
             PrayerSection(cityId: state.profile.city),
-            // WS5 mounts here: prayer method / location settings.
             // التنبيهات
             NotificationsSection(prefs: state.prefs),
             // رمضان
             const RamadanSettingsSection(),
             // الفلوس
             MoneySection(state: state),
-            // WS2 mounts here: money category settings.
             // البيانات والخصوصية
             DataSection(exporting: state.exporting),
             const PrivacySection(),

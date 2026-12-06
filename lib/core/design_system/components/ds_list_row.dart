@@ -96,7 +96,13 @@ class DsListRow extends StatelessWidget {
                 ),
                 if (trailingText != null) ...[
                   SizedBox(width: ds.space.x3),
-                  Text(trailingText!, style: ds.type.numeric(ds.type.label)),
+                  // Capped at 40% of the row: at 2x text a long amount wraps
+                  // instead of pushing the row past its edge, and at 1x it
+                  // still sits right at the edge (no flex slot).
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+                    child: Text(trailingText!, style: ds.type.numeric(ds.type.label)),
+                  ),
                 ],
                 if (trailing != null) ...[SizedBox(width: ds.space.x2), trailing!],
               ],

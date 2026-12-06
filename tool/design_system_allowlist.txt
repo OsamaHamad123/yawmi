@@ -6,3 +6,4 @@
 #
 # Keep this list short: fix a file, then delete its line (a line for a
 # file that no longer exists fails the check).
+lib/features/catch_up/presentation/catch_up_card.dart gesture-detector  # swipe pan; every swipe also has a visible button and a TalkBack action
