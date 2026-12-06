@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yawmi/core/models/money_enums.dart';
 import 'package:yawmi/core/prayer/prayer_times_service.dart';
-import 'package:yawmi/features/quick_entry/data/supabase_entry_interpreter.dart';
+import 'package:yawmi/features/quick_entry/data/entry_json.dart';
 import 'package:yawmi/features/quick_entry/domain/quick_entry.dart';
 
 Map<String, Object?> _e(String kind, [Map<String, Object?> fields = const {}]) => {
@@ -18,8 +18,7 @@ Map<String, Object?> _e(String kind, [Map<String, Object?> fields = const {}]) =
 };
 
 void main() {
-  List<QuickEntry>? parse(List<Object?> entries) =>
-      SupabaseEntryInterpreter.parse({'entries': entries});
+  List<QuickEntry>? parse(List<Object?> entries) => EntryJson.parse({'entries': entries});
 
   test('maps every kind', () {
     expect(
@@ -85,8 +84,8 @@ void main() {
   });
 
   test('a malformed answer is a failure, not an empty list', () {
-    expect(SupabaseEntryInterpreter.parse(null), isNull);
-    expect(SupabaseEntryInterpreter.parse({'error': 'x'}), isNull);
-    expect(SupabaseEntryInterpreter.parse({'entries': <Object?>[]}), isEmpty);
+    expect(EntryJson.parse(null), isNull);
+    expect(EntryJson.parse({'error': 'x'}), isNull);
+    expect(EntryJson.parse({'entries': <Object?>[]}), isEmpty);
   });
 }

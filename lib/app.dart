@@ -16,6 +16,7 @@ import 'features/app_lock/presentation/app_lock_gate.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/demo/presentation/demo_badge.dart';
 import 'features/onboarding/domain/onboarding_repository.dart';
+import 'features/quick_entry/quick_entry_injection.dart';
 
 class YawmiApp extends StatefulWidget {
   const YawmiApp({super.key});
@@ -36,6 +37,7 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    applyClaudeInbox(sl);
   }
 
   @override
@@ -49,7 +51,10 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
   // force: skip any backoff wait; the network has likely changed meanwhile.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(sl<SyncQueue>().flush(force: true));
+    if (state != AppLifecycleState.resumed) return;
+    unawaited(sl<SyncQueue>().flush(force: true));
+    // Lines Claude read while the app was away (free-text entry).
+    applyClaudeInbox(sl);
   }
 
   @override

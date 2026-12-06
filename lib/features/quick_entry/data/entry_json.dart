@@ -1,37 +1,13 @@
-import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../core/models/money_enums.dart';
 import '../../../core/prayer/prayer_times_service.dart';
-import '../domain/entry_interpreter.dart';
 import '../domain/quick_entry.dart';
 
-/// Calls the `parse-entry` Edge Function (Claude) as the signed-in user.
-/// The function only reads the line; saving stays on the app's normal path.
-class SupabaseEntryInterpreter implements EntryInterpreter {
-  SupabaseEntryInterpreter(this._client);
-
-  final SupabaseClient _client;
-  static const _function = 'parse-entry';
-
-  @override
-  Future<List<QuickEntry>?> interpret(String text, {required DateTime now}) async {
-    try {
-      final res = await _client.functions.invoke(
-        _function,
-        body: {'text': text, 'now': now.toIso8601String()},
-      );
-      return parse(res.data);
-    } catch (e) {
-      debugPrint('parse-entry failed: $e');
-      return null;
-    }
-  }
-
+/// Log actions Claude wrote for a free-text line (`entry_inbox.entries`),
+/// read back into [QuickEntry] values.
+abstract final class EntryJson {
   /// `{entries: [{kind, amount, currency, category, note, pages, time,
   /// prayers, late}]}` -> entries. Anything malformed is dropped, so a bad
   /// answer can only log less, never something wrong.
-  @visibleForTesting
   static List<QuickEntry>? parse(Object? data) {
     if (data is! Map || data['entries'] is! List) return null;
     return [

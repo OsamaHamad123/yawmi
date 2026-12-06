@@ -513,6 +513,18 @@ class TodayCubit extends Cubit<TodayState> {
   /// whose time is in now. Logs it on the date it belongs to (Isha at 00:30
   /// goes to yesterday).
   Future<PrayerLogResult> logPrayerNow([Prayer? prayer]) async {
+    final window = prayerWindow(prayer);
+    final current = Dates.key(window.date) == Dates.key(state.date)
+        ? state.day
+        : _days.cachedDay(window.date);
+    if (_isLogged(current, window.prayer)) return (window: window, alreadyLogged: true);
+    await setPrayer(window.prayer, done: true, on: window.date);
+    return (window: window, alreadyLogged: false);
+  }
+
+  /// The window [prayer] (null = the one whose time is in now) falls in,
+  /// without logging it: which prayer and which date's row.
+  PrayerWindow prayerWindow([Prayer? prayer]) {
     final now = _clock();
     final day = Dates.dateOnly(now);
     final yesterday = _timesOn(Dates.addDays(day, -1));
@@ -532,12 +544,7 @@ class TodayCubit extends Cubit<TodayState> {
             today: today,
             tomorrowFajr: tomorrowFajr,
           );
-    final current = Dates.key(window.date) == Dates.key(state.date)
-        ? state.day
-        : _days.cachedDay(window.date);
-    if (_isLogged(current, window.prayer)) return (window: window, alreadyLogged: true);
-    await setPrayer(window.prayer, done: true, on: window.date);
-    return (window: window, alreadyLogged: false);
+    return window;
   }
 
   Future<void> setQuran(int pages, {DateTime? on}) => _quranTo(on, (_) => pages);
