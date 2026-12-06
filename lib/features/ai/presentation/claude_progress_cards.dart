@@ -40,7 +40,7 @@ class ClaudeProgressCards extends StatelessWidget {
                 title: AiStrings.askTitle,
                 subtitle: unread > 0 ? AiStrings.unread(unread) : AiStrings.askEntry,
                 leadingIcon: DsIcons.chatCircleDots,
-                trailing: const DsIcon(DsIcons.caretLeft, size: 20),
+                trailing: const DsIcon(DsIcons.caretRight, size: 20),
                 onTap: () => context.push(Routes.ask),
               ),
             ),

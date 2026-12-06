@@ -65,7 +65,7 @@ class _AskDaabPageState extends State<AskDaabPage> {
                 minLines: 1,
                 maxLines: 4,
                 textInputAction: TextInputAction.send,
-                decoration: const InputDecoration(hintText: AiStrings.askHint),
+                decoration: const InputDecoration(hintText: AiStrings.askHint, counterText: ''),
                 onSubmitted: (_) => unawaited(_send()),
               ),
               SizedBox(height: ds.space.x2),
