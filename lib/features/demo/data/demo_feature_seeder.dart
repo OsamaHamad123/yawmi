@@ -15,10 +15,14 @@ import '../../week/data/supabase_week_focus_repository.dart';
 import '../../week/domain/week_focus.dart';
 import '../../weekly_log/data/supabase_weekly_log_repository.dart';
 import '../../weekly_log/domain/weekly_log_models.dart';
+import '../../work_hours/data/local_work_timer_store.dart';
+import '../../work_hours/data/supabase_work_hours_repository.dart';
+import '../../work_hours/domain/work_client.dart';
+import '../../work_hours/domain/work_session.dart';
 import 'demo_auth_repository.dart';
 
 /// The newer features' demo data (khatma, hifz, own habits, weekly log,
-/// week focus, receivables, subscriptions), split from [DemoSeeder] to keep
+/// week focus, receivables, subscriptions, client hours), split from [DemoSeeder] to keep
 /// both files small. Same rules: fictional, deterministic, written with the
 /// real models' `toJson` into the boxes / keys the repositories read.
 class DemoFeatureSeeder {
@@ -50,6 +54,7 @@ class DemoFeatureSeeder {
     await _seedWeeklyLog();
     await _seedWeekFocus();
     await _seedMoneyPlan();
+    await _seedWorkHours();
   }
 
   // ----------------------------------------------------------------- quran
@@ -238,5 +243,50 @@ class DemoFeatureSeeder {
         createdAt: created,
       ).toJson(),
     });
+  }
+
+  // ------------------------------------------------------------ work hours
+
+  /// Two hourly clients, three weeks of Sunday..Thursday sessions (the
+  /// oldest week already invoiced) and a timer that has been running for
+  /// 1h35m, so the Today card shows it live.
+  Future<void> _seedWorkHours() async {
+    const clients = [
+      ('demo-client-0', 'متجر إلكتروني', 15.0),
+      ('demo-client-1', 'تطبيق حجوزات', 20.0),
+    ];
+    await _store.putAll(SupabaseWorkHoursRepository.clientsTable, {
+      for (final (id, name, rate) in clients)
+        id: WorkClient(
+          id: id,
+          userId: _uid,
+          name: name,
+          hourlyRate: rate,
+          createdAt: created,
+        ).toJson(),
+    });
+
+    final sessions = <String, Map<String, dynamic>>{};
+    for (var d = 21; d >= 1; d--) {
+      final date = Dates.addDays(today, -d);
+      if (date.weekday == DateTime.friday || date.weekday == DateTime.saturday) continue;
+      for (var c = 0; c < clients.length; c++) {
+        if (_rnd.nextInt(3) == 0) continue;
+        final id = 'demo-session-$d-$c';
+        sessions[id] = WorkSession(
+          id: id,
+          userId: _uid,
+          clientId: clients[c].$1,
+          date: date,
+          minutes: 60 + 15 * _rnd.nextInt(13),
+          billedAt: d > 14 ? Dates.addDays(today, -14) : null,
+          createdAt: date,
+        ).toJson();
+      }
+    }
+    await _store.putAll(SupabaseWorkHoursRepository.sessionsTable, sessions);
+
+    await LocalWorkTimerStore(_store)
+        .start(clients.first.$1, DateTime.now().subtract(const Duration(hours: 1, minutes: 35)));
   }
 }

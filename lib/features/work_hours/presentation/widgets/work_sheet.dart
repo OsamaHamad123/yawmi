@@ -125,7 +125,7 @@ class _WorkSheetBody extends StatelessWidget {
                   key: ValueKey('work-session-${r.id}'),
                   deleteKey: ValueKey('work-session-delete-${r.id}'),
                   title: WorkStrings.sessionLine(s.clientById(r.clientId)?.name ?? '—', r.minutes),
-                  subtitle: Dates.key(r.date),
+                  subtitle: WorkStrings.sessionDate(r.date),
                   trailingText: r.billed ? WorkStrings.billed : null,
                   deleteLabel: WorkStrings.deleteSession,
                   onDelete: () => unawaited(cubit.deleteSession(r.id)),

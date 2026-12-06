@@ -1,7 +1,11 @@
 import 'digits.dart';
+import 'quran_strings.dart';
 
 /// Arabic strings for client hours and outreach (plan v3).
 abstract final class WorkStrings {
+  /// "٣ ديسمبر" under a session in the recent list.
+  static String sessionDate(DateTime d) => QuranStrings.shortDate(d);
+
   static const title = 'الشغل';
   static const today = 'الشغل اليوم';
   static const noClient = 'ضيف عميلك وابدأ عدّ الساعات';

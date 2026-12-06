@@ -59,6 +59,7 @@ env/*.json
 docs/CONTEXT.md
 CLAUDE.local.md
 docs/roadmaps/
+docs/upwork/
 KICKOFF.txt
 supabase/migrations/*_seed_roadmap*.sql
 *.iml

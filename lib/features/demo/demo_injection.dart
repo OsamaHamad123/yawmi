@@ -10,6 +10,7 @@ import '../notifications/domain/notification_scheduler.dart';
 import '../quick_entry/domain/entry_inbox.dart';
 import '../quick_entry/presentation/inbox_applier.dart';
 import '../week/domain/ai_review_service.dart';
+import '../work_hours/domain/work_timer_notifier.dart';
 import 'data/demo_auth_repository.dart';
 import 'data/demo_sync_remote.dart';
 
@@ -34,6 +35,8 @@ void registerDemoOverrides(GetIt sl) {
     )
     ..unregister<NotificationScheduler>()
     ..registerLazySingleton<NotificationScheduler>(NoopNotificationScheduler.new)
+    ..unregister<WorkTimerNotifier>()
+    ..registerLazySingleton<WorkTimerNotifier>(() => const NoopWorkTimerNotifier())
     // No AI calls in the demo (the screenshots / offline build).
     ..unregister<AiReviewService>()
     ..unregister<EntryInbox>()
