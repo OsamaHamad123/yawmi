@@ -57,7 +57,12 @@ class _FakeNotifier implements WorkTimerNotifier {
   Future<void> clear() async => calls.add('clear');
 
   @override
-  Future<void> showSaved(int minutes) async => calls.add('saved:$minutes');
+  Future<void> showPaused({required String client, required int minutes}) async =>
+      calls.add('paused:$minutes');
+
+  @override
+  Future<void> showSaved(int minutes, {bool capped = false}) async =>
+      calls.add('saved:$minutes${capped ? ':capped' : ''}');
 }
 
 class _FakeTimer implements WorkTimerStore {
@@ -71,6 +76,22 @@ class _FakeTimer implements WorkTimerStore {
       value = (clientId: clientId, startedAt: at);
 
   DateTime? stopped;
+  DateTime? pausedSince;
+
+  @override
+  DateTime? pausedAt() => pausedSince;
+
+  @override
+  Future<void> pause(DateTime at) async => pausedSince ??= at;
+
+  @override
+  Future<void> resume(DateTime at) async {
+    final v = value;
+    final p = pausedSince;
+    if (v == null || p == null) return;
+    value = (clientId: v.clientId, startedAt: v.startedAt.add(at.difference(p)));
+    pausedSince = null;
+  }
 
   @override
   DateTime? stoppedAt() => stopped;
@@ -82,6 +103,7 @@ class _FakeTimer implements WorkTimerStore {
   Future<void> clear() async {
     value = null;
     stopped = null;
+    pausedSince = null;
   }
 }
 
@@ -143,7 +165,7 @@ void main() {
       final t = DateTime(2026, 12, 6, 10);
       expect(WorkSummary.timerMinutes(t, t), 1);
       expect(WorkSummary.timerMinutes(t, t.add(const Duration(minutes: 95))), 95);
-      expect(WorkSummary.timerMinutes(t, t.add(const Duration(days: 2))), 1440);
+      expect(WorkSummary.timerMinutes(t, t.add(const Duration(days: 2))), 480); // the 8h cap
     });
 
     test('unloggedClient: the first active client, unless hours or a timer exist', () {
@@ -250,6 +272,29 @@ void main() {
       expect(s.date, dec6);
       expect(timer.read(), isNull);
       expect(timer.stoppedAt(), isNull);
+    });
+
+    test('a break leaves its time out; a stop during a break ends at the break', () async {
+      await actions.start('a');
+      now = now.add(const Duration(minutes: 30));
+      await actions.pause();
+      expect(notifier.calls.last, 'paused:30');
+      now = now.add(const Duration(minutes: 20)); // the break
+      await actions.resume();
+      expect(notifier.calls.last, startsWith('running:'));
+      now = now.add(const Duration(minutes: 10));
+      await actions.pause();
+      now = now.add(const Duration(hours: 1)); // stopped while on the break
+      final s = await actions.stop(confirm: true);
+      expect(s!.minutes, 40);
+      expect(notifier.calls.last, 'saved:40');
+    });
+
+    test('a forgotten timer saves the 8-hour cap and says so', () async {
+      await actions.start('a');
+      final s = await actions.stop(at: now.add(const Duration(hours: 14)), confirm: true);
+      expect(s!.minutes, 480);
+      expect(notifier.calls.last, 'saved:480:capped');
     });
 
     test('settle: a timer still running gets its notification back', () async {

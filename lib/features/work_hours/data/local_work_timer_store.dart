@@ -13,6 +13,9 @@ class LocalWorkTimerStore implements WorkTimerStore {
   /// ISO time the notification's stop button was pressed (app closed).
   static const stopKey = 'work.timer.stop';
 
+  /// ISO time the running timer was paused.
+  static const pauseKey = 'work.timer.pause';
+
   @override
   ({String clientId, DateTime startedAt})? read() {
     final raw = _store.getString(key);
@@ -35,8 +38,28 @@ class LocalWorkTimerStore implements WorkTimerStore {
   Future<void> markStopped(DateTime at) => _store.setString(stopKey, at.toUtc().toIso8601String());
 
   @override
+  DateTime? pausedAt() => DateTime.tryParse(_store.getString(pauseKey) ?? '')?.toLocal();
+
+  @override
+  Future<void> pause(DateTime at) async {
+    if (read() == null || pausedAt() != null) return;
+    await _store.setString(pauseKey, at.toUtc().toIso8601String());
+  }
+
+  @override
+  Future<void> resume(DateTime at) async {
+    final t = read();
+    final paused = pausedAt();
+    if (t == null || paused == null) return;
+    final pause = at.difference(paused);
+    await start(t.clientId, t.startedAt.add(pause.isNegative ? Duration.zero : pause));
+    await _store.delete('settings', pauseKey);
+  }
+
+  @override
   Future<void> clear() async {
     await _store.delete('settings', key);
     await _store.delete('settings', stopKey);
+    await _store.delete('settings', pauseKey);
   }
 }

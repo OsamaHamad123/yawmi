@@ -18,6 +18,7 @@ class WorkState extends Equatable {
     this.sessions = const [],
     this.timerClientId,
     this.timerStartedAt,
+    this.timerPausedAt,
   });
 
   /// Active clients, oldest first (the first is the default pick).
@@ -28,7 +29,12 @@ class WorkState extends Equatable {
   final String? timerClientId;
   final DateTime? timerStartedAt;
 
+  /// On a break (from the notification); still [running].
+  final DateTime? timerPausedAt;
+
   bool get running => timerClientId != null && timerStartedAt != null;
+
+  bool get paused => running && timerPausedAt != null;
 
   WorkClient? clientById(String? id) {
     for (final c in clients) {
@@ -42,7 +48,7 @@ class WorkState extends Equatable {
   int minutesOn(DateTime day) => WorkSummary.minutesOn(sessions, day);
 
   @override
-  List<Object?> get props => [clients, sessions, timerClientId, timerStartedAt];
+  List<Object?> get props => [clients, sessions, timerClientId, timerStartedAt, timerPausedAt];
 }
 
 /// Client hours (plan v3): a start/stop timer, forgotten hours added by
@@ -54,7 +60,10 @@ class WorkCubit extends Cubit<WorkState> {
     DateTime Function()? now,
     Future<void> Function(DateTime day)? onLogged,
     WorkTimerNotifier notifier = const NoopWorkTimerNotifier(),
-  }) : _actions = WorkTimerActions(_repo, _timer, notifier: notifier, now: now, onLogged: onLogged),
+    WorkTimerActions? actions,
+  }) : _actions =
+           actions ??
+           WorkTimerActions(_repo, _timer, notifier: notifier, now: now, onLogged: onLogged),
        super(const WorkState());
 
   final WorkHoursRepository _repo;
@@ -62,12 +71,15 @@ class WorkCubit extends Cubit<WorkState> {
   final WorkTimerActions _actions;
   static const _uuid = Uuid();
   StreamSubscription<void>? _sub;
+  StreamSubscription<void>? _timerSub;
 
   Future<void> load() async {
     // A stop pressed in the notification while the app was closed.
     await _actions.settle();
     _emitCache();
     _sub ??= _repo.changes.listen((_) => _emitCache());
+    // A break or stop pressed in the notification.
+    _timerSub ??= _actions.changes.listen((_) => _emitCache());
     await _repo.refresh();
     _emitCache();
   }
@@ -81,6 +93,7 @@ class WorkCubit extends Cubit<WorkState> {
         sessions: _repo.cachedSessions(),
         timerClientId: t?.clientId,
         timerStartedAt: t?.startedAt,
+        timerPausedAt: t == null ? null : _timer.pausedAt(),
       ),
     );
   }
@@ -128,6 +141,10 @@ class WorkCubit extends Cubit<WorkState> {
     return s;
   }
 
+  Future<void> pause() => _actions.pause();
+
+  Future<void> resume() => _actions.resume();
+
   /// Drops the running timer without saving (started by mistake).
   Future<void> discardTimer() async {
     await _actions.discard();
@@ -167,6 +184,7 @@ class WorkCubit extends Cubit<WorkState> {
   @override
   Future<void> close() async {
     await _sub?.cancel();
+    await _timerSub?.cancel();
     return super.close();
   }
 }

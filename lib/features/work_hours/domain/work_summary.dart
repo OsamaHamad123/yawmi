@@ -56,8 +56,12 @@ abstract final class WorkSummary {
     return null;
   }
 
+  /// The longest a timer counts: a timer left running past this was almost
+  /// surely forgotten, so a stop saves this much and says so.
+  static const timerCapMinutes = 8 * 60;
+
   /// Minutes between [start] and [end], clamped to a valid session
   /// (at least 1, at most a day).
   static int timerMinutes(DateTime start, DateTime end) =>
-      end.difference(start).inMinutes.clamp(1, WorkSession.maxMinutes);
+      end.difference(start).inMinutes.clamp(1, timerCapMinutes);
 }

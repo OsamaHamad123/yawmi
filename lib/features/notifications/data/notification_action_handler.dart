@@ -24,11 +24,12 @@ class NotificationActionHandler {
     required this._scheduler,
     required LocalStore store,
     this._prayerTimes,
-    this._onWorkStop,
+    this._onWorkAction,
   }) : _marks = PrayerMarkStore(store);
 
-  /// The work timer's notification stop button, while the app runs.
-  final Future<void> Function(DateTime at)? _onWorkStop;
+  /// The work timer's notification buttons, while the app runs: the action
+  /// id (`LocalWorkTimerNotifier.actionIds`) and when it was pressed.
+  final Future<void> Function(String id, DateTime at)? _onWorkAction;
 
   final DayRepository _days;
   final NotificationScheduler _scheduler;
@@ -90,11 +91,12 @@ class NotificationActionHandler {
         if (action == null) return true; // Malformed: nothing to retry.
         await apply(action);
         return true;
-      case WorkTimerMessages.stop:
+      case WorkTimerMessages.action:
+        final run = _onWorkAction;
+        final id = message[WorkTimerMessages.id];
+        if (run == null || id is! String) return false;
         final at = DateTime.tryParse('${message[WorkTimerMessages.at]}')?.toLocal();
-        final stop = _onWorkStop;
-        if (stop == null) return false;
-        await stop(at ?? DateTime.now());
+        await run(id, at ?? DateTime.now());
         return true;
       default:
         return false;

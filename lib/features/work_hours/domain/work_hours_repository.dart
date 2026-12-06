@@ -36,6 +36,15 @@ abstract interface class WorkTimerStore {
 
   Future<void> markStopped(DateTime at);
 
+  /// When the running timer was paused (a break); null = counting.
+  DateTime? pausedAt();
+
+  Future<void> pause(DateTime at);
+
+  /// Ends a break: the start moves forward by the break's length, so the
+  /// elapsed time (and Android's chronometer) leaves the break out.
+  Future<void> resume(DateTime at);
+
   /// Clears the timer and any pending stop.
   Future<void> clear();
 }

@@ -51,11 +51,24 @@ abstract final class WorkStrings {
   static const channelRunning = 'عدّاد الشغل';
   static const channelRunningDesc = 'تنبيه ثابت وإنت شغّال على عميل، فيه زر توقّف منه';
   static String notifRunningTitle(String client) => 'شغّال على $client';
-  static const notifRunningBody = 'لما تخلص، وقّف من هون';
+  static const notifRunningBody = 'العدّاد ماشي. لما تخلص، وقّف من هون';
+  static String notifPausedTitle(String client) => 'استراحة · $client';
+  static String notifPausedBody(int minutes) => 'اشتغلت ${hm(minutes)} ساعة لهلأ';
   static const notifStop = 'وقّف وسجّل';
+  static const notifPause = 'استراحة';
+  static const notifResume = 'كمّل';
   static String notifCheckTitle(String client) => 'لسا شغّال على $client؟';
-  static const notifCheckBody = 'صارلك ساعتين. إذا خلصت، وقّف العدّاد';
+  static String notifCheckBody(int hours) => switch (hours) {
+    2 => 'صارلك ساعتين. إذا خلصت، وقّف العدّاد',
+    _ => 'صارلك ${arNum(hours)} ساعات. إذا خلصت، وقّف العدّاد',
+  };
+  static const notifCapTitle = 'العدّاد وصل ٨ ساعات';
+  static const notifCapBody = 'أكتر من هيك ما بينحسب. وقّفه، وإذا اشتغلت أقل احذف الجلسة وضيف الوقت الصح';
   static String notifSaved(int minutes) => 'انحفظ ${hm(minutes)} ساعة';
+  static const notifSavedCapped = 'انحفظ ٨ ساعات، الحد الأعلى للعدّاد. إذا اشتغلت أقل عدّلها من التطبيق';
+  static const paused = 'استراحة';
+  static const resume = 'كمّل الشغل';
+  static String pausedFor(String client, int minutes) => 'استراحة · $client · ${hm(minutes)}';
 
   // 21:30 nudge
   static String nudgeLine(String client) => 'اشتغلت على $client اليوم؟';

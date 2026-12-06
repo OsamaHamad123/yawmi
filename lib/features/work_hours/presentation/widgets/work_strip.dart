@@ -58,8 +58,9 @@ class _WorkStripState extends State<WorkStrip> {
     }
   }
 
-  Future<void> _toggleTimer(WorkCubit cubit) async {
+  Future<void> _toggleTimer(WorkCubit cubit, {bool stop = false}) async {
     final s = cubit.state;
+    if (s.paused && !stop) return cubit.resume();
     if (s.running) {
       final session = await cubit.stop();
       if (session == null || !mounted) return;
@@ -81,10 +82,14 @@ class _WorkStripState extends State<WorkStrip> {
       builder: (context, s) {
         final cubit = context.read<WorkCubit>();
         final running = widget.live && s.running;
-        _syncTick(running);
+        final paused = running && s.paused;
+        _syncTick(running && !paused);
         final minutes = s.minutesOn(widget.date);
         final String subtitle;
-        if (running) {
+        if (paused) {
+          final worked = WorkSummary.timerMinutes(s.timerStartedAt!, s.timerPausedAt!);
+          subtitle = WorkStrings.pausedFor(s.clientById(s.timerClientId)?.name ?? '', worked);
+        } else if (running) {
           final elapsed = WorkSummary.timerMinutes(s.timerStartedAt!, widget.now());
           subtitle = WorkStrings.runningFor(s.clientById(s.timerClientId)?.name ?? '', elapsed);
         } else if (s.clients.isEmpty) {
@@ -113,11 +118,23 @@ class _WorkStripState extends State<WorkStrip> {
                       onTap: () => showWorkSheet(context, cubit),
                     ),
                   ),
+                  // On a break (from the notification): play resumes, and a
+                  // separate stop saves what was worked before it.
+                  if (paused)
+                    DsIconButton(
+                      key: const ValueKey('work-timer-stop'),
+                      icon: DsIconsFill.check,
+                      semanticLabel: WorkStrings.stop,
+                      haptic: DsHaptic.log,
+                      onPressed: () => unawaited(_toggleTimer(cubit, stop: true)),
+                    ),
                   if (widget.live)
                     DsIconButton(
                       key: const ValueKey('work-timer'),
-                      icon: running ? DsIconsFill.pause : DsIconsFill.play,
-                      semanticLabel: running ? WorkStrings.stop : WorkStrings.start,
+                      icon: running && !paused ? DsIconsFill.pause : DsIconsFill.play,
+                      semanticLabel: paused
+                          ? WorkStrings.resume
+                          : (running ? WorkStrings.stop : WorkStrings.start),
                       variant: running ? DsIconButtonVariant.filled : DsIconButtonVariant.tonal,
                       haptic: DsHaptic.log,
                       onPressed: () => unawaited(_toggleTimer(cubit)),

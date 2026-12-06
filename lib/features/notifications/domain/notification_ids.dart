@@ -38,10 +38,13 @@ abstract final class NotificationIds {
   static const focusRunning = 6000;
   static const focusDone = 6001;
 
-  /// Client-hours timer (features/work_hours): the ongoing "working on X"
-  /// notification and its 2-hour "still working?" check.
+  /// Client-hours timer (features/work_hours), 6100..6119: the ongoing
+  /// "working on X" notification, the hourly "still working?" check of
+  /// hour h (6100 + h), and the "saved" answer to its stop button.
   static const workRunning = 6100;
-  static const workCheck = 6101;
+  static int workCheck(int hour) => workRunning + hour;
+  static const workSaved = 6110;
+  static bool isWork(int id) => id >= workRunning && id < workRunning + 20;
 
   /// Money receivable reminders (J5), owned by the money feature
   /// (`LocalReceivableReminders`): 7000..7099, one slot per open
@@ -66,9 +69,5 @@ abstract final class NotificationIds {
   /// must leave alone: other features own them and the plan does not
   /// recreate them (a running focus session, receivable reminders).
   static bool keepOnReschedule(int id) =>
-      id == focusRunning ||
-      id == focusDone ||
-      id == workRunning ||
-      id == workCheck ||
-      isReceivable(id);
+      id == focusRunning || id == focusDone || isWork(id) || isReceivable(id);
 }

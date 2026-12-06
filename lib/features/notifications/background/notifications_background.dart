@@ -93,18 +93,11 @@ Future<void> _onReminderAction(ReminderAction kind, NotificationResponse respons
 /// action button without `showsUserInterface`, whether or not the app runs.
 @pragma('vm:entry-point')
 Future<void> onNotificationActionInBackground(NotificationResponse response) async {
-  if (response.actionId == LocalWorkTimerNotifier.stopActionId) {
+  if (response.actionId case final id? when LocalWorkTimerNotifier.actionIds.contains(id)) {
     try {
-      final plugin = FlutterLocalNotificationsPlugin();
-      await plugin.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings(LocalWorkTimerNotifier.icon),
-        ),
-        onDidReceiveBackgroundNotificationResponse: onNotificationActionInBackground,
-      );
-      await stopWorkFromBackground(plugin);
+      await workActionFromBackground(id);
     } catch (e) {
-      debugPrint('Work stop action failed: $e');
+      debugPrint('Work timer action $id failed: $e');
     }
     return;
   }

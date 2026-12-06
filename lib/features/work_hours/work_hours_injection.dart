@@ -22,7 +22,8 @@ void registerWorkHoursFeature(GetIt sl) {
     ..registerLazySingleton<WorkTimerActions>(
       () => WorkTimerActions(sl(), sl(), notifier: sl(), onLogged: _onLogged(sl)),
     )
-    ..registerFactory(() => WorkCubit(sl(), sl(), notifier: sl(), onLogged: _onLogged(sl)));
+    // Shares the actions above, so it follows the notification's buttons.
+    ..registerFactory(() => WorkCubit(sl(), sl(), actions: sl()));
 }
 
 Future<void> Function(DateTime day) _onLogged(GetIt sl) =>
