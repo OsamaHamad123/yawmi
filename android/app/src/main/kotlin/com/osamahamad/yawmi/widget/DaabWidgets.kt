@@ -76,8 +76,10 @@ class DaabLargeWidget : DaabWidgetProvider() {
         views.setContentDescription(R.id.daab_quran_button, frame.quranLabel)
         views.setTextViewText(R.id.daab_gym_label, frame.gymLabel)
         views.setContentDescription(R.id.daab_gym_button, frame.gymLabel)
-        views.setOnClickPendingIntent(R.id.daab_quran_button, DaabWidgetIntents.open(context, DaabWidgetIntents.QURAN))
-        views.setOnClickPendingIntent(R.id.daab_gym_button, DaabWidgetIntents.open(context, DaabWidgetIntents.GYM))
+        // Logged in the background like the prayer buttons (no app launch);
+        // the Dart side redraws the label ("+١ صفحة · ٤", "جيم ✓").
+        views.setOnClickPendingIntent(R.id.daab_quran_button, DaabWidgetIntents.addQuranPage(context, frame.date))
+        views.setOnClickPendingIntent(R.id.daab_gym_button, DaabWidgetIntents.markGym(context, frame.date))
         views.setOnClickPendingIntent(R.id.daab_expense_button, DaabWidgetIntents.open(context, DaabWidgetIntents.EXPENSE))
         return views
     }

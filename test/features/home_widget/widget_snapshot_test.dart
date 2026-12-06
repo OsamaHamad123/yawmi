@@ -9,6 +9,7 @@ import 'package:yawmi/features/home_widget/data/home_widget_gateway.dart';
 import 'package:yawmi/features/home_widget/domain/widget_actions.dart';
 import 'package:yawmi/features/home_widget/domain/widget_snapshot.dart';
 import 'package:yawmi/features/home_widget/domain/widget_snapshot_builder.dart';
+import 'package:yawmi/features/notifications/domain/day_action.dart';
 import 'package:yawmi/features/notifications/domain/prayer_action.dart';
 
 /// Fixed times so the tests don't depend on the adhan math. [fajrHour] lets
@@ -121,6 +122,19 @@ void main() {
       expect(marked.frames.first.toJson()['doneLabel'], '١/٥');
       // Unknown day: unchanged.
       expect(s.markPrayer(DateTime(2027), Prayer.asr), s);
+    });
+
+    test('background Quran / gym taps redraw only that day', () {
+      final s = build(DateTime(2026, 12, 5, 15));
+      final out = s.apply(QuranPagesAtLeast(sat, 2)).apply(GymDone(sat));
+      final f = out.frames.first;
+      expect((f.quranPages, f.gym), (2, true));
+      expect(f.toJson()['quranLabel'], HomeWidgetStrings.quranButton(2));
+      expect(f.toJson()['gymLabel'], HomeWidgetStrings.gymButton(done: true));
+      expect(out.frames[1].quranPages, 0);
+      // Unsettled "+1" and lower counts change nothing.
+      expect(out.apply(QuranPage(sat)), out);
+      expect(out.apply(QuranPagesAtLeast(sat, 1)), out);
     });
 
     test('all five done shows the check', () {

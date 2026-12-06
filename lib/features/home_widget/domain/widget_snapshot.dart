@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../core/l10n/home_widget_strings.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
+import '../../notifications/domain/day_action.dart';
 
 /// One prayer as the widget shows it.
 class WidgetPrayer extends Equatable {
@@ -72,13 +73,25 @@ class WidgetFrame extends Equatable {
 
   int get doneCount => prayers.where((p) => p.done).length;
 
-  WidgetFrame markPrayer(Prayer prayer) => WidgetFrame(
+  WidgetFrame markPrayer(Prayer prayer) =>
+      _copy(prayers: [for (final p in prayers) p.prayer == prayer ? p.copyWith(done: true) : p]);
+
+  /// A settled background action drawn on this frame (prayer / Quran /
+  /// gym); other actions change nothing the widget shows.
+  WidgetFrame apply(DayAction action) => switch (action) {
+    PrayerDone(:final mark) => markPrayer(mark.prayer),
+    QuranPagesAtLeast(:final pages) when pages > quranPages => _copy(quranPages: pages),
+    GymDone() => _copy(gym: true),
+    _ => this,
+  };
+
+  WidgetFrame _copy({List<WidgetPrayer>? prayers, int? quranPages, bool? gym}) => WidgetFrame(
     date: date,
     from: from,
     until: until,
-    prayers: [for (final p in prayers) p.prayer == prayer ? p.copyWith(done: true) : p],
-    quranPages: quranPages,
-    gym: gym,
+    prayers: prayers ?? this.prayers,
+    quranPages: quranPages ?? this.quranPages,
+    gym: gym ?? this.gym,
   );
 
   /// Raw fields plus the display strings Kotlin renders as-is (Arabic,
@@ -144,6 +157,16 @@ class WidgetSnapshot extends Equatable {
     return WidgetSnapshot(
       signedIn: signedIn,
       frames: [for (final f in frames) Dates.key(f.date) == key ? f.markPrayer(prayer) : f],
+    );
+  }
+
+  /// Draws a settled background [action] on its day's frame (a no-op if
+  /// that day isn't in the snapshot).
+  WidgetSnapshot apply(DayAction action) {
+    final key = Dates.key(action.date);
+    return WidgetSnapshot(
+      signedIn: signedIn,
+      frames: [for (final f in frames) Dates.key(f.date) == key ? f.apply(action) : f],
     );
   }
 

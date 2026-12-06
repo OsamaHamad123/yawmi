@@ -1,5 +1,4 @@
 import '../../../core/utils/dates.dart';
-import 'notification_plan.dart';
 import 'notification_prefs.dart';
 
 /// Daily reminders the anti-nag rule (02-features L5) watches. Prayers
@@ -35,7 +34,7 @@ abstract final class AntiNag {
 
   /// How long after a reminder an app open still counts as "seen it".
   static const _windowAfter = {
-    NagKind.morning: Duration(hours: 4, minutes: 30), // 07:30 → 12:00
+    NagKind.morning: Duration(hours: 4, minutes: 30), // 07:30 → 12:00 (default times)
     NagKind.evening: Duration(hours: 7, minutes: 30), // 21:30 → 05:00
     NagKind.windDown: Duration(hours: 3),
   };
@@ -54,20 +53,8 @@ abstract final class AntiNag {
 
   /// When [day]'s reminder of kind [k] fires.
   static DateTime start(NagKind k, DateTime day, NotificationPrefs p) => switch (k) {
-    NagKind.morning => DateTime(
-      day.year,
-      day.month,
-      day.day,
-      NotificationPlanner.morningHour,
-      NotificationPlanner.morningMinute,
-    ),
-    NagKind.evening => DateTime(
-      day.year,
-      day.month,
-      day.day,
-      NotificationPlanner.logHour,
-      NotificationPlanner.logMinute,
-    ),
+    NagKind.morning => DateTime(day.year, day.month, day.day, p.morningHour, p.morningMinute),
+    NagKind.evening => DateTime(day.year, day.month, day.day, p.logHour, p.logMinute),
     NagKind.windDown => DateTime(day.year, day.month, day.day, p.windDownHour, p.windDownMinute),
   };
 

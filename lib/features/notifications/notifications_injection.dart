@@ -14,7 +14,16 @@ void registerNotificationsFeature(GetIt sl) {
     // feature exists, so it takes the locator itself.
     ..registerLazySingleton<NotificationScheduler>(() => LocalNotificationScheduler.fromLocator(sl))
     ..registerLazySingleton<NotificationActionHandler>(
-      () => NotificationActionHandler(days: sl(), scheduler: sl(), store: sl()),
+      () => NotificationActionHandler(
+        days: sl(),
+        scheduler: sl(),
+        store: sl(),
+        // Same prayer times the plan uses (the nudge's "صلّيت" button).
+        prayerTimes: (day) => switch (sl<NotificationScheduler>()) {
+          final LocalNotificationScheduler s => s.prayerTimesFor(day),
+          _ => null,
+        },
+      ),
     )
     ..registerLazySingleton<NotificationsLifecycle>(
       () => NotificationsLifecycle(scheduler: sl(), actions: sl(), auth: sl(), profile: sl()),

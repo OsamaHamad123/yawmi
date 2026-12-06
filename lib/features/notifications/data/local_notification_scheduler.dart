@@ -29,6 +29,7 @@ import '../domain/notification_plan.dart';
 import '../domain/notification_prefs.dart';
 import '../domain/notification_scheduler.dart';
 import '../domain/prayer_action.dart';
+import '../domain/reminder_action.dart';
 
 /// flutter_local_notifications implementation of [NotificationScheduler].
 ///
@@ -146,6 +147,27 @@ class LocalNotificationScheduler implements NotificationScheduler {
       color: _brand,
     ),
   );
+
+  /// A reminder with background buttons ("رايح أنام", "+صفحة", "صلّيت").
+  /// Like the prayer button: no showsUserInterface, so the tap is handled
+  /// headless by [onNotificationActionInBackground] and the notification
+  /// goes away.
+  static NotificationDetails _reminderWith(List<ReminderAction> actions) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      _remindersChannelId,
+      NotificationsStrings.remindersChannel,
+      channelDescription: NotificationsStrings.remindersChannelDesc,
+      icon: _icon,
+      color: _brand,
+      actions: [for (final a in actions) AndroidNotificationAction(a.name, actionLabel(a))],
+    ),
+  );
+
+  static String actionLabel(ReminderAction a) => switch (a) {
+    ReminderAction.sleepNow => NotificationsStrings.sleepNowAction,
+    ReminderAction.quranPage => NotificationsStrings.quranPageAction,
+    ReminderAction.prayedLatest => NotificationsStrings.prayedLatestAction,
+  };
 
   /// The app only ships on Android; elsewhere (tests, desktop dev) we no-op.
   bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -296,7 +318,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
     return NotificationPlanInput(
       now: now,
       prefs: NotificationPrefs.fromStore(_store),
-      prayerTimes: (day) => _prayers.forDate(day, city: city),
+      prayerTimes: (day) => _timesFor(day, city),
       dayLog: _dayLog,
       shutdownDone: (day) => DayRitual.shutdownDone(
         logged: _shutdown.isDone(day),
@@ -310,6 +332,12 @@ class LocalNotificationScheduler implements NotificationScheduler {
       suhoorBefore: ramadan.suhoorReminder ? Duration(minutes: ramadan.suhoorMinutes) : null,
     );
   }
+
+  /// Prayer times of [day] for the remembered city. The one place both the
+  /// plan and the background "صلّيت" button get them from.
+  DayPrayerTimes prayerTimesFor(DateTime day) => _timesFor(day, PrayerCities.byId(_cityId()));
+
+  DayPrayerTimes _timesFor(DateTime day, PrayerCity city) => _prayers.forDate(day, city: city);
 
   /// Rebuilds [date]'s 21:30 nudge: it names what is *still* missing, and
   /// goes away once nothing is (L3). Cheap enough to run on every log.
@@ -352,6 +380,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
     scheduledDate: tz.TZDateTime.from(n.at, tz.local),
     notificationDetails: switch (n.channel) {
       NotificationChannelKind.prayers => prayerDetails,
+      NotificationChannelKind.reminders when n.actions.isNotEmpty => _reminderWith(n.actions),
       NotificationChannelKind.reminders => _reminderDetails,
     },
     androidScheduleMode: _mode,

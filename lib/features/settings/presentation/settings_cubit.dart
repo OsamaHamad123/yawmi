@@ -100,6 +100,10 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setMorning({required bool on}) => _savePrefs(state.prefs.copyWith(morning: on));
   Future<void> setLogReminder({required bool on}) =>
       _savePrefs(state.prefs.copyWith(logReminder: on));
+  Future<void> setMorningTime(int hour, int minute) =>
+      _savePrefs(state.prefs.copyWith(morningHour: hour, morningMinute: minute));
+  Future<void> setLogReminderTime(int hour, int minute) =>
+      _savePrefs(state.prefs.copyWith(logHour: hour, logMinute: minute));
   Future<void> setWindDown({required bool on}) => _savePrefs(state.prefs.copyWith(windDown: on));
   Future<void> setWindDownTime(int hour, int minute) =>
       _savePrefs(state.prefs.copyWith(windDownHour: hour, windDownMinute: minute));
