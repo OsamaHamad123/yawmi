@@ -55,14 +55,15 @@ void main() {
     expect(find.text(RitualStrings.shutdownTitle), findsNothing);
   });
 
-  testWidgets('main task card: not on the live day; on a past day tick it off', (tester) async {
+  testWidgets('main task card: in sight on the live day; on a past day tick it off', (tester) async {
     final dec9 = DateTime(2026, 12, 9);
     f.put(DayLog.empty('u', dec9).copyWith(mainTask: 'Write the spec'));
     setPhone(tester, const Size(360, 740));
     await tester.pumpWidget(todayApp(const TodayPage()));
     await tester.pump();
-    // Live day: the main task and the note live in the evening ritual.
-    expect(find.byKey(const ValueKey('main-task-toggle')), findsNothing);
+    // Live day: today's main task stays in sight, one tap from a session.
+    expect(find.byKey(const ValueKey('main-task-toggle')), findsOneWidget);
+    expect(find.byKey(const ValueKey('main-task-focus')), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel(TodayStrings.previousDay));
     await tester.pumpAndSettle();
