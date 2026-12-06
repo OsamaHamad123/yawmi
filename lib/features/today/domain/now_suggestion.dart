@@ -130,6 +130,40 @@ class TodayTargets extends Equatable {
     quranPages: (quranPages * factor).ceil().clamp(1, quranPages),
   );
 
+  /// The personal targets, eased in over the program's first weeks so day
+  /// one asks for what the plan asks for, not the end goal (start tiny,
+  /// then step up: failing on day one teaches "the day is ruined anyway").
+  ///
+  /// - Quran: 1 page in week 1, then up to the target by week 4.
+  /// - Bedtime: 01:00 in week 1 (when the target is earlier), 30 min
+  ///   earlier each week until the target.
+  /// - Gym: optional in week 1 (no gym days), the picked days after.
+  ///
+  /// [week] is the program week; before the start counts as week 1.
+  TodayTargets ramped(int week) {
+    if (week >= rampWeeks + 1) return this;
+    final w = week < 1 ? 1 : week;
+    final pages = w == 1 ? 1 : (quranPages * (w - 1) / (rampWeeks - 1)).ceil();
+    // Bedtimes compared as minutes past noon, so 23:00 < 01:00.
+    int late(int minutes) => (minutes - 12 * 60) % (24 * 60);
+    final target = late(sleepHour * 60 + sleepMinute);
+    final eased = late(rampSleepStart) - 30 * (w - 1);
+    final bed = eased > target ? (eased + 12 * 60) % (24 * 60) : sleepHour * 60 + sleepMinute;
+    return TodayTargets(
+      gymWeekdays: w == 1 ? const <int>{} : gymWeekdays,
+      sleepHour: bed ~/ 60,
+      sleepMinute: bed % 60,
+      gymAfterMaghrib: gymAfterMaghrib,
+      quranPages: pages.clamp(1, quranPages),
+    );
+  }
+
+  /// Weeks it takes to reach the full targets.
+  static const rampWeeks = 4;
+
+  /// Week-1 bedtime, minutes after midnight (01:00).
+  static const rampSleepStart = 60;
+
   @override
   List<Object?> get props => [gymWeekdays, sleepHour, sleepMinute, gymAfterMaghrib, quranPages];
 }

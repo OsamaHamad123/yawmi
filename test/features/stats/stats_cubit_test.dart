@@ -40,7 +40,7 @@ void main() {
   );
 
   blocTest<StatsCubit, StatsState>(
-    'setPeriod recomputes for 30 days',
+    'setPeriod recomputes; days before the first log are not counted',
     build: () => StatsCubit(repo, today: () => today),
     act: (c) async {
       await c.load();
@@ -50,7 +50,8 @@ void main() {
     expect: () => [
       isA<StatsState>()
           .having((s) => s.period, 'period', 30)
-          .having((s) => s.summary!.sleep.length, 'points', 30),
+          // Only today was ever logged: a 1-day view, not "1 of 30".
+          .having((s) => s.summary!.days, 'days', 1),
     ],
   );
 

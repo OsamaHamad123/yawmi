@@ -115,8 +115,15 @@ abstract final class StatsCalculator {
     Iterable<DayLog> days, {
     required DateTime today,
     required int period,
+    DateTime? since,
   }) {
     final map = _byKey(days);
+    // Days before [since] (the first logged day) aren't misses: on day 3
+    // the view says "٣ من ١٥", not "٣ من ٣٥".
+    if (since != null) {
+      final span = Dates.daysBetween(Dates.dateOnly(since), Dates.dateOnly(today)) + 1;
+      if (span >= 1 && span < period) period = span;
+    }
     final start = _addDays(Dates.dateOnly(today), -(period - 1));
 
     final perPrayer = List<int>.filled(5, 0);

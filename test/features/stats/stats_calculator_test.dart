@@ -45,6 +45,17 @@ void main() {
       expect(s.hasData, isTrue);
     });
 
+    test('days before the first logged day are not counted as misses', () {
+      final s = StatsCalculator.summarize(
+        [_day(ago(0), prayers: 5), _day(ago(1), prayers: 2)],
+        today: today,
+        period: 30,
+        since: ago(1),
+      );
+      expect(s.days, 2);
+      expect(s.prayersPct, closeTo(7 / 10, 1e-9));
+    });
+
     test('totals, averages and ignores days outside the period', () {
       final s = StatsCalculator.summarize(
         [

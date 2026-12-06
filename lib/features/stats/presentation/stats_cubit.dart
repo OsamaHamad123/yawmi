@@ -78,11 +78,27 @@ class StatsCubit extends Cubit<StatsState> {
       StatsState(
         status: StatsStatus.ready,
         period: period,
-        summary: StatsCalculator.summarize(_days, today: today, period: period),
+        summary: StatsCalculator.summarize(
+          _days,
+          today: today,
+          period: period,
+          since: _firstLogged(),
+        ),
         habits: habits,
         gymThisWeek: StatsCalculator.streaks(_days, today: today).gymThisWeek,
       ),
     );
+  }
+
+  /// The first day anything was logged: earlier days count as "before
+  /// you started", not as misses.
+  DateTime? _firstLogged() {
+    DateTime? first;
+    for (final d in _days) {
+      if (d.isUntouched) continue;
+      if (first == null || d.date.isBefore(first)) first = d.date;
+    }
+    return first;
   }
 
   @override

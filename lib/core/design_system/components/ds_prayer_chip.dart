@@ -16,8 +16,8 @@ enum DsPrayerState {
   /// (`prayerNext` = accent, the "now" color).
   next,
 
-  /// The next prayer started and this one wasn't logged: faint warning tint
-  /// + "!" (never red, never guilt).
+  /// The next prayer started and this one wasn't logged: neutral tint + "…"
+  /// ("ما انسجلت", never a warning: not logged isn't proof of missed).
   missed,
 
   /// Logged on time: primary fill + ✓.
@@ -97,9 +97,11 @@ class _DsPrayerChipState extends State<DsPrayerChip> with SingleTickerProviderSt
     final (Color bg, Color border, double borderW, Color fg, Color timeFg) = switch (s) {
       DsPrayerState.upcoming => (c.surface, c.outlineStrong, 1.0, c.inkMuted, c.inkMuted),
       DsPrayerState.next => (c.surface, c.prayerNext, 2.0, c.ink, c.ink),
+      // Not logged is not "missed": we don't know, so it stays neutral (no
+      // warning colour, kind not punishing) and just invites a tap.
       DsPrayerState.missed => (
-        c.warning.withValues(alpha: 0.12),
-        Colors.transparent,
+        c.inkMuted.withValues(alpha: 0.08),
+        c.outlineStrong,
         1.0,
         c.ink,
         c.inkMuted,
@@ -111,7 +113,7 @@ class _DsPrayerChipState extends State<DsPrayerChip> with SingleTickerProviderSt
     final Widget glyph = switch (s) {
       DsPrayerState.upcoming => _dot(Colors.transparent, border: c.outlineStrong),
       DsPrayerState.next => _dot(c.prayerNext),
-      DsPrayerState.missed => DsIcon(DsIconsFill.warningCircle, size: 18, color: c.warning),
+      DsPrayerState.missed => DsIcon(DsIcons.dotsThree, size: 18, color: c.inkMuted),
       DsPrayerState.doneOnTime => DsIcon(DsIconsBold.check, size: 18, color: c.onPrimary),
       DsPrayerState.doneLate => DsIcon(DsIconsBold.clockCountdown, size: 18, color: c.primary),
     };

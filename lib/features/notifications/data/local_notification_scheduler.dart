@@ -10,6 +10,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/models/day_log.dart';
 import '../../../core/prayer/prayer_times_service.dart';
+import '../../../core/program/program_calendar.dart';
 import '../../../core/router/deep_links.dart';
 import '../../../core/router/quick_log.dart';
 import '../../../core/storage/local_store.dart';
@@ -50,6 +51,7 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
     required this._prayers,
     required this._userId,
     required this._cityId,
+    required this._programStart,
     this._openTasks,
     this._rememberContext = true,
     this._onOpenLink,
@@ -63,6 +65,7 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
     prayers: sl<PrayerTimesService>(),
     userId: () => sl<AuthRepository>().userId,
     cityId: () => sl<ProfileRepository>().current().city,
+    programStart: () => sl<ProfileRepository>().current().programStart,
     // Optional: only if the week feature registered it.
     openTasks: sl.isRegistered<OpenTasksCounter>()
         ? () => sl<OpenTasksCounter>().openThisWeek()
@@ -84,6 +87,7 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
     prayers: PrayerTimesService.fromStore(store),
     userId: () => store.getString(userIdKey),
     cityId: () => store.getString(cityKey),
+    programStart: () => DateTime.tryParse(store.getString(programStartKey) ?? ''),
     rememberContext: false,
   );
 
@@ -92,12 +96,14 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
   /// is exactly when the background job must stop scheduling.
   static const userIdKey = 'notif.bg.user_id';
   static const cityKey = 'notif.bg.city';
+  static const programStartKey = 'notif.bg.program_start';
   static const permissionAskedKey = 'notif.permission_asked';
 
   final LocalStore _store;
   final PrayerTimesService _prayers;
   final String? Function() _userId;
   final String? Function() _cityId;
+  final DateTime? Function() _programStart;
   final int Function()? _openTasks;
   final bool _rememberContext;
   final void Function(String payload)? _onOpenLink;
@@ -310,6 +316,8 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
       if (_rememberContext) {
         await _store.setString(userIdKey, uid);
         if (cityId != null) await _store.setString(cityKey, cityId);
+        final start = _programStart();
+        if (start != null) await _store.setString(programStartKey, Dates.key(start));
       }
       final plan = NotificationPlanner.plan(_input(DateTime.now(), cityId));
       final exact = await canScheduleExact();
@@ -361,8 +369,10 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
       ),
       openTasksToday: _safeOpenTasks(),
       // Personal targets from the same settings box (works in the
-      // background isolate too): gym days + bedtime for the brief.
-      targets: TodayTargets.personal(LocalOnboardingPrefs(_store).read()),
+      // background isolate too): gym days + bedtime for the brief, eased
+      // in over the first program weeks like Today's.
+      targets: TodayTargets.personal(LocalOnboardingPrefs(_store).read())
+          .ramped(ProgramCalendar(_programStart() ?? ProgramCalendar.defaultStart).rawWeek(now)),
       isRamadan: ramadan.isOn,
       suhoorBefore: ramadan.suhoorReminder ? Duration(minutes: ramadan.suhoorMinutes) : null,
       claudeMainTask: (day) => cachedClaudeMainTask(_store, day),
