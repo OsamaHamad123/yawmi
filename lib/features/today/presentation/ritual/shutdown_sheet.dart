@@ -178,6 +178,25 @@ class _TomorrowStepState extends State<_TomorrowStep> {
           onChanged: widget.cubit.setTomorrow,
           onSubmitted: (_) => widget.cubit.next(),
         ),
+        SizedBox(height: ds.space.x4),
+        Text(
+          RitualStrings.whenQuestion,
+          style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
+        ),
+        SizedBox(height: ds.space.x2),
+        Wrap(
+          spacing: ds.space.x2,
+          runSpacing: ds.space.x2,
+          children: [
+            for (final slot in MainTaskSlot.values)
+              DsChip(
+                key: ValueKey('ritual-slot-${slot.wire}'),
+                label: _slotLabel(slot),
+                selected: s.tomorrowSlot == slot,
+                onSelected: (_) => widget.cubit.setSlot(slot),
+              ),
+          ],
+        ),
         if (s.ideas.isNotEmpty) ...[
           SizedBox(height: ds.space.x4),
           Text(
@@ -202,6 +221,14 @@ class _TomorrowStepState extends State<_TomorrowStep> {
     );
   }
 }
+
+String _slotLabel(MainTaskSlot slot) => switch (slot) {
+  MainTaskSlot.afterFajr => RitualStrings.slotAfterFajr,
+  MainTaskSlot.morning => RitualStrings.slotMorning,
+  MainTaskSlot.afterDhuhr => RitualStrings.slotAfterDhuhr,
+  MainTaskSlot.afterAsr => RitualStrings.slotAfterAsr,
+  MainTaskSlot.afterMaghrib => RitualStrings.slotAfterMaghrib,
+};
 
 class _EnergyStep extends StatefulWidget {
   const _EnergyStep({required this.state, required this.cubit});

@@ -35,6 +35,9 @@ abstract final class NotificationsStrings {
   static const prayedFailedBody = 'ما قدرنا نسجّل، افتح التطبيق';
 
   // 07:30 morning brief (L6): `المهمة: X · يوم جيم · النوم ١١:٠٠`
+  /// The main task at its picked time (the ritual's "إمتى؟").
+  static const mainTaskTitle = 'هلأ وقت مهمتك';
+
   static const morningTitle = 'شو مطلوب منك اليوم';
   static const _taskMax = 60;
   static String morningBrief({

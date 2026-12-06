@@ -5,6 +5,7 @@ import '../../../core/l10n/ramadan_strings.dart';
 import '../../../core/models/day_log.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
+import '../../today/domain/main_task_slot.dart';
 import '../../today/domain/now_suggestion.dart';
 import 'notification_ids.dart';
 import 'notification_prefs.dart';
@@ -82,7 +83,10 @@ class NotificationPlanInput {
     this.isRamadan = _never,
     this.suhoorBefore,
     this.claudeMainTask = _none,
+    this.mainTaskSlot = _noSlot,
   });
+
+  static MainTaskSlot? _noSlot(DateTime _) => null;
 
   static String? _none(DateTime _) => null;
 
@@ -120,6 +124,10 @@ class NotificationPlanInput {
   /// Claude's plan for a date (cached `ai_notes`, docs/ai/nightly.md): the
   /// brief's task when the day has none of its own.
   final String? Function(DateTime day) claudeMainTask;
+
+  /// When the day's main task gets done (the ritual's "إمتى؟"): a reminder
+  /// fires then.
+  final MainTaskSlot? Function(DateTime day) mainTaskSlot;
 }
 
 /// Builds the full schedule. Only future times are returned.
@@ -154,6 +162,7 @@ abstract final class NotificationPlanner {
       if (suhoor(input, day, offset) case final n?) out.add(n);
       out.addAll(_prayers(input, day, offset));
       if (morning(input, day, offset) case final n?) out.add(n);
+      if (mainTask(input, day, offset) case final n?) out.add(n);
       if (evening(input, day, offset) case final n?) out.add(n);
       if (windDown(input, day, offset) case final n?) out.add(n);
     }
@@ -223,6 +232,27 @@ abstract final class NotificationPlanner {
           DateTime(day.year, day.month, day.day, t.sleepHour, t.sleepMinute),
         ),
       ),
+      channel: NotificationChannelKind.reminders,
+      payload: morningPayload,
+    );
+  }
+
+  /// The main task at the time picked for it (after a prayer / 09:00).
+  /// Null without a picked time, a task, or once it is done or past.
+  static PlannedNotification? mainTask(NotificationPlanInput input, DateTime day, int offset) {
+    if (!input.prefs.morning) return null;
+    final slot = input.mainTaskSlot(day);
+    if (slot == null) return null;
+    final log = input.dayLog(day);
+    final task = log?.mainTask?.trim();
+    if (task == null || task.isEmpty || log!.mainTaskDone) return null;
+    final at = slot.at(input.prayerTimes(day));
+    if (!at.isAfter(input.now)) return null;
+    return PlannedNotification(
+      id: NotificationIds.mainTask(offset),
+      at: at,
+      title: NotificationsStrings.mainTaskTitle,
+      body: task,
       channel: NotificationChannelKind.reminders,
       payload: morningPayload,
     );

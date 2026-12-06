@@ -7,6 +7,12 @@ abstract final class RitualStrings {
   // NowCard (evening)
   static const shutdownTitle = 'سكّر يومك';
   static const startFocus = 'ابدأ جلسة تركيز عليها';
+  static const whenQuestion = 'إمتى؟ (بيوصلك تذكير)';
+  static const slotAfterFajr = 'بعد الفجر';
+  static const slotMorning = 'الساعة ٩';
+  static const slotAfterDhuhr = 'بعد الظهر';
+  static const slotAfterAsr = 'بعد العصر';
+  static const slotAfterMaghrib = 'بعد المغرب';
   static const makeMainTaskTitle = 'خلّيها المهمة الأساسية';
   static const makeMainTaskToday = 'لليوم';
   static const makeMainTaskTomorrow = 'لبكرة';

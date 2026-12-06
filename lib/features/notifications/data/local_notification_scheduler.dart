@@ -20,6 +20,7 @@ import '../../auth/domain/auth_repository.dart';
 import '../../onboarding/data/local_onboarding_repository.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../ramadan/domain/ramadan_prefs.dart';
+import '../../today/data/local_main_task_slot.dart';
 import '../../today/data/local_shutdown_log.dart';
 import '../../today/domain/day_ritual.dart';
 import '../../today/domain/now_suggestion.dart';
@@ -376,6 +377,7 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
       isRamadan: ramadan.isOn,
       suhoorBefore: ramadan.suhoorReminder ? Duration(minutes: ramadan.suhoorMinutes) : null,
       claudeMainTask: (day) => cachedClaudeMainTask(_store, day),
+      mainTaskSlot: LocalMainTaskSlot(_store).slotOn,
     );
   }
 

@@ -54,6 +54,9 @@ abstract final class NotificationIds {
   static int suhoor(int dayOffset) => ramadanFirst + dayOffset;
   static bool isRamadan(int id) => id >= ramadanFirst && id < ramadanFirst + 100;
 
+  /// The main task's "إمتى؟" reminder: 9000 + day offset (9000..9006).
+  static int mainTask(int dayOffset) => 9000 + dayOffset;
+
   /// Pending notifications the daily rebuild ([NotificationScheduler.rescheduleAll])
   /// must leave alone: other features own them and the plan does not
   /// recreate them (a running focus session, receivable reminders).

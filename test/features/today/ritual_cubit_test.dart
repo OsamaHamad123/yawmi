@@ -197,5 +197,16 @@ void main() {
         ..next(),
       verify: (c) => expect(c.state.step, RitualStep.energy),
     );
+    test('a time goes with the task; picking it again clears it', () {
+      final c = RitualCubit(onFinish: onFinish)
+        ..setSlot(MainTaskSlot.afterAsr)
+        ..setTomorrow('Send the proposal');
+      expect(c.answers.tomorrowSlot, MainTaskSlot.afterAsr);
+      c.setSlot(MainTaskSlot.afterAsr);
+      expect(c.answers.tomorrowSlot, isNull);
+      // No task: no reminder time either.
+      final empty = RitualCubit(onFinish: onFinish)..setSlot(MainTaskSlot.morning);
+      expect(empty.answers.tomorrowSlot, isNull);
+    });
   });
 }

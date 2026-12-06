@@ -2,6 +2,9 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/models/day_log.dart';
 import '../../../core/utils/dates.dart';
+import 'main_task_slot.dart';
+
+export 'main_task_slot.dart';
 
 /// Whether the evening "Shutdown + Tomorrow card" (02-features E2) was done
 /// (or skipped) for a logical day. Device-only on purpose: it only decides
@@ -26,13 +29,22 @@ class InMemoryShutdownLog implements ShutdownLog {
 /// What the user answered in the evening ritual. Every answer is optional:
 /// null = skipped (the ritual must never feel like a form).
 class ShutdownAnswers extends Equatable {
-  const ShutdownAnswers({this.todayDone, this.tomorrowTask, this.energy, this.note});
+  const ShutdownAnswers({
+    this.todayDone,
+    this.tomorrowTask,
+    this.tomorrowSlot,
+    this.energy,
+    this.note,
+  });
 
   /// Did today's main task get done? Null = no main task / not answered.
   final bool? todayDone;
 
   /// Tomorrow's one main task (already cleaned by [DayRitual.cleanTask]).
   final String? tomorrowTask;
+
+  /// When tomorrow's task gets done (a reminder fires then); null = no time.
+  final MainTaskSlot? tomorrowSlot;
 
   /// 1..5, null = skipped.
   final int? energy;
@@ -42,7 +54,7 @@ class ShutdownAnswers extends Equatable {
   final String? note;
 
   @override
-  List<Object?> get props => [todayDone, tomorrowTask, energy, note];
+  List<Object?> get props => [todayDone, tomorrowTask, tomorrowSlot, energy, note];
 }
 
 /// Pure rules of the evening ritual and the day's main task.

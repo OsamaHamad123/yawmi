@@ -59,6 +59,7 @@ class TodayCubit extends Cubit<TodayState> {
     this._ramadanPrefs,
     this._firstOpenAfterFajr,
     this._tilePrefs,
+    this._onTomorrowSlot,
   }) : // Injectable "now" so tests can be 02:00 or 23:00 on demand.
        _clock = clock ?? DateTime.now,
        _shutdown = shutdown ?? InMemoryShutdownLog(),
@@ -91,6 +92,10 @@ class TodayCubit extends Cubit<TodayState> {
   final DateTime Function() _clock;
   final ShutdownLog _shutdown;
   final List<String> Function(DateTime date)? _mainTaskIdeas;
+
+  /// Saves when tomorrow's main task gets done (the ritual's "إمتى؟"); the
+  /// reschedule after the ritual turns it into a reminder.
+  final Future<void> Function(DateTime day, MainTaskSlot? slot)? _onTomorrowSlot;
 
   /// Told how many pages a day's Quran count moved (+N / −N), so the
   /// khatma position (F5) follows the stepper. Null when not wired.
@@ -717,6 +722,7 @@ class TodayCubit extends Cubit<TodayState> {
     final task = DayRitual.cleanTask(answers.tomorrowTask);
     if (task != null) {
       await _edit(Dates.addDays(day, 1), (d) => DayRitual.withMainTask(d, task));
+      await _onTomorrowSlot?.call(Dates.addDays(day, 1), answers.tomorrowSlot);
     } else {
       _emitDerived(state); // the card goes away even if nothing was written
     }

@@ -55,7 +55,9 @@ void main() {
     expect(find.text(RitualStrings.shutdownTitle), findsNothing);
   });
 
-  testWidgets('main task card: in sight on the live day; on a past day tick it off', (tester) async {
+  testWidgets('main task card: in sight on the live day; on a past day tick it off', (
+    tester,
+  ) async {
     final dec9 = DateTime(2026, 12, 9);
     f.put(DayLog.empty('u', dec9).copyWith(mainTask: 'Write the spec'));
     setPhone(tester, const Size(360, 740));

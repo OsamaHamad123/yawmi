@@ -8,6 +8,7 @@ import '../quran/domain/quran_position_tracker.dart';
 import '../ramadan/domain/ramadan_prefs.dart';
 import '../wake_detect/domain/first_open_log.dart';
 import '../week/domain/open_week_titles.dart';
+import 'data/local_main_task_slot.dart';
 import 'data/local_shutdown_log.dart';
 import 'data/supabase_day_repository.dart';
 import 'data/supabase_expense_repository.dart';
@@ -69,6 +70,8 @@ void registerTodayFeature(GetIt sl) {
         // Personal targets (+ comeback halving), re-read on every derive.
         targets: (date) => readTodayTargets(sl, date),
         // Wave C "detect, then confirm": registered after this feature.
+        // The ritual's "إمتى؟" (device-only, drives a reminder).
+        onTomorrowSlot: (day, slot) => LocalMainTaskSlot(sl()).set(day, slot),
         firstOpenAfterFajr: (now, fajr) =>
             sl.isRegistered<FirstOpenLog>() ? sl<FirstOpenLog>().firstOpenAfter(now, fajr) : null,
       ),

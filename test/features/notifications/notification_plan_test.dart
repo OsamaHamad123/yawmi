@@ -9,6 +9,7 @@ import 'package:yawmi/features/notifications/domain/notification_plan.dart';
 import 'package:yawmi/features/notifications/domain/notification_prefs.dart';
 import 'package:yawmi/features/notifications/domain/prayer_action.dart';
 import 'package:yawmi/features/notifications/domain/reminder_action.dart';
+import 'package:yawmi/features/today/domain/main_task_slot.dart';
 
 /// Fixed, easy-to-read prayer times for any day.
 DayPrayerTimes _times(DateTime day) {
@@ -30,6 +31,7 @@ List<PlannedNotification> _plan({
   int? openTasks,
   bool Function(DateTime)? isRamadan,
   String? Function(DateTime)? claudeMainTask,
+  MainTaskSlot? Function(DateTime)? mainTaskSlot,
 }) => NotificationPlanner.plan(
   NotificationPlanInput(
     now: now,
@@ -40,6 +42,7 @@ List<PlannedNotification> _plan({
     openTasksToday: openTasks,
     isRamadan: isRamadan ?? (_) => false,
     claudeMainTask: claudeMainTask ?? (_) => null,
+    mainTaskSlot: mainTaskSlot ?? (_) => null,
   ),
 );
 
@@ -143,6 +146,36 @@ void main() {
       );
       expect(_byId(plan, NotificationIds.morning(0)).body, contains('…'));
       expect(_has(_plan(now: now), NotificationIds.morning(0)), isFalse);
+    });
+  });
+
+  group('main task at its picked time', () {
+    // Saturday 2026-12-05, 13:00: Asr is at 14:36.
+    final sat = DateTime(2026, 12, 5);
+    final now = DateTime(2026, 12, 5, 13);
+    DayLog withTask(DateTime d, {bool done = false}) =>
+        DayLog.empty('u', d).copyWith(mainTask: 'أرسل العرض', mainTaskDone: done);
+
+    test('fires 25 min after the picked prayer with the task', () {
+      final plan = _plan(
+        now: now,
+        dayLog: (d) => withTask(d),
+        mainTaskSlot: (d) => Dates.key(d) == Dates.key(sat) ? MainTaskSlot.afterAsr : null,
+      );
+      final n = _byId(plan, NotificationIds.mainTask(0));
+      expect(n.at, DateTime(2026, 12, 5, 15, 1));
+      expect(n.body, 'أرسل العرض');
+      expect(_has(plan, NotificationIds.mainTask(1)), isFalse); // no time picked
+    });
+
+    test('nothing once done, without a task, or when the time passed', () {
+      bool has(DayLog? Function(DateTime) log, MainTaskSlot slot) => _has(
+        _plan(now: now, dayLog: log, mainTaskSlot: (_) => slot),
+        NotificationIds.mainTask(0),
+      );
+      expect(has((d) => withTask(d, done: true), MainTaskSlot.afterAsr), isFalse);
+      expect(has((_) => null, MainTaskSlot.afterAsr), isFalse);
+      expect(has(withTask, MainTaskSlot.morning), isFalse); // 09:00 < 13:00
     });
   });
 

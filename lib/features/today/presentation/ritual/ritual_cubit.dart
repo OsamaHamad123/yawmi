@@ -22,6 +22,7 @@ class RitualState extends Equatable {
     this.todayTask,
     this.todayDone,
     this.tomorrowTask = '',
+    this.tomorrowSlot,
     this.ideas = const [],
     this.energy,
     this.note = '',
@@ -36,6 +37,9 @@ class RitualState extends Equatable {
 
   /// Draft of tomorrow's main task (raw text; cleaned on finish).
   final String tomorrowTask;
+
+  /// When tomorrow's task gets done; null = no time picked.
+  final MainTaskSlot? tomorrowSlot;
   final List<String> ideas;
   final int? energy;
 
@@ -52,6 +56,7 @@ class RitualState extends Equatable {
     int? index,
     bool? todayDone,
     String? tomorrowTask,
+    MainTaskSlot? Function()? tomorrowSlot,
     int? Function()? energy,
     String? note,
     bool? saving,
@@ -62,6 +67,7 @@ class RitualState extends Equatable {
     todayTask: todayTask,
     todayDone: todayDone ?? this.todayDone,
     tomorrowTask: tomorrowTask ?? this.tomorrowTask,
+    tomorrowSlot: tomorrowSlot != null ? tomorrowSlot() : this.tomorrowSlot,
     ideas: ideas,
     energy: energy != null ? energy() : this.energy,
     note: note ?? this.note,
@@ -76,6 +82,7 @@ class RitualState extends Equatable {
     todayTask,
     todayDone,
     tomorrowTask,
+    tomorrowSlot,
     ideas,
     energy,
     note,
@@ -137,6 +144,10 @@ class RitualCubit extends Cubit<RitualState> {
 
   void pickIdea(String idea) => emit(state.copyWith(tomorrowTask: idea));
 
+  /// Tapping the picked slot again clears it (it is optional).
+  void setSlot(MainTaskSlot slot) =>
+      emit(state.copyWith(tomorrowSlot: () => state.tomorrowSlot == slot ? null : slot));
+
   /// Tapping the selected value again clears it (it is optional).
   void setEnergy(int value) =>
       emit(state.copyWith(energy: () => state.energy == value ? null : value));
@@ -154,6 +165,8 @@ class RitualCubit extends Cubit<RitualState> {
   ShutdownAnswers get answers => ShutdownAnswers(
     todayDone: state.todayDone,
     tomorrowTask: DayRitual.cleanTask(state.tomorrowTask),
+    // A time without a task means nothing.
+    tomorrowSlot: DayRitual.cleanTask(state.tomorrowTask) == null ? null : state.tomorrowSlot,
     energy: state.energy,
     note: DayRitual.cleanNote(state.note),
   );
