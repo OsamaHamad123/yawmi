@@ -1,9 +1,11 @@
 import 'package:get_it/get_it.dart';
 
 import '../../core/router/quick_log.dart';
+import 'data/supabase_ai_review_service.dart';
 import 'data/supabase_reviews_repository.dart';
 import 'data/supabase_tasks_repository.dart';
 import 'data/supabase_week_focus_repository.dart';
+import 'domain/ai_review_service.dart';
 import 'domain/cached_open_tasks_counter.dart';
 import 'domain/open_tasks_counter.dart';
 import 'domain/open_week_titles.dart';
@@ -32,7 +34,20 @@ void registerWeekFeature(GetIt sl) {
     )
     ..registerLazySingleton<OpenTasksCounter>(() => sl<CachedOpenTasksCounter>())
     ..registerLazySingleton<OpenWeekTitles>(() => sl<CachedOpenTasksCounter>())
-    ..registerFactory<WeekCubit>(() => WeekCubit(sl(), sl(), sl(), sl(), sl(), sl(), focus: sl()))
+    ..registerLazySingleton<AiReviewService>(() => SupabaseAiReviewService(sl()))
+    ..registerFactory<WeekCubit>(
+      () => WeekCubit(
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        focus: sl(),
+        // The demo build unregisters it: no button there.
+        ai: sl.isRegistered<AiReviewService>() ? sl() : null,
+      ),
+    )
     ..registerFactory<CheckinCubit>(
       () => CheckinCubit(sl(), sl(), sl(), sl(), sl(), log: sl(), plan: sl(), tasks: sl()),
     );

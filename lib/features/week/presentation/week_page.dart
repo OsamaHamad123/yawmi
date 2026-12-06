@@ -13,6 +13,7 @@ import 'checkin/checkin_page.dart';
 import 'week_cubit.dart';
 import 'week_state.dart';
 import 'widgets/area_items_group.dart';
+import 'widgets/ask_claude_card.dart';
 import 'widgets/checkin_card.dart';
 import 'widgets/free_tasks_section.dart';
 import 'widgets/review_card.dart';
@@ -81,6 +82,10 @@ class _WeekBody extends StatelessWidget {
         // Thursday evening → Saturday: the screen's one primary action.
         if (state.showCheckinCard) ...[gap, CheckinCard(onStart: () => _openCheckin(context))],
         if (state.review != null) ...[gap, ReviewCard(review: state.review!)],
+        if (state.aiReview.visible) ...[
+          gap,
+          AskClaudeCard(status: state.aiReview, onAsk: cubit.requestAiReview),
+        ],
         if (started && state.allDone) ...[
           gap,
           Text(WeekStrings.allDone, style: ds.type.body.copyWith(color: ds.colors.success)),

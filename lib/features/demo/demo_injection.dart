@@ -4,6 +4,7 @@ import '../../core/storage/local_store.dart';
 import '../../core/sync/sync_queue.dart';
 import '../auth/domain/auth_repository.dart';
 import '../notifications/domain/notification_scheduler.dart';
+import '../week/domain/ai_review_service.dart';
 import 'data/demo_auth_repository.dart';
 import 'data/demo_sync_remote.dart';
 
@@ -27,5 +28,7 @@ void registerDemoOverrides(GetIt sl) {
       () => SyncQueue.withRemote(sl<LocalStore>(), DemoSyncRemote()),
     )
     ..unregister<NotificationScheduler>()
-    ..registerLazySingleton<NotificationScheduler>(NoopNotificationScheduler.new);
+    ..registerLazySingleton<NotificationScheduler>(NoopNotificationScheduler.new)
+    // No AI calls in the demo (the screenshots / offline build).
+    ..unregister<AiReviewService>();
 }

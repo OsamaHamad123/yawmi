@@ -86,6 +86,10 @@ abstract final class WeekStrings {
   // Review card
   static const reviewTitle = 'مراجعة Claude للأسبوع';
   static const myReviewTitle = 'مراجعتك للأسبوع';
+  static const askClaude = 'خلّي Claude يراجع أسبوعك';
+  static const askClaudeHint = 'بيقرا أرقام الأسبوع ومراجعتك، وبيقترح مهام لبكرة';
+  static const askClaudeWorking = 'Claude عم يكتب…';
+  static const askClaudeFailed = 'ما زبطت هلأ. تأكد من النت وجرّب كمان شوي';
   static const reviewSummary = 'الملخص';
   static const reviewWins = 'شو زبط';
   static const reviewNextFocus = 'التركيز الجاي';

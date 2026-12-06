@@ -10,10 +10,12 @@ import 'package:yawmi/features/roadmap/domain/item_status.dart';
 import 'package:yawmi/features/roadmap/domain/roadmap_item.dart';
 import 'package:yawmi/features/roadmap/domain/roadmap_repository.dart';
 import 'package:yawmi/features/stats/domain/stats_repository.dart';
+import 'package:yawmi/features/week/domain/ai_review_service.dart';
 import 'package:yawmi/features/week/domain/item_metrics.dart';
 import 'package:yawmi/features/week/domain/reviews_repository.dart';
 import 'package:yawmi/features/week/domain/task.dart';
 import 'package:yawmi/features/week/domain/tasks_repository.dart';
+import 'package:yawmi/features/week/domain/weekly_review.dart';
 import 'package:yawmi/features/week/presentation/week_cubit.dart';
 import 'package:yawmi/features/week/presentation/week_state.dart';
 
@@ -28,6 +30,8 @@ class _Tasks extends Mock implements TasksRepository {}
 class _Reviews extends Mock implements ReviewsRepository {}
 
 class _Days extends Mock implements StatsRepository {}
+
+class _Ai extends Mock implements AiReviewService {}
 
 final start = DateTime(2026, 12, 6);
 const religion = Area(id: 'religion', nameAr: 'الدين', sort: 1, phaseStart: 1);
@@ -95,7 +99,7 @@ void main() {
     when(() => days.refreshDays(any(), any())).thenAnswer((_) async => []);
   });
 
-  WeekCubit build(DateTime today, {DateTime? now}) => WeekCubit(
+  WeekCubit build(DateTime today, {DateTime? now, AiReviewService? ai}) => WeekCubit(
     profile,
     areas,
     roadmap,
@@ -104,6 +108,7 @@ void main() {
     days,
     today: () => today,
     now: () => now ?? today.add(const Duration(hours: 10)),
+    ai: ai,
   );
 
   blocTest<WeekCubit, WeekState>(
@@ -329,5 +334,58 @@ void main() {
             .called(1);
       },
     );
+  });
+
+  group('ask Claude (AI review)', () {
+    WeeklyReview review(String by) =>
+        WeeklyReview(userId: 'u', weekStart: start, summary: 's', writtenBy: by);
+
+    test('hidden without the service, before the start, or once Claude reviewed', () async {
+      final ai = _Ai();
+      final noService = build(DateTime(2026, 12, 8));
+      await noService.load();
+      expect(noService.state.aiReview, AiReviewStatus.hidden);
+
+      final ready = build(DateTime(2026, 12, 8), ai: ai);
+      await ready.load();
+      expect(ready.state.aiReview, AiReviewStatus.ready);
+
+      final early = build(DateTime(2026, 12, 2), ai: ai);
+      await early.load();
+      expect(early.state.aiReview, AiReviewStatus.hidden, reason: 'program not started');
+
+      when(() => reviews.cached(any())).thenReturn(review('user'));
+      final afterCheckin = build(DateTime(2026, 12, 8), ai: ai);
+      await afterCheckin.load();
+      expect(afterCheckin.state.aiReview, AiReviewStatus.ready, reason: 'own check-in only');
+
+      when(() => reviews.cached(any())).thenReturn(review('claude'));
+      final done = build(DateTime(2026, 12, 8), ai: ai);
+      await done.load();
+      expect(done.state.aiReview, AiReviewStatus.hidden);
+    });
+
+    test('written: reloads, so the review card replaces the button', () async {
+      final ai = _Ai();
+      when(ai.requestReview).thenAnswer((_) async {
+        when(() => reviews.cached(any())).thenReturn(review('claude'));
+        return AiReviewResult.written;
+      });
+      final cubit = build(DateTime(2026, 12, 8), ai: ai);
+      await cubit.load();
+      await cubit.requestAiReview();
+      expect(cubit.state.review?.writtenBy, 'claude');
+      expect(cubit.state.aiReview, AiReviewStatus.hidden);
+      verify(() => tasks.refreshForWeek(start)).called(2);
+    });
+
+    test('failed: keeps the button with the error line', () async {
+      final ai = _Ai();
+      when(ai.requestReview).thenAnswer((_) async => AiReviewResult.failed);
+      final cubit = build(DateTime(2026, 12, 8), ai: ai);
+      await cubit.load();
+      await cubit.requestAiReview();
+      expect(cubit.state.aiReview, AiReviewStatus.failed);
+    });
   });
 }

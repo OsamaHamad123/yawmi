@@ -33,6 +33,7 @@ class WeekState extends Equatable {
     this.review,
     this.stats = WeekLogStats.empty,
     this.checkinWindowOpen = false,
+    this.aiReview = AiReviewStatus.hidden,
   });
 
   /// True only until the first (cache) emit.
@@ -55,6 +56,9 @@ class WeekState extends Equatable {
 
   /// Thursday evening → Saturday (see `CheckinWindow`).
   final bool checkinWindowOpen;
+
+  /// The "ask Claude for this week's review" button (AI track, step 1).
+  final AiReviewStatus aiReview;
 
   ItemStatus statusOf(String itemId) => progress[itemId] ?? ItemStatus.todo;
 
@@ -87,7 +91,11 @@ class WeekState extends Equatable {
     return null;
   }
 
-  WeekState copyWith({Map<String, ItemStatus>? progress, List<Task>? tasks}) => WeekState(
+  WeekState copyWith({
+    Map<String, ItemStatus>? progress,
+    List<Task>? tasks,
+    AiReviewStatus? aiReview,
+  }) => WeekState(
     loading: loading,
     position: position,
     activeAreas: activeAreas,
@@ -99,6 +107,7 @@ class WeekState extends Equatable {
     review: review,
     stats: stats,
     checkinWindowOpen: checkinWindowOpen,
+    aiReview: aiReview ?? this.aiReview,
   );
 
   @override
@@ -114,5 +123,25 @@ class WeekState extends Equatable {
     review,
     stats,
     checkinWindowOpen,
+    aiReview,
   ];
+}
+
+/// The ask-Claude button: hidden (no service, week not started, or Claude
+/// already reviewed it), ready, working, or the last try failed.
+enum AiReviewStatus {
+  hidden,
+  ready,
+  working,
+  failed;
+
+  bool get visible => this != hidden;
+
+  /// Shown when the service exists, the week is live and the week's review
+  /// isn't Claude's yet (none, or only the user's own check-in).
+  static AiReviewStatus initial({
+    required bool available,
+    required bool started,
+    required WeeklyReview? review,
+  }) => available && started && review?.writtenBy != 'claude' ? ready : hidden;
 }

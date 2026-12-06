@@ -9,6 +9,7 @@ import '../../profile/domain/profile_repository.dart';
 import '../../roadmap/domain/item_status.dart';
 import '../../roadmap/domain/roadmap_repository.dart';
 import '../../stats/domain/stats_repository.dart';
+import '../domain/ai_review_service.dart';
 import '../domain/reviews_repository.dart';
 import '../domain/task.dart';
 import '../domain/tasks_repository.dart';
@@ -29,6 +30,7 @@ class WeekCubit extends Cubit<WeekState> {
     DateTime Function()? today,
     DateTime Function()? now,
     this._focus,
+    this._ai,
   }) : _today = today ?? Dates.today,
        _now = now ?? DateTime.now,
        super(const WeekState()) {
@@ -57,6 +59,9 @@ class WeekCubit extends Cubit<WeekState> {
 
   /// H1: the focus picked last Friday. Null in tests that don't use it.
   final WeekFocusRepository? _focus;
+
+  /// Claude's on-demand review. Null in tests and the demo: no button.
+  final AiReviewService? _ai;
   final DateTime Function() _today;
   final DateTime Function() _now;
   late final StreamSubscription<void> _progressSub;
@@ -150,6 +155,21 @@ class WeekCubit extends Cubit<WeekState> {
     await _tasks.moveToWeek(task, task.weekStart);
   }
 
+  /// Asks Claude to review this week now; reloads so the review card and
+  /// next week's tasks show at once.
+  Future<void> requestAiReview() async {
+    final ai = _ai;
+    if (ai == null || state.aiReview == AiReviewStatus.working) return;
+    emit(state.copyWith(aiReview: AiReviewStatus.working));
+    final result = await ai.requestReview();
+    if (isClosed) return;
+    if (result == AiReviewResult.failed) {
+      emit(state.copyWith(aiReview: AiReviewStatus.failed));
+      return;
+    }
+    await load();
+  }
+
   WeekPosition _position() =>
       WeekPosition.of(ProgramCalendar(_profile.current().programStart), _today());
 
@@ -179,6 +199,11 @@ class WeekCubit extends Cubit<WeekState> {
         logs: _days.cachedDays(pos.weekStart, Dates.addDays(pos.weekStart, 6)),
       ),
       checkinWindowOpen: CheckinWindow.isOpen(_now()),
+      aiReview: AiReviewStatus.initial(
+        available: _ai != null,
+        started: pos.hasStarted,
+        review: _reviews.cached(pos.weekStart),
+      ),
     );
   }
 
