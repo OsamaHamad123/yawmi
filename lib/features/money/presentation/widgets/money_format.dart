@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/models/money_enums.dart';
+import '../../domain/expense_habits.dart';
 import '../../domain/money_calculator.dart';
 
 /// Formatting + labels shared by the money widgets.
@@ -54,7 +55,14 @@ abstract final class MoneyFormat {
 
   static String shortDate(DateTime d) => arNum('${d.day}/${d.month}');
 
-  static String category(ExpenseCategory c) => switch (c) {
+  /// Device-only custom labels (Settings, `ExpenseCategoriesSettingsRow`).
+  /// Static like [DsHaptics.enabled]: set at startup and on every change.
+  static CategoryPrefs labels = CategoryPrefs.none;
+
+  /// The custom label, else the default one.
+  static String category(ExpenseCategory c) => labels.labelOf(c) ?? defaultCategory(c);
+
+  static String defaultCategory(ExpenseCategory c) => switch (c) {
     ExpenseCategory.food => MoneyStrings.catFood,
     ExpenseCategory.coffee => MoneyStrings.catCoffee,
     ExpenseCategory.transport => MoneyStrings.catTransport,

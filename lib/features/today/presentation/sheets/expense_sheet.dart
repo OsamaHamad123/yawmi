@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/design_system/design_system.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/models/expense.dart';
 import '../../../../core/models/money_enums.dart';
+import '../../../money/domain/expense_habits.dart';
+import '../../../money/domain/expense_quick_picks.dart';
 import '../../domain/amount_parser.dart';
 import '../widgets/balanced_rows.dart';
 import '../widgets/today_format.dart';
@@ -16,6 +21,10 @@ typedef ExpenseSaver = Future<Expense?> Function(ExpenseDraft draft);
 
 /// The 3-second expense sheet (UX §4.3.1): keypad → category = saved and
 /// closed. Returns the last saved expense (for the undo toast), or null.
+///
+/// Smarter (UX audit wave B, from the money feature's [ExpenseQuickPicks]):
+/// up to 3 "usual" one-tap buttons for this time of day, categories sorted
+/// by use (custom labels, hidden ones left out), the last used currency.
 Future<Expense?> showExpenseSheet(BuildContext context, {required ExpenseSaver onSave}) =>
     showDsSheet<Expense>(
       context: context,
@@ -23,9 +32,13 @@ Future<Expense?> showExpenseSheet(BuildContext context, {required ExpenseSaver o
     );
 
 class ExpenseSheet extends StatefulWidget {
-  const ExpenseSheet({super.key, required this.onSave});
+  const ExpenseSheet({super.key, required this.onSave, this.picks});
 
   final ExpenseSaver onSave;
+
+  /// Injectable for tests; defaults to `sl<ExpenseQuickPicks>()` when the
+  /// money feature is registered (else: plain sheet, enum order, EGP).
+  final ExpenseQuickPicks? picks;
 
   @override
   State<ExpenseSheet> createState() => _ExpenseSheetState();
@@ -33,7 +46,9 @@ class ExpenseSheet extends StatefulWidget {
 
 class _ExpenseSheetState extends State<ExpenseSheet> {
   String _amount = '';
-  Currency _currency = Currency.egp;
+  late Currency _currency;
+  ExpenseQuickPicks? _picks;
+  ExpenseSheetSetup? _setup;
   bool _noteOpen = false;
   bool _needAmount = false;
   bool _savedOne = false;
@@ -41,6 +56,21 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
   final _note = TextEditingController();
 
   double? get _parsed => parseAmount(_amount);
+
+  @override
+  void initState() {
+    super.initState();
+    _picks =
+        widget.picks ?? (sl.isRegistered<ExpenseQuickPicks>() ? sl<ExpenseQuickPicks>() : null);
+    try {
+      _setup = _picks?.setup();
+    } catch (_) {
+      _setup = null; // A broken cache must never block logging an expense.
+    }
+    _currency = _setup?.currency ?? Currency.egp;
+  }
+
+  String _label(ExpenseCategory c) => _setup?.labels.labelOf(c) ?? TodayFormat.category(c);
 
   @override
   void dispose() {
@@ -52,19 +82,22 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
       _currency == Currency.egp ? TodayStrings.currencyEgp : TodayStrings.currencyUsd;
 
   /// [keepOpen] = long-press: save and start the next one ("ضيف كمان").
-  Future<void> _save(ExpenseCategory category, {bool keepOpen = false}) async {
-    final amount = _parsed;
+  /// [usual]: a one-tap "usual" button (its own amount and currency).
+  Future<void> _save(ExpenseCategory category, {bool keepOpen = false, ExpenseUsual? usual}) async {
+    final amount = usual?.amount ?? _parsed;
+    final currency = usual?.currency ?? _currency;
     if (amount == null) return _askAmount();
     if (_saving) return;
     _saving = true;
     final saved = await widget.onSave((
       amount: amount,
-      currency: _currency,
+      currency: currency,
       category: category,
       note: _note.text,
     ));
     _saving = false;
     if (!mounted || saved == null) return;
+    unawaited(_picks?.rememberCurrency(currency));
     DsHaptics.log();
     if (keepOpen) {
       setState(() {
@@ -125,17 +158,26 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
             decoration: const InputDecoration(hintText: TodayStrings.noteHint),
           ),
         ],
+        if (_setup?.usuals case final usuals? when usuals.isNotEmpty) ...[
+          SizedBox(height: ds.space.x3),
+          _Usuals(
+            usuals: usuals,
+            label: _label,
+            columns: scale > 1.3 ? 1 : 2,
+            onTap: (u) => _save(u.category, usual: u),
+          ),
+        ],
         SizedBox(height: ds.space.x3),
         // Categories ABOVE the keypad: after the last digit the thumb moves
-        // a short way up to save (UX §4.3.1).
+        // a short way up to save (UX §4.3.1). Most used first.
         BalancedRows(
           columns: scale > 1.3 ? 2 : 3,
           gap: ds.space.x2,
           children: [
-            for (final c in ExpenseCategory.values)
+            for (final c in _setup?.categories ?? ExpenseCategory.values)
               DsChip(
                 key: ValueKey('category-${c.name}'),
-                label: TodayFormat.category(c),
+                label: _label(c),
                 icon: TodayFormat.categoryIcon(c),
                 large: true,
                 enabled: valid,
@@ -166,6 +208,53 @@ class _ExpenseSheetState extends State<ExpenseSheet> {
               onPressed: () => setState(() => _noteOpen = true),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// "المعتاد هالوقت": up to 3 one-tap buttons (amount + category), saved
+/// and closed in one tap, whatever is typed on the keypad.
+class _Usuals extends StatelessWidget {
+  const _Usuals({
+    required this.usuals,
+    required this.label,
+    required this.columns,
+    required this.onTap,
+  });
+
+  final List<ExpenseUsual> usuals;
+  final String Function(ExpenseCategory) label;
+  final int columns;
+  final ValueChanged<ExpenseUsual> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(MoneyStrings.usualTitle, style: ds.type.caption.copyWith(color: ds.colors.inkMuted)),
+        SizedBox(height: ds.space.x1),
+        BalancedRows(
+          columns: columns,
+          gap: ds.space.x2,
+          children: [
+            for (final (i, u) in usuals.indexed)
+              DsChip(
+                key: ValueKey('usual-$i'),
+                label: '${label(u.category)} ${TodayFormat.money(u.amount, u.currency)}',
+                icon: TodayFormat.categoryIcon(u.category),
+                large: true,
+                haptic: DsHaptic.none,
+                semanticLabel: MoneyStrings.saveUsual(
+                  TodayFormat.money(u.amount, u.currency),
+                  label(u.category),
+                ),
+                onSelected: (_) => onTap(u),
+              ),
+          ],
+        ),
       ],
     );
   }

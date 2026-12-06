@@ -179,6 +179,19 @@ abstract final class MoneyStrings {
   static const subDeleted = 'انحذف';
   static const category = 'النوع';
 
+  // Expense sheet: "usual" one-tap buttons + category settings (device-only)
+  static const usualTitle = 'المعتاد هالوقت';
+  static String saveUsual(String amount, String category) => 'احفظ $category $amount';
+  static const categoriesSettings = 'أنواع المصاريف';
+  static String categoriesSummary(int hidden) =>
+      hidden == 0 ? 'كلها ظاهرة' : '${arNum(hidden)} مخفية';
+  static const categoriesHint = 'الاسم والإخفاء على هالجهاز بس';
+  static const renameCategory = 'غيّر الاسم';
+  static const renameHint = 'فاضي = الاسم الأصلي';
+  static const showInSheet = 'ظاهر';
+  static const otherAlwaysShown = 'دايماً ظاهر';
+  static const saveName = 'احفظ';
+
   // Export (share sheet)
   static const exportSubject = 'بيانات دأب';
   static const exportText = 'نسخة من أيامك ومصاريفك ودخلك (CSV)';
