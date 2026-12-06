@@ -18,10 +18,16 @@ import 'quick_entry.dart';
 /// 4. gym word without a number → [GymEntry] ("جيم ٣٠٠" is paying for it).
 /// 5. Quran word ("قرآن ٥", "٥ صفحات", "صفحتين") → [QuranEntry]
 /// 6. any amount → [ExpenseEntry] (category from keywords, else other).
+///
+/// It only guesses on short lines. A sentence (more than [maxWords] words)
+/// or a line with two numbers for a Quran page count / expense often holds
+/// more than one thing ("صرفت ١٢٠ على غدا وقرأت ٣ صفحات"): it returns null
+/// there, so the (+) sheet hands the line to Claude instead of saving half
+/// of it, or the wrong half.
 abstract final class QuickEntryParser {
   static QuickEntry? parse(String input) {
     final toks = _tokenize(input);
-    if (toks.isEmpty) return null;
+    if (toks.isEmpty || toks.length > maxWords) return null;
     bool any(Set<String> words) => toks.any((t) => _matches(t.norm, words));
     final nums = toks.where((t) => _number.hasMatch(t.norm)).toList();
 
@@ -40,8 +46,14 @@ abstract final class QuickEntryParser {
 
     if (any(_gym) && nums.isEmpty) return const GymEntry();
 
+    // Two numbers: which is the amount / page count? Don't guess.
+    if (nums.length > 1) return null;
+
     if (any(_quran) || any(_twoPages)) {
-      if (nums.isEmpty) return QuranEntry(any(_twoPages) ? 2 : 1);
+      if (any(_twoPages)) return nums.isEmpty ? const QuranEntry(2) : null;
+      // "صفحة" / "ورد" alone = one page; "read three pages" = a number in
+      // words, which this parser doesn't read.
+      if (nums.isEmpty) return toks.length <= 2 ? const QuranEntry(1) : null;
       final n = int.tryParse(nums.first.norm);
       if (n == null || n < 1 || n > maxPages) return null;
       return QuranEntry(n);
@@ -53,6 +65,9 @@ abstract final class QuickEntryParser {
 
   /// A mushaf has 604 pages: more than that in one line is a typo.
   static const maxPages = 604;
+
+  /// Longer lines are sentences: left to Claude (see the class doc).
+  static const maxWords = 5;
   static const maxAmount = 10000000.0;
 
   /// The date a typed sleep time belongs to: the last time that clock time

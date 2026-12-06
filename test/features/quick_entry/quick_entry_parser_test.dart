@@ -161,6 +161,25 @@ void main() {
     });
   });
 
+  group('sentences and mixed lines are left to Claude', () {
+    for (final s in [
+      'had lunch for one hundred twenty pounds and read three pages',
+      'read three pages',
+      'صرفت ١٢٠ على غدا وقرأت ٣ صفحات',
+      'قرآن ٥ وقهوة ٤٥',
+      'قهوة ٤٥ وشاي ١٠',
+      'صفحتين ٣',
+    ]) {
+      test('"$s"', () => expect(p(s), isNull));
+    }
+    test('one-word Quran lines still count', () {
+      expect(p('صفحة'), const QuranEntry(1));
+      expect(p('ورد'), const QuranEntry(1));
+      expect(p('صفحتين'), const QuranEntry(2));
+      expect(p('read 3 pages'), const QuranEntry(3));
+    });
+  });
+
   group('nothing to save', () {
     for (final s in ['', '   ', 'قهوة', 'hello', '؟']) {
       test('"$s"', () => expect(p(s), isNull));
