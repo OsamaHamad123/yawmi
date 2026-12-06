@@ -10,6 +10,7 @@ import '../../../core/storage/local_store.dart';
 import '../../money/domain/money_repository.dart';
 import '../../money/presentation/widgets/income_goal_card.dart';
 import '../../monthly_review/presentation/monthly_review_entry.dart';
+import '../../stats/domain/stats_repository.dart';
 import '../../today/presentation/sheets/make_main_task_sheet.dart';
 import '../../today/presentation/today_cubit.dart';
 import '../../weekly_log/presentation/weekly_log_pages.dart';
@@ -24,6 +25,7 @@ import 'widgets/free_tasks_section.dart';
 import 'widgets/review_card.dart';
 import 'widgets/week_focus_card.dart';
 import 'widgets/week_header.dart';
+import 'widgets/week_numbers_card.dart';
 
 class WeekPage extends StatelessWidget {
   const WeekPage({super.key});
@@ -77,6 +79,13 @@ class _WeekBody extends StatelessWidget {
         if (sl.isRegistered<MoneyRepository>() && sl.isRegistered<LocalStore>()) ...[
           gap,
           IncomeGoalCard(money: sl(), store: sl()),
+        ],
+        // Plan v3's three Friday numbers, live all week.
+        if (started &&
+            sl.isRegistered<MoneyRepository>() &&
+            sl.isRegistered<StatsRepository>()) ...[
+          gap,
+          WeekNumbersCard(money: sl(), days: sl(), weekStart: position.weekStart),
         ],
         // H1: last Friday's picks (H6) come first.
         if (state.focus.isNotEmpty) ...[

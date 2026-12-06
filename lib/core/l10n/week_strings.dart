@@ -189,4 +189,11 @@ abstract final class WeekStrings {
 
   // What the check-in writes to `weekly_reviews` (read by Claude too).
   static const gotInTheWay = 'اللي عطّلني';
+
+  // Plan v3's three Friday numbers.
+  static const numbersTitle = 'أرقام الأسبوع';
+  static const numbersReceived = 'مقبوض';
+  static const numbersOutreach = 'تواصل';
+  static const numbersWoke = 'صحيت ع ٩';
+  static String numbersOutOf(int n, int of) => '${arNum(n)}/${arNum(of)}';
 }
