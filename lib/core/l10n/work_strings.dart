@@ -47,6 +47,16 @@ abstract final class WorkStrings {
   static const deleteSession = 'احذف الجلسة';
   static String sessionLine(String client, int minutes) => '$client · ${hm(minutes)}';
 
+  // Timer notification
+  static const channelRunning = 'عدّاد الشغل';
+  static const channelRunningDesc = 'تنبيه ثابت وإنت شغّال على عميل، فيه زر توقّف منه';
+  static String notifRunningTitle(String client) => 'شغّال على $client';
+  static const notifRunningBody = 'لما تخلص، وقّف من هون';
+  static const notifStop = 'وقّف وسجّل';
+  static String notifCheckTitle(String client) => 'لسا شغّال على $client؟';
+  static const notifCheckBody = 'صارلك ساعتين. إذا خلصت، وقّف العدّاد';
+  static String notifSaved(int minutes) => 'انحفظ ${hm(minutes)} ساعة';
+
   // 21:30 nudge
   static String nudgeLine(String client) => 'اشتغلت على $client اليوم؟';
 }

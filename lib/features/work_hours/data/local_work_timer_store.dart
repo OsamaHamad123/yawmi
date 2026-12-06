@@ -1,13 +1,17 @@
 import '../../../core/storage/local_store.dart';
 import '../domain/work_hours_repository.dart';
 
-/// `settings` key `work.timer` = `<clientId>|<ISO start, UTC>`.
+/// `settings` key `work.timer` = `<clientId>|<ISO start, UTC>`, plus
+/// `work.timer.stop` while a background stop waits to be saved.
 class LocalWorkTimerStore implements WorkTimerStore {
   LocalWorkTimerStore(this._store);
 
   final LocalStore _store;
 
   static const key = 'work.timer';
+
+  /// ISO time the notification's stop button was pressed (app closed).
+  static const stopKey = 'work.timer.stop';
 
   @override
   ({String clientId, DateTime startedAt})? read() {
@@ -25,5 +29,14 @@ class LocalWorkTimerStore implements WorkTimerStore {
       _store.setString(key, '$clientId|${at.toUtc().toIso8601String()}');
 
   @override
-  Future<void> clear() => _store.delete('settings', key);
+  DateTime? stoppedAt() => DateTime.tryParse(_store.getString(stopKey) ?? '')?.toLocal();
+
+  @override
+  Future<void> markStopped(DateTime at) => _store.setString(stopKey, at.toUtc().toIso8601String());
+
+  @override
+  Future<void> clear() async {
+    await _store.delete('settings', key);
+    await _store.delete('settings', stopKey);
+  }
 }

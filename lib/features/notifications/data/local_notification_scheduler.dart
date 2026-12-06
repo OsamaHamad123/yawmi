@@ -387,9 +387,14 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
         _store.values(SupabaseWorkHoursRepository.clientsTable).map(WorkClient.fromJson).toList(),
         _store.values(SupabaseWorkHoursRepository.sessionsTable).map(WorkSession.fromJson).toList(),
         day: day,
-        timerRunning: LocalWorkTimerStore(_store).read() != null,
+        timerRunning: _workTimerRunning(),
       ),
     );
+  }
+
+  bool _workTimerRunning() {
+    final t = LocalWorkTimerStore(_store);
+    return t.read() != null && t.stoppedAt() == null;
   }
 
   /// Prayer times of [day] for the remembered city. The one place both the

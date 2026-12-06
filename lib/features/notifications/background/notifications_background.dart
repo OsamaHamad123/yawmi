@@ -4,6 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../../core/background/background_store.dart';
 import '../../../core/background/main_isolate_bridge.dart';
 import '../../home_widget/background/home_widget_background.dart';
+import '../../work_hours/background/work_timer_background.dart';
+import '../../work_hours/data/local_work_timer_notifier.dart';
 import '../data/local_notification_scheduler.dart';
 import '../data/prayer_mark_store.dart';
 import '../domain/day_action.dart';
@@ -91,6 +93,21 @@ Future<void> _onReminderAction(ReminderAction kind, NotificationResponse respons
 /// action button without `showsUserInterface`, whether or not the app runs.
 @pragma('vm:entry-point')
 Future<void> onNotificationActionInBackground(NotificationResponse response) async {
+  if (response.actionId == LocalWorkTimerNotifier.stopActionId) {
+    try {
+      final plugin = FlutterLocalNotificationsPlugin();
+      await plugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings(LocalWorkTimerNotifier.icon),
+        ),
+        onDidReceiveBackgroundNotificationResponse: onNotificationActionInBackground,
+      );
+      await stopWorkFromBackground(plugin);
+    } catch (e) {
+      debugPrint('Work stop action failed: $e');
+    }
+    return;
+  }
   if (ReminderAction.byId(response.actionId) case final kind?) {
     return _onReminderAction(kind, response);
   }

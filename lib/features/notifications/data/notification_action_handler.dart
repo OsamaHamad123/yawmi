@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/storage/local_store.dart';
 import '../../today/domain/day_repository.dart';
+import '../../work_hours/background/work_timer_background.dart';
 import '../background/notifications_background.dart';
 import '../domain/day_action.dart';
 import '../domain/notification_scheduler.dart';
@@ -23,7 +24,11 @@ class NotificationActionHandler {
     required this._scheduler,
     required LocalStore store,
     this._prayerTimes,
+    this._onWorkStop,
   }) : _marks = PrayerMarkStore(store);
+
+  /// The work timer's notification stop button, while the app runs.
+  final Future<void> Function(DateTime at)? _onWorkStop;
 
   final DayRepository _days;
   final NotificationScheduler _scheduler;
@@ -84,6 +89,12 @@ class NotificationActionHandler {
         final action = DayAction.fromJson(message[NotificationMessages.action]);
         if (action == null) return true; // Malformed: nothing to retry.
         await apply(action);
+        return true;
+      case WorkTimerMessages.stop:
+        final at = DateTime.tryParse('${message[WorkTimerMessages.at]}')?.toLocal();
+        final stop = _onWorkStop;
+        if (stop == null) return false;
+        await stop(at ?? DateTime.now());
         return true;
       default:
         return false;

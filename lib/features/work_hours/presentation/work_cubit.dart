@@ -5,11 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/models/money_enums.dart';
-import '../../../core/utils/dates.dart';
 import '../domain/work_client.dart';
 import '../domain/work_hours_repository.dart';
 import '../domain/work_session.dart';
 import '../domain/work_summary.dart';
+import '../domain/work_timer_actions.dart';
+import '../domain/work_timer_notifier.dart';
 
 class WorkState extends Equatable {
   const WorkState({
@@ -47,28 +48,24 @@ class WorkState extends Equatable {
 /// Client hours (plan v3): a start/stop timer, forgotten hours added by
 /// hand, and "you are owed" per client until it is marked billed.
 class WorkCubit extends Cubit<WorkState> {
-  WorkCubit(this._repo, this._timer, {DateTime Function()? now, this._onLogged})
-    : _now = now ?? DateTime.now,
-      super(const WorkState());
-
-  /// Rebuilds that day's 21:30 nudge (it asks about unlogged hours).
-  final Future<void> Function(DateTime day)? _onLogged;
-
-  Future<void> _logged(DateTime day) async {
-    try {
-      await _onLogged?.call(day);
-    } catch (_) {
-      // A reminder refresh never blocks logging.
-    }
-  }
+  WorkCubit(
+    this._repo,
+    this._timer, {
+    DateTime Function()? now,
+    Future<void> Function(DateTime day)? onLogged,
+    WorkTimerNotifier notifier = const NoopWorkTimerNotifier(),
+  }) : _actions = WorkTimerActions(_repo, _timer, notifier: notifier, now: now, onLogged: onLogged),
+       super(const WorkState());
 
   final WorkHoursRepository _repo;
   final WorkTimerStore _timer;
-  final DateTime Function() _now;
+  final WorkTimerActions _actions;
   static const _uuid = Uuid();
   StreamSubscription<void>? _sub;
 
   Future<void> load() async {
+    // A stop pressed in the notification while the app was closed.
+    await _actions.settle();
     _emitCache();
     _sub ??= _repo.changes.listen((_) => _emitCache());
     await _repo.refresh();
@@ -97,7 +94,12 @@ class WorkCubit extends Cubit<WorkState> {
     final existing = state.clientById(id);
     final client =
         (existing ??
-                WorkClient(id: _uuid.v4(), userId: _repo.userId, name: name, createdAt: _now()))
+                WorkClient(
+                  id: _uuid.v4(),
+                  userId: _repo.userId,
+                  name: name,
+                  createdAt: _actions.now(),
+                ))
             .copyWith(name: name.trim(), hourlyRate: hourlyRate, currency: currency);
     await _repo.saveClient(client);
     _emitCache();
@@ -108,38 +110,27 @@ class WorkCubit extends Cubit<WorkState> {
   Future<void> archiveClient(String id) async {
     final c = state.clientById(id);
     if (c == null) return;
-    if (state.timerClientId == id) await _timer.clear();
+    if (state.timerClientId == id) await _actions.discard();
     await _repo.saveClient(c.copyWith(active: false));
     _emitCache();
   }
 
   Future<void> start(String clientId) async {
     if (state.running) await stop();
-    await _timer.start(clientId, _now());
+    await _actions.start(clientId);
     _emitCache();
-    await _logged(Dates.logicalDate(_now()));
   }
 
   /// Saves the running time as a session on the day it started.
   Future<WorkSession?> stop() async {
-    final id = state.timerClientId;
-    final at = state.timerStartedAt;
-    await _timer.clear();
-    if (id == null || at == null) {
-      _emitCache();
-      return null;
-    }
-    final session = await addSession(
-      clientId: id,
-      minutes: WorkSummary.timerMinutes(at, _now()),
-      date: Dates.logicalDate(at),
-    );
-    return session;
+    final s = await _actions.stop();
+    _emitCache();
+    return s;
   }
 
   /// Drops the running timer without saving (started by mistake).
   Future<void> discardTimer() async {
-    await _timer.clear();
+    await _actions.discard();
     _emitCache();
   }
 
@@ -149,18 +140,13 @@ class WorkCubit extends Cubit<WorkState> {
     required DateTime date,
     String? note,
   }) async {
-    final s = WorkSession(
-      id: _uuid.v4(),
-      userId: _repo.userId,
+    final s = await _actions.addSession(
       clientId: clientId,
-      date: Dates.dateOnly(date),
-      minutes: minutes.clamp(1, WorkSession.maxMinutes),
+      minutes: minutes,
+      date: date,
       note: note,
-      createdAt: _now(),
     );
-    await _repo.saveSession(s);
     _emitCache();
-    await _logged(s.date);
     return s;
   }
 
@@ -171,7 +157,7 @@ class WorkCubit extends Cubit<WorkState> {
 
   /// Puts every unbilled session of [clientId] on an invoice now.
   Future<void> markBilled(String clientId) async {
-    final at = _now();
+    final at = _actions.now();
     for (final s in state.sessions.where((s) => s.clientId == clientId && !s.billed)) {
       await _repo.saveSession(s.copyWith(billedAt: at));
     }

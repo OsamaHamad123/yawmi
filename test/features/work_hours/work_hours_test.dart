@@ -8,6 +8,8 @@ import 'package:yawmi/features/work_hours/domain/work_client.dart';
 import 'package:yawmi/features/work_hours/domain/work_hours_repository.dart';
 import 'package:yawmi/features/work_hours/domain/work_session.dart';
 import 'package:yawmi/features/work_hours/domain/work_summary.dart';
+import 'package:yawmi/features/work_hours/domain/work_timer_actions.dart';
+import 'package:yawmi/features/work_hours/domain/work_timer_notifier.dart';
 import 'package:yawmi/features/work_hours/presentation/widgets/work_strip.dart';
 import 'package:yawmi/features/work_hours/presentation/work_cubit.dart';
 
@@ -44,6 +46,20 @@ class _FakeRepo implements WorkHoursRepository {
   Future<void> deleteSession(String id) async => sessions.remove(id);
 }
 
+class _FakeNotifier implements WorkTimerNotifier {
+  final calls = <String>[];
+
+  @override
+  Future<void> showRunning({required String client, required DateTime startedAt}) async =>
+      calls.add('running:$client');
+
+  @override
+  Future<void> clear() async => calls.add('clear');
+
+  @override
+  Future<void> showSaved(int minutes) async => calls.add('saved:$minutes');
+}
+
 class _FakeTimer implements WorkTimerStore {
   ({String clientId, DateTime startedAt})? value;
 
@@ -54,8 +70,19 @@ class _FakeTimer implements WorkTimerStore {
   Future<void> start(String clientId, DateTime at) async =>
       value = (clientId: clientId, startedAt: at);
 
+  DateTime? stopped;
+
   @override
-  Future<void> clear() async => value = null;
+  DateTime? stoppedAt() => stopped;
+
+  @override
+  Future<void> markStopped(DateTime at) async => stopped = at;
+
+  @override
+  Future<void> clear() async {
+    value = null;
+    stopped = null;
+  }
 }
 
 WorkClient _client(
@@ -179,6 +206,57 @@ void main() {
       await cubit.archiveClient(b.id);
       expect(cubit.state.clients.map((c) => c.id), ['a']);
       expect(cubit.state.running, isFalse);
+    });
+  });
+
+  group('WorkTimerActions (notification)', () {
+    late _FakeRepo repo;
+    late _FakeTimer timer;
+    late _FakeNotifier notifier;
+    late DateTime now;
+    late WorkTimerActions actions;
+
+    setUp(() {
+      repo = _FakeRepo()..clients['a'] = _client('a', rate: 20);
+      timer = _FakeTimer();
+      notifier = _FakeNotifier();
+      now = DateTime(2026, 12, 6, 10);
+      actions = WorkTimerActions(repo, timer, notifier: notifier, now: () => now);
+    });
+
+    test('start shows the ongoing notification; stop clears it', () async {
+      await actions.start('a');
+      expect(notifier.calls, ['running:${repo.clients['a']!.name}']);
+      now = now.add(const Duration(minutes: 45));
+      await actions.stop();
+      expect(notifier.calls.last, 'clear');
+      expect(repo.sessions.values.single.minutes, 45);
+    });
+
+    test('stop from the notification (app running) confirms the saved time', () async {
+      await actions.start('a');
+      await actions.stop(at: now.add(const Duration(minutes: 80)), confirm: true);
+      expect(notifier.calls.last, 'saved:80');
+      expect(timer.read(), isNull);
+    });
+
+    test('settle: a stop pressed while the app was closed becomes its session', () async {
+      await timer.start('a', DateTime(2026, 12, 6, 23));
+      await timer.markStopped(DateTime(2026, 12, 7, 1, 30));
+      now = DateTime(2026, 12, 7, 9); // the app opens the next morning
+      await actions.settle();
+      final s = repo.sessions.values.single;
+      expect(s.minutes, 150); // up to the stop, not to "now"
+      expect(s.date, dec6);
+      expect(timer.read(), isNull);
+      expect(timer.stoppedAt(), isNull);
+    });
+
+    test('settle: a timer still running gets its notification back', () async {
+      await timer.start('a', now);
+      await actions.settle();
+      expect(notifier.calls, ['running:${repo.clients['a']!.name}']);
+      expect(repo.sessions, isEmpty);
     });
   });
 

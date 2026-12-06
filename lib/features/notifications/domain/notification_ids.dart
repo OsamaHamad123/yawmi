@@ -38,6 +38,11 @@ abstract final class NotificationIds {
   static const focusRunning = 6000;
   static const focusDone = 6001;
 
+  /// Client-hours timer (features/work_hours): the ongoing "working on X"
+  /// notification and its 2-hour "still working?" check.
+  static const workRunning = 6100;
+  static const workCheck = 6101;
+
   /// Money receivable reminders (J5), owned by the money feature
   /// (`LocalReceivableReminders`): 7000..7099, one slot per open
   /// receivable. The money feature cancels and re-arms only this range.
@@ -60,5 +65,10 @@ abstract final class NotificationIds {
   /// Pending notifications the daily rebuild ([NotificationScheduler.rescheduleAll])
   /// must leave alone: other features own them and the plan does not
   /// recreate them (a running focus session, receivable reminders).
-  static bool keepOnReschedule(int id) => id == focusRunning || id == focusDone || isReceivable(id);
+  static bool keepOnReschedule(int id) =>
+      id == focusRunning ||
+      id == focusDone ||
+      id == workRunning ||
+      id == workCheck ||
+      isReceivable(id);
 }

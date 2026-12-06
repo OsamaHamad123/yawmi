@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../work_hours/domain/work_timer_actions.dart';
 import 'data/anti_nag_store.dart';
 import 'data/local_notification_scheduler.dart';
 import 'data/notification_action_handler.dart';
@@ -22,6 +23,10 @@ void registerNotificationsFeature(GetIt sl) {
         prayerTimes: (day) => switch (sl<NotificationScheduler>()) {
           final LocalNotificationScheduler s => s.prayerTimesFor(day),
           _ => null,
+        },
+        onWorkStop: (at) async {
+          if (!sl.isRegistered<WorkTimerActions>()) return;
+          await sl<WorkTimerActions>().stop(at: at, confirm: true);
         },
       ),
     )

@@ -30,5 +30,12 @@ abstract interface class WorkTimerStore {
 
   Future<void> start(String clientId, DateTime at);
 
+  /// Set by the notification's stop button when the app was not running:
+  /// the session is saved from it on the next app start.
+  DateTime? stoppedAt();
+
+  Future<void> markStopped(DateTime at);
+
+  /// Clears the timer and any pending stop.
   Future<void> clear();
 }
