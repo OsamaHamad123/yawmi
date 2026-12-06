@@ -19,6 +19,9 @@ class _MockAuth extends Mock implements AuthRepository {}
 class _Remote extends FakeRemote {
   bool migrated = false;
 
+  /// Migration 20261210000200 (weekdays, target, count).
+  bool scheduleMigrated = false;
+
   void _check(String table) {
     if (!migrated && table.startsWith('habit')) {
       throw const PostgrestException(message: 'table not found', code: 'PGRST205');
@@ -29,6 +32,9 @@ class _Remote extends FakeRemote {
   Future<void> upsert(String table, Map<String, dynamic> row, {String? onConflict}) async {
     calls.add('upsert:$table');
     _check(table);
+    if (!scheduleMigrated && row.keys.any(['weekdays', 'target', 'count'].contains)) {
+      throw const PostgrestException(message: 'column not found', code: 'PGRST204');
+    }
     sentRows.add(row);
   }
 
@@ -113,5 +119,71 @@ void main() {
     expect(next.pendingCount, 0);
     expect(remote.sentRows.last, {'user_id': 'u1', 'habit_id': 'h1', 'date': '2026-12-09'});
     next.dispose();
+  });
+
+  group('schedule + counts before migration 20261210000200', () {
+    setUp(() => remote.migrated = true);
+
+    test('a plain habit never waits on the new columns', () async {
+      await repo.saveHabit(habit);
+      await repo.setDone('h1', DateTime(2026, 12, 9), done: true);
+      await settle();
+      expect(sync.parkedCount, 0);
+      expect(remote.sentRows.first.containsKey('weekdays'), isFalse);
+      expect(remote.sentRows.last.containsKey('count'), isFalse);
+    });
+
+    test('the base row syncs now, the schedule parks and replays later', () async {
+      await repo.saveHabit(habit.copyWith(weekdays: 32, target: 10));
+      await settle();
+      expect(remote.sentRows.single, isNot(contains('weekdays')));
+      expect(sync.parkedCount, 1);
+      expect(sync.deadLetterCount, 0);
+
+      remote.scheduleMigrated = true;
+      sync.dispose();
+      final next = SyncQueue.withRemote(store, remote, now: () => DateTime(2026, 12, 10, 13));
+      await next.flush(force: true);
+      expect(next.parkedCount, 0);
+      expect(remote.sentRows.last['weekdays'], 32);
+      expect(remote.sentRows.last['title'], 'قراءة'); // full row: title is not null
+      next.dispose();
+    });
+
+    test('a count below target is local progress: no "done" row on the server', () async {
+      final day = DateTime(2026, 12, 9);
+      await repo.setCount('h1', day, 4, target: 10);
+      await settle();
+      expect(repo.cachedChecks().single.count, 4);
+      expect(remote.sentRows, isEmpty); // the delete went, the count parked
+      expect(sync.parkedCount, 1);
+
+      await repo.setCount('h1', day, 10, target: 10);
+      await settle();
+      expect(remote.sentRows.single, {'user_id': 'u1', 'habit_id': 'h1', 'date': '2026-12-09'});
+      // Newest count replaces the parked one.
+      expect(sync.parkedCount, 1);
+      expect(sync.deadLetterCount, 0);
+    });
+
+    test('a pull without the new columns keeps the cached ones', () {
+      final cached = habit.copyWith(weekdays: 32, target: 10).toJson();
+      final server = habit.copyWith(title: 'جديد').toJson()
+        ..remove('weekdays')
+        ..remove('target');
+      final merged = CustomHabit.fromJson(
+        SupabaseCustomHabitsRepository.keepGated(server, cached, CustomHabit.gatedColumns),
+      );
+      expect(merged.title, 'جديد');
+      expect(merged.weekdays, 32);
+      expect(merged.target, 10);
+      // After the migration the server's own values win.
+      final after = SupabaseCustomHabitsRepository.keepGated(
+        habit.toJson(),
+        cached,
+        CustomHabit.gatedColumns,
+      );
+      expect(after['weekdays'], CustomHabit.everyDay);
+    });
   });
 }

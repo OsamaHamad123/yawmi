@@ -4,24 +4,36 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../domain/custom_habit.dart';
 
-/// What the habit sheet returns: a new title, or "remove it".
-typedef HabitEdit = ({String? title, bool remove});
+/// What the habit sheet returns: a new title + schedule, or "remove it".
+/// [target] null = a yes/no habit.
+typedef HabitEdit = ({String? title, bool remove, int weekdays, int? target});
 
 /// Add (current = null) or edit a custom habit. Null = dismissed.
 Future<HabitEdit?> showHabitEditSheet(
   BuildContext context, {
   String? current,
+  int weekdays = CustomHabit.everyDay,
+  int? target,
   List<String> taken = const [],
 }) => showDsSheet<HabitEdit>(
   context: context,
   title: current == null ? HabitsStrings.addTitle : HabitsStrings.editTitle,
-  builder: (_) => HabitEditSheetBody(current: current, taken: taken),
+  builder: (_) =>
+      HabitEditSheetBody(current: current, weekdays: weekdays, target: target, taken: taken),
 );
 
 class HabitEditSheetBody extends StatefulWidget {
-  const HabitEditSheetBody({super.key, this.current, this.taken = const []});
+  const HabitEditSheetBody({
+    super.key,
+    this.current,
+    this.weekdays = CustomHabit.everyDay,
+    this.target,
+    this.taken = const [],
+  });
 
   final String? current;
+  final int weekdays;
+  final int? target;
 
   /// Titles already in use: not offered as suggestions.
   final List<String> taken;
@@ -32,7 +44,12 @@ class HabitEditSheetBody extends StatefulWidget {
 
 class _HabitEditSheetBodyState extends State<HabitEditSheetBody> {
   late final _controller = TextEditingController(text: widget.current ?? '');
+  late int _weekdays = widget.weekdays;
+  late bool _counted = widget.target != null;
+  late int _target = widget.target ?? _defaultTarget;
   bool _invalid = false;
+
+  static const _defaultTarget = 10;
 
   @override
   void dispose() {
@@ -46,7 +63,12 @@ class _HabitEditSheetBodyState extends State<HabitEditSheetBody> {
       setState(() => _invalid = true);
       return;
     }
-    Navigator.of(context).pop<HabitEdit>((title: title, remove: false));
+    Navigator.of(context).pop<HabitEdit>((
+      title: title,
+      remove: false,
+      weekdays: _weekdays,
+      target: _counted ? _target : null,
+    ));
   }
 
   void _pick(String s) {
@@ -96,6 +118,45 @@ class _HabitEditSheetBodyState extends State<HabitEditSheetBody> {
           ),
         ],
         SizedBox(height: ds.space.x4),
+        Text(HabitsStrings.daysLabel, style: ds.type.label),
+        SizedBox(height: ds.space.x2),
+        Wrap(
+          spacing: ds.space.x2,
+          runSpacing: ds.space.x2,
+          children: [
+            for (var i = 0; i < 7; i++)
+              DsChip(
+                key: ValueKey('habit-day-$i'),
+                label: HabitsStrings.weekdayNames[i],
+                selected: _weekdays & (1 << i) != 0,
+                // At least one day: the last one can't be switched off.
+                onSelected: (on) {
+                  final next = on ? _weekdays | (1 << i) : _weekdays & ~(1 << i);
+                  if (next != 0) setState(() => _weekdays = next);
+                },
+              ),
+          ],
+        ),
+        SizedBox(height: ds.space.x3),
+        DsChip(
+          key: const ValueKey('habit-count-toggle'),
+          label: HabitsStrings.countToggle,
+          selected: _counted,
+          onSelected: (on) => setState(() => _counted = on),
+        ),
+        if (_counted) ...[
+          SizedBox(height: ds.space.x2),
+          Text(HabitsStrings.targetLabel, style: ds.type.label),
+          DsStepper(
+            key: const ValueKey('habit-target'),
+            value: _target,
+            min: 1,
+            max: CustomHabit.maxTarget,
+            label: HabitsStrings.targetLabel,
+            onChanged: (v) => setState(() => _target = v),
+          ),
+        ],
+        SizedBox(height: ds.space.x4),
         Row(
           children: [
             if (widget.current != null) ...[
@@ -103,7 +164,8 @@ class _HabitEditSheetBodyState extends State<HabitEditSheetBody> {
                 key: const ValueKey('habit-remove'),
                 label: HabitsStrings.remove,
                 variant: DsButtonVariant.secondary,
-                onPressed: () => Navigator.of(context).pop<HabitEdit>((title: null, remove: true)),
+                onPressed: () => Navigator.of(context)
+                    .pop<HabitEdit>((title: null, remove: true, weekdays: _weekdays, target: null)),
               ),
               SizedBox(width: ds.space.x2),
             ],

@@ -6,10 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/strings_ar.dart';
+import '../../domain/habit_week.dart';
 import '../custom_habits_cubit.dart';
 
-/// Stats → "عاداتي": per custom habit, x/7 days and its habit strength
-/// (same rules as the built-in habits). Nothing when there are none.
+/// Stats → "عاداتي": per custom habit, done of its due days in the last 7
+/// and its habit strength (same rules as the built-in habits; off days are
+/// not misses). Nothing when there are none.
 class CustomHabitsStatsCard extends StatelessWidget {
   const CustomHabitsStatsCard({super.key, this.cubit});
 
@@ -41,7 +43,7 @@ class CustomHabitsStatsCard extends StatelessWidget {
                   for (final h in s.habits)
                     _Row(
                       title: h.title,
-                      lastSeven: s.lastSeven[h.id] ?? 0,
+                      lastSeven: s.lastSeven[h.id] ?? (done: 0, due: 7),
                       score: s.strength[h.id]?.score ?? 0,
                       note: switch (s.strength[h.id]) {
                         final st? when st.missedLastDay => StatsStrings.missedYesterday,
@@ -68,7 +70,7 @@ class _Row extends StatelessWidget {
   });
 
   final String title;
-  final int lastSeven;
+  final HabitTally lastSeven;
   final int score;
   final String note;
 
@@ -83,7 +85,10 @@ class _Row extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(title, style: ds.type.body)),
-              Text(HabitsStrings.weekCount(lastSeven), style: ds.type.numeric(ds.type.label)),
+              Text(
+                HabitsStrings.weekCount(lastSeven.done, lastSeven.due),
+                style: ds.type.numeric(ds.type.label),
+              ),
             ],
           ),
           SizedBox(height: ds.space.x1),

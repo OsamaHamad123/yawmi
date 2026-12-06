@@ -120,7 +120,7 @@ abstract final class CsvBuilder {
     for (final h in habits) {
       final done = {
         for (final c in checks)
-          if (c.habitId == h.id) Dates.key(c.date),
+          if (c.habitId == h.id && h.isDone(c)) Dates.key(c.date),
       };
       if (done.isEmpty) continue;
       final keys = done.toList()..sort();
@@ -129,6 +129,8 @@ abstract final class CsvBuilder {
       if (first.isBefore(day)) day = first;
       final last = Dates.parse(keys.last);
       for (; !day.isAfter(last); day = Dates.addDays(day, 1)) {
+        // Off days (weekdays schedule) are not "0": no row at all.
+        if (!h.dueOn(day)) continue;
         final key = Dates.key(day);
         rows.add([key, _text(h.title), _b(done.contains(key))]);
       }

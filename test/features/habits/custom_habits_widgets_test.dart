@@ -33,6 +33,22 @@ void main() {
     await tester.runAsync(c.close);
   });
 
+  testWidgets('Today: a count tile adds one per tap; off-day habits hidden', (tester) async {
+    final repo = FakeCustomHabitsRepository(
+      habits: [habit('p', target: 10), habit('fri', sort: 1, weekdays: 32)],
+    );
+    final c = CustomHabitsCubit(repo, today: () => today); // Thursday
+    await tester.runAsync(c.load);
+    await tester.pumpWidget(_app(CustomHabitTiles(date: today, cubit: c)));
+    expect(find.text('عادة fri'), findsNothing);
+    expect(find.text('٠/١٠'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tile-habit-p')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('١/١٠'), findsOneWidget);
+    expect(repo.checks.values.single.count, 1);
+    await tester.runAsync(c.close);
+  });
+
   testWidgets('Today: nothing at all without habits', (tester) async {
     final c = CustomHabitsCubit(FakeCustomHabitsRepository(), today: () => today);
     await tester.pumpWidget(_app(CustomHabitTiles(date: today, cubit: c)));
@@ -41,8 +57,10 @@ void main() {
     await tester.runAsync(c.close);
   });
 
-  testWidgets('Settings: add a habit from a suggestion; full at 3', (tester) async {
-    final repo = FakeCustomHabitsRepository(habits: [habit('a'), habit('b', sort: 1)]);
+  testWidgets('Settings: add a habit from a suggestion; full at 5', (tester) async {
+    final repo = FakeCustomHabitsRepository(
+      habits: [for (var i = 0; i < 4; i++) habit('$i', sort: i)],
+    );
     await tester.pumpWidget(
       _app(CustomHabitsSettingsSection(cubit: () => CustomHabitsCubit(repo, today: () => today))),
     );
@@ -56,9 +74,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(repo.habits.values.map((h) => h.title), contains('قراءة'));
-    // Three habits: the add row turns into "full".
+    // Five habits: the add row turns into "full".
     expect(find.byKey(const ValueKey('settings-habit-add')), findsNothing);
-    expect(find.text('عندك ٣ عادات. شيل وحدة لتضيف غيرها.'), findsOneWidget);
+    expect(find.text('عندك ٥ عادات. شيل وحدة لتضيف غيرها.'), findsOneWidget);
     // Unmounting closes the provider's cubit.
     await tester.pumpWidget(const SizedBox());
   });

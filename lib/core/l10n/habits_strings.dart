@@ -4,7 +4,7 @@ import 'digits.dart';
 abstract final class HabitsStrings {
   // Settings
   static const sectionTitle = 'عاداتي';
-  static const sectionHint = 'لحد ٣ عادات نعم/لا تبعك، بتطلع على اليوم.';
+  static const sectionHint = 'لحد ٥ عادات تبعك، بتطلع على اليوم بأيامها.';
   static const add = 'أضف عادة';
   static const addTitle = 'عادة جديدة';
   static const editTitle = 'عدّل العادة';
@@ -13,9 +13,35 @@ abstract final class HabitsStrings {
   static const remove = 'شيلها';
   static const removed = 'انشالت. تاريخها محفوظ.';
   static const titleInvalid = 'اكتب اسم قصير (لحد ٤٠ حرف)';
-  static const full = 'عندك ٣ عادات. شيل وحدة لتضيف غيرها.';
+  static const full = 'عندك ٥ عادات. شيل وحدة لتضيف غيرها.';
   static const none = 'لسا ما في عادات خاصة فيك.';
-  static const suggestions = <String>['أذكار الصباح', 'أذكار المسا', 'قراءة'];
+  static const suggestions = <String>['أذكار الصباح', 'أذكار المسا', 'قراءة', 'سورة الكهف'];
+
+  // Schedule (weekdays + numeric target)
+  static const daysLabel = 'أيامها';
+  static const everyDay = 'كل يوم';
+
+  /// Sunday first, like the program week. Index = `extract(dow)`.
+  static const weekdayNames = <String>[
+    'الأحد',
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+  ];
+  static const countToggle = 'إلها عدد (مثلاً ١٠ صفحات)';
+  static const targetLabel = 'الهدف باليوم';
+  static String scheduleSummary(int weekdays, int? target) {
+    final days = weekdays == 127
+        ? everyDay
+        : [
+            for (var i = 0; i < 7; i++)
+              if (weekdays & (1 << i) != 0) weekdayNames[i],
+          ].join('، ');
+    return target == null ? days : '$days · ${arNum(target)} باليوم';
+  }
 
   // Today tile
   static const tileDone = 'تمّ';
@@ -23,10 +49,15 @@ abstract final class HabitsStrings {
   static String semantics(String title, {required bool done}) =>
       '$title، ${done ? 'تمّ اليوم' : 'لسا اليوم'}';
   static const hintToggle = 'اضغط لتعلّمها';
+  static String countValue(int count, int target) => '${arNum(count)}/${arNum(target)}';
+  static String countSemantics(String title, int count, int target) =>
+      '$title، ${arNum(count)} من ${arNum(target)} اليوم';
+  static const hintCount = 'اضغط لتزيد واحد، اضغط مطوّل لتنقّص';
+  static const decrease = 'نقّص واحد';
 
   // Stats
   static const statsTitle = 'عاداتي';
-  static String weekCount(int done) => '${arNum(done)} من ٧';
+  static String weekCount(int done, [int due = 7]) => '${arNum(done)} من ${arNum(due)}';
 }
 
 /// Gentle milestones (D2): one calm line, shown once, listed in Stats.

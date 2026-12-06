@@ -7,10 +7,12 @@ import '../../../../core/design_system/design_system.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../settings/presentation/widgets/settings_group.dart';
+import '../../domain/custom_habit.dart';
 import '../custom_habits_cubit.dart';
 import 'habit_edit_sheet.dart';
 
-/// Settings → "عاداتي": add (up to 3), rename or remove custom habits.
+/// Settings → "عاداتي": add (up to 5), edit (title, days, target) or
+/// remove custom habits.
 /// Renders nothing when the feature isn't registered (tests).
 class CustomHabitsSettingsSection extends StatelessWidget {
   const CustomHabitsSettingsSection({super.key, this.cubit});
@@ -41,16 +43,22 @@ class _Section extends StatelessWidget {
     final cubit = context.read<CustomHabitsCubit>();
     final edit = await showHabitEditSheet(context, taken: [for (final h in s.habits) h.title]);
     final title = edit?.title;
-    if (title == null) return;
-    final result = await cubit.add(title);
+    if (edit == null || title == null) return;
+    final result = await cubit.add(title, weekdays: edit.weekdays, target: edit.target);
     if (result == HabitEditResult.full && context.mounted) {
       showDsUndoSnackBar(context, message: HabitsStrings.full);
     }
   }
 
-  Future<void> _edit(BuildContext context, String id, String title) async {
+  Future<void> _edit(BuildContext context, CustomHabit habit) async {
     final cubit = context.read<CustomHabitsCubit>();
-    final edit = await showHabitEditSheet(context, current: title);
+    final id = habit.id;
+    final edit = await showHabitEditSheet(
+      context,
+      current: habit.title,
+      weekdays: habit.weekdays,
+      target: habit.target,
+    );
     if (edit == null) return;
     if (edit.remove) {
       final removed = await cubit.archive(id);
@@ -62,7 +70,13 @@ class _Section extends StatelessWidget {
         );
       }
     } else if (edit.title case final t?) {
-      await cubit.rename(id, t);
+      await cubit.rename(
+        id,
+        t,
+        weekdays: edit.weekdays,
+        target: edit.target,
+        clearTarget: edit.target == null,
+      );
     }
   }
 
@@ -75,8 +89,9 @@ class _Section extends StatelessWidget {
           SettingsRow(
             key: ValueKey('settings-habit-${h.id}'),
             title: h.title,
+            subtitle: h.hasSchedule ? HabitsStrings.scheduleSummary(h.weekdays, h.target) : null,
             icon: DsIcons.checkCircle,
-            onTap: () => unawaited(_edit(context, h.id, h.title)),
+            onTap: () => unawaited(_edit(context, h)),
           ),
         if (s.canAdd)
           SettingsRow(

@@ -18,7 +18,12 @@ mixin _$CustomHabit {
  String get id; String get userId;/// What the tile says ("أذكار الصباح"), <= [maxTitleLength].
  String get title; int get sort;/// Hidden from Today / Settings, history kept (doesn't count against
 /// [maxActive]).
- bool get archived;@UtcDateTimeConverter() DateTime get createdAt;
+ bool get archived;@UtcDateTimeConverter() DateTime get createdAt;/// Days the habit is due, bit = [weekdayBit] (Sunday 1 .. Saturday 64,
+/// like Postgres `extract(dow)`). [everyDay] by default. A day outside
+/// the mask is hidden on Today and never counts as missed.
+ int get weekdays;/// Null = yes/no. Else a count habit, done on a day once its
+/// [HabitCheck.count] reaches it.
+ int? get target;
 /// Create a copy of CustomHabit
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,16 +36,16 @@ $CustomHabitCopyWith<CustomHabit> get copyWith => _$CustomHabitCopyWithImpl<Cust
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomHabit&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomHabit&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.weekdays, weekdays) || other.weekdays == weekdays)&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,userId,title,sort,archived,createdAt);
+int get hashCode => Object.hash(runtimeType,id,userId,title,sort,archived,createdAt,weekdays,target);
 
 @override
 String toString() {
-  return 'CustomHabit(id: $id, userId: $userId, title: $title, sort: $sort, archived: $archived, createdAt: $createdAt)';
+  return 'CustomHabit(id: $id, userId: $userId, title: $title, sort: $sort, archived: $archived, createdAt: $createdAt, weekdays: $weekdays, target: $target)';
 }
 
 
@@ -51,7 +56,7 @@ abstract mixin class $CustomHabitCopyWith<$Res>  {
   factory $CustomHabitCopyWith(CustomHabit value, $Res Function(CustomHabit) _then) = _$CustomHabitCopyWithImpl;
 @useResult
 $Res call({
- String id, String userId, String title, int sort, bool archived,@UtcDateTimeConverter() DateTime createdAt
+ String id, String userId, String title, int sort, bool archived,@UtcDateTimeConverter() DateTime createdAt, int weekdays, int? target
 });
 
 
@@ -68,7 +73,7 @@ class _$CustomHabitCopyWithImpl<$Res>
 
 /// Create a copy of CustomHabit
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? sort = null,Object? archived = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? sort = null,Object? archived = null,Object? createdAt = null,Object? weekdays = null,Object? target = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
@@ -76,7 +81,9 @@ as String,title: null == title ? _self.title : title // ignore: cast_nullable_to
 as String,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as int,archived: null == archived ? _self.archived : archived // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,weekdays: null == weekdays ? _self.weekdays : weekdays // ignore: cast_nullable_to_non_nullable
+as int,target: freezed == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -161,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId,  String title,  int sort,  bool archived, @UtcDateTimeConverter()  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId,  String title,  int sort,  bool archived, @UtcDateTimeConverter()  DateTime createdAt,  int weekdays,  int? target)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CustomHabit() when $default != null:
-return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_that.createdAt);case _:
+return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_that.createdAt,_that.weekdays,_that.target);case _:
   return orElse();
 
 }
@@ -182,10 +189,10 @@ return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId,  String title,  int sort,  bool archived, @UtcDateTimeConverter()  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId,  String title,  int sort,  bool archived, @UtcDateTimeConverter()  DateTime createdAt,  int weekdays,  int? target)  $default,) {final _that = this;
 switch (_that) {
 case _CustomHabit():
-return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_that.createdAt);case _:
+return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_that.createdAt,_that.weekdays,_that.target);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +209,10 @@ return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId,  String title,  int sort,  bool archived, @UtcDateTimeConverter()  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId,  String title,  int sort,  bool archived, @UtcDateTimeConverter()  DateTime createdAt,  int weekdays,  int? target)?  $default,) {final _that = this;
 switch (_that) {
 case _CustomHabit() when $default != null:
-return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_that.createdAt);case _:
+return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_that.createdAt,_that.weekdays,_that.target);case _:
   return null;
 
 }
@@ -217,7 +224,7 @@ return $default(_that.id,_that.userId,_that.title,_that.sort,_that.archived,_tha
 @JsonSerializable()
 
 class _CustomHabit extends CustomHabit {
-  const _CustomHabit({required this.id, required this.userId, required this.title, this.sort = 0, this.archived = false, @UtcDateTimeConverter() required this.createdAt}): super._();
+  const _CustomHabit({required this.id, required this.userId, required this.title, this.sort = 0, this.archived = false, @UtcDateTimeConverter() required this.createdAt, this.weekdays = CustomHabit.everyDay, this.target}): super._();
   factory _CustomHabit.fromJson(Map<String, dynamic> json) => _$CustomHabitFromJson(json);
 
 @override final  String id;
@@ -229,6 +236,13 @@ class _CustomHabit extends CustomHabit {
 /// [maxActive]).
 @override@JsonKey() final  bool archived;
 @override@UtcDateTimeConverter() final  DateTime createdAt;
+/// Days the habit is due, bit = [weekdayBit] (Sunday 1 .. Saturday 64,
+/// like Postgres `extract(dow)`). [everyDay] by default. A day outside
+/// the mask is hidden on Today and never counts as missed.
+@override@JsonKey() final  int weekdays;
+/// Null = yes/no. Else a count habit, done on a day once its
+/// [HabitCheck.count] reaches it.
+@override final  int? target;
 
 /// Create a copy of CustomHabit
 /// with the given fields replaced by the non-null parameter values.
@@ -243,16 +257,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomHabit&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomHabit&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.weekdays, weekdays) || other.weekdays == weekdays)&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,userId,title,sort,archived,createdAt);
+int get hashCode => Object.hash(runtimeType,id,userId,title,sort,archived,createdAt,weekdays,target);
 
 @override
 String toString() {
-  return 'CustomHabit(id: $id, userId: $userId, title: $title, sort: $sort, archived: $archived, createdAt: $createdAt)';
+  return 'CustomHabit(id: $id, userId: $userId, title: $title, sort: $sort, archived: $archived, createdAt: $createdAt, weekdays: $weekdays, target: $target)';
 }
 
 
@@ -263,7 +277,7 @@ abstract mixin class _$CustomHabitCopyWith<$Res> implements $CustomHabitCopyWith
   factory _$CustomHabitCopyWith(_CustomHabit value, $Res Function(_CustomHabit) _then) = __$CustomHabitCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String userId, String title, int sort, bool archived,@UtcDateTimeConverter() DateTime createdAt
+ String id, String userId, String title, int sort, bool archived,@UtcDateTimeConverter() DateTime createdAt, int weekdays, int? target
 });
 
 
@@ -280,7 +294,7 @@ class __$CustomHabitCopyWithImpl<$Res>
 
 /// Create a copy of CustomHabit
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? sort = null,Object? archived = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? sort = null,Object? archived = null,Object? createdAt = null,Object? weekdays = null,Object? target = freezed,}) {
   return _then(_CustomHabit(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
@@ -288,7 +302,9 @@ as String,title: null == title ? _self.title : title // ignore: cast_nullable_to
 as String,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as int,archived: null == archived ? _self.archived : archived // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,weekdays: null == weekdays ? _self.weekdays : weekdays // ignore: cast_nullable_to_non_nullable
+as int,target: freezed == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -299,7 +315,7 @@ as DateTime,
 /// @nodoc
 mixin _$HabitCheck {
 
- String get userId; String get habitId;@DateOnlyConverter() DateTime get date;
+ String get userId; String get habitId;@DateOnlyConverter() DateTime get date; int? get count;
 /// Create a copy of HabitCheck
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,16 +328,16 @@ $HabitCheckCopyWith<HabitCheck> get copyWith => _$HabitCheckCopyWithImpl<HabitCh
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitCheck&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.date, date) || other.date == date));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitCheck&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.date, date) || other.date == date)&&(identical(other.count, count) || other.count == count));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,userId,habitId,date);
+int get hashCode => Object.hash(runtimeType,userId,habitId,date,count);
 
 @override
 String toString() {
-  return 'HabitCheck(userId: $userId, habitId: $habitId, date: $date)';
+  return 'HabitCheck(userId: $userId, habitId: $habitId, date: $date, count: $count)';
 }
 
 
@@ -332,7 +348,7 @@ abstract mixin class $HabitCheckCopyWith<$Res>  {
   factory $HabitCheckCopyWith(HabitCheck value, $Res Function(HabitCheck) _then) = _$HabitCheckCopyWithImpl;
 @useResult
 $Res call({
- String userId, String habitId,@DateOnlyConverter() DateTime date
+ String userId, String habitId,@DateOnlyConverter() DateTime date, int? count
 });
 
 
@@ -349,12 +365,13 @@ class _$HabitCheckCopyWithImpl<$Res>
 
 /// Create a copy of HabitCheck
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? habitId = null,Object? date = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? habitId = null,Object? date = null,Object? count = freezed,}) {
   return _then(_self.copyWith(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,habitId: null == habitId ? _self.habitId : habitId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,count: freezed == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -439,10 +456,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  String habitId, @DateOnlyConverter()  DateTime date)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  String habitId, @DateOnlyConverter()  DateTime date,  int? count)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HabitCheck() when $default != null:
-return $default(_that.userId,_that.habitId,_that.date);case _:
+return $default(_that.userId,_that.habitId,_that.date,_that.count);case _:
   return orElse();
 
 }
@@ -460,10 +477,10 @@ return $default(_that.userId,_that.habitId,_that.date);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  String habitId, @DateOnlyConverter()  DateTime date)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  String habitId, @DateOnlyConverter()  DateTime date,  int? count)  $default,) {final _that = this;
 switch (_that) {
 case _HabitCheck():
-return $default(_that.userId,_that.habitId,_that.date);case _:
+return $default(_that.userId,_that.habitId,_that.date,_that.count);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -480,10 +497,10 @@ return $default(_that.userId,_that.habitId,_that.date);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  String habitId, @DateOnlyConverter()  DateTime date)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  String habitId, @DateOnlyConverter()  DateTime date,  int? count)?  $default,) {final _that = this;
 switch (_that) {
 case _HabitCheck() when $default != null:
-return $default(_that.userId,_that.habitId,_that.date);case _:
+return $default(_that.userId,_that.habitId,_that.date,_that.count);case _:
   return null;
 
 }
@@ -495,12 +512,13 @@ return $default(_that.userId,_that.habitId,_that.date);case _:
 @JsonSerializable()
 
 class _HabitCheck extends HabitCheck {
-  const _HabitCheck({required this.userId, required this.habitId, @DateOnlyConverter() required this.date}): super._();
+  const _HabitCheck({required this.userId, required this.habitId, @DateOnlyConverter() required this.date, this.count}): super._();
   factory _HabitCheck.fromJson(Map<String, dynamic> json) => _$HabitCheckFromJson(json);
 
 @override final  String userId;
 @override final  String habitId;
 @override@DateOnlyConverter() final  DateTime date;
+@override final  int? count;
 
 /// Create a copy of HabitCheck
 /// with the given fields replaced by the non-null parameter values.
@@ -515,16 +533,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HabitCheck&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.date, date) || other.date == date));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HabitCheck&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.date, date) || other.date == date)&&(identical(other.count, count) || other.count == count));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,userId,habitId,date);
+int get hashCode => Object.hash(runtimeType,userId,habitId,date,count);
 
 @override
 String toString() {
-  return 'HabitCheck(userId: $userId, habitId: $habitId, date: $date)';
+  return 'HabitCheck(userId: $userId, habitId: $habitId, date: $date, count: $count)';
 }
 
 
@@ -535,7 +553,7 @@ abstract mixin class _$HabitCheckCopyWith<$Res> implements $HabitCheckCopyWith<$
   factory _$HabitCheckCopyWith(_HabitCheck value, $Res Function(_HabitCheck) _then) = __$HabitCheckCopyWithImpl;
 @override @useResult
 $Res call({
- String userId, String habitId,@DateOnlyConverter() DateTime date
+ String userId, String habitId,@DateOnlyConverter() DateTime date, int? count
 });
 
 
@@ -552,12 +570,13 @@ class __$HabitCheckCopyWithImpl<$Res>
 
 /// Create a copy of HabitCheck
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? habitId = null,Object? date = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? habitId = null,Object? date = null,Object? count = freezed,}) {
   return _then(_HabitCheck(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,habitId: null == habitId ? _self.habitId : habitId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,count: freezed == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
