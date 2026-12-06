@@ -162,4 +162,71 @@ void main() {
     expect(find.text(InsightsStrings.heatmapTapHint), findsOneWidget);
     await tester.runAsync(cubit.close);
   });
+
+  testWidgets('a11y: week row with 48dp days, week labels, live summary', (tester) async {
+    final days = _Days();
+    final profile = _Profile();
+    final logs = [full(start)];
+    when(() => days.changes).thenAnswer((_) => const Stream.empty());
+    when(() => days.cachedDays(any(), any())).thenReturn(logs);
+    when(() => days.refreshDays(any(), any())).thenAnswer((_) async => logs);
+    when(profile.current).thenReturn(Profile(userId: 'u', programStart: start));
+    final cubit = YearHeatmapCubit(days, profile, today: () => DateTime(2026, 12, 16));
+    final handle = tester.ensureSemantics();
+
+    tester.view
+      ..physicalSize = const Size(412, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        builder: (context, child) =>
+            Directionality(textDirection: TextDirection.rtl, child: child!),
+        home: Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [YearHeatmapCard(cubit: cubit)],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Opens on today's week (week 2, from 13 Dec).
+    String title() => tester.widget<Text>(find.byKey(const ValueKey('heatmap-week-title'))).data!;
+    expect(title(), InsightsStrings.heatmapWeek(2, 13, 'ديسمبر'));
+    await tester.tap(find.bySemanticsLabel(InsightsStrings.heatmapPrevWeek));
+    await tester.pumpAndSettle();
+    expect(title(), InsightsStrings.heatmapWeek(1, 6, 'ديسمبر'));
+
+    // A day of the row: big enough, and its tap fills the live summary.
+    final sunday = find.bySemanticsLabel(RegExp('^الأحد ٦ ديسمبر'));
+    expect(tester.getSize(sunday).width, greaterThanOrEqualTo(48));
+    await tester.tap(sunday);
+    await tester.pumpAndSettle();
+    final summary = find.byKey(const ValueKey('heatmap-summary'));
+    expect(tester.widget<Text>(summary).data, contains(InsightsStrings.heatmapPrayers(5)));
+    expect(
+      tester.getSemantics(find.ancestor(of: summary, matching: find.byType(Semantics)).first),
+      matchesSemantics(isLiveRegion: true, label: tester.widget<Text>(summary).data),
+    );
+
+    // Per-week labels from the painter, and a spoken legend.
+    expect(
+      find.semantics.byLabel(
+        InsightsStrings.heatmapWeekSemantics(
+          InsightsStrings.heatmapWeek(1, 6, 'ديسمبر'),
+          1,
+          future: false,
+        ),
+      ),
+      findsOne,
+    );
+    expect(find.bySemanticsLabel(InsightsStrings.heatmapLegend), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+    await tester.runAsync(cubit.close);
+  });
 }

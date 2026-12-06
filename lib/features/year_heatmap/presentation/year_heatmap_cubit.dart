@@ -10,12 +10,19 @@ import '../../stats/domain/stats_repository.dart';
 import '../domain/year_heatmap.dart';
 
 class YearHeatmapState extends Equatable {
-  const YearHeatmapState({this.year, this.selected});
+  const YearHeatmapState({this.year, this.selected, this.pickedWeek});
 
   final HeatmapYear? year;
 
   /// The tapped day (its summary shows under the grid).
   final DateTime? selected;
+
+  /// The week the user picked (tap or prev / next), null = none yet.
+  final int? pickedWeek;
+
+  /// Column shown in the week row under the grid (big, tappable days):
+  /// the last week picked, else today's.
+  int get week => pickedWeek ?? year?.todayColumn ?? 0;
 
   HeatCell? get selectedCell {
     final y = year, s = selected;
@@ -25,7 +32,7 @@ class YearHeatmapState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [year, selected];
+  List<Object?> get props => [year, selected, pickedWeek];
 }
 
 /// M3: the program year grid. Reads the cached `days` of the year (≤ 364
@@ -69,10 +76,21 @@ class YearHeatmapCubit extends Cubit<YearHeatmapState> {
     _emit();
   }
 
-  /// Tapping the selected day again hides its summary.
+  /// Tapping the selected day again hides its summary. The week row
+  /// follows the tapped day.
   void select(DateTime date) {
     final d = Dates.dateOnly(date);
-    emit(YearHeatmapState(year: state.year, selected: state.selected == d ? null : d));
+    final year = state.year;
+    final week = year == null ? null : Dates.daysBetween(year.start, d) ~/ 7;
+    emit(YearHeatmapState(year: year, selected: state.selected == d ? null : d, pickedWeek: week));
+  }
+
+  /// Moves the week row by [delta] weeks (clamped to the year); the day
+  /// summary closes.
+  void moveWeek(int delta) {
+    final week = (state.week + delta).clamp(0, HeatmapYear.weeks - 1);
+    if (week == state.week) return;
+    emit(YearHeatmapState(year: state.year, pickedWeek: week));
   }
 
   void _emit() {
@@ -89,6 +107,7 @@ class YearHeatmapCubit extends Cubit<YearHeatmapState> {
           sleepTarget: _targets().sleep,
         ),
         selected: state.selected,
+        pickedWeek: state.pickedWeek,
       ),
     );
   }

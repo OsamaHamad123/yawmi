@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../domain/year_heatmap.dart';
@@ -67,6 +68,7 @@ class YearHeatmapPainter extends CustomPainter {
     required this.palette,
     required this.labelStyle,
     required this.monthName,
+    this.weekLabel,
     this.selected,
   });
 
@@ -75,7 +77,35 @@ class YearHeatmapPainter extends CustomPainter {
   final HeatmapPalette palette;
   final TextStyle labelStyle;
   final String Function(int month) monthName;
+
+  /// TalkBack label of a week column; null = no per-week semantics.
+  final String Function(int column)? weekLabel;
   final DateTime? selected;
+
+  /// One read-only node per week column, so TalkBack can swipe through
+  /// the year week by week (the paint itself is invisible to it). Picking
+  /// a week is done with the week row's buttons, which are big enough to
+  /// tap, so these nodes carry no tap action.
+  @override
+  SemanticsBuilderCallback? get semanticsBuilder {
+    final label = weekLabel;
+    if (label == null) return null;
+    return (size) {
+      final g = geometry;
+      return [
+        for (var c = 0; c < HeatmapYear.weeks; c++)
+          CustomPainterSemantics(
+            key: ValueKey<int>(c),
+            rect: Rect.fromLTWH(g.columnX(c), g.labelHeight, g.cell, 7 * g.step - g.gap),
+            properties: SemanticsProperties(label: label(c), textDirection: g.textDirection),
+          ),
+      ];
+    };
+  }
+
+  @override
+  bool shouldRebuildSemantics(YearHeatmapPainter oldDelegate) =>
+      oldDelegate.year != year || oldDelegate.geometry.textDirection != geometry.textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
