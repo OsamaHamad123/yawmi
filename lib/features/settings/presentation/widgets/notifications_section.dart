@@ -13,9 +13,12 @@ import 'settings_group.dart';
 /// Reminders. The five prayer switches live in a sub-sheet ("٥ من ٥ ‹")
 /// instead of filling the screen (UX §1.7).
 class NotificationsSection extends StatelessWidget {
-  const NotificationsSection({super.key, required this.prefs});
+  const NotificationsSection({super.key, required this.prefs, this.exactPrayers});
 
   final NotificationPrefs prefs;
+
+  /// See [SettingsState.exactPrayers]; null hides the row.
+  final bool? exactPrayers;
 
   static String prayerName(Prayer p) => switch (p) {
     Prayer.fajr => NotificationsStrings.fajr,
@@ -82,6 +85,15 @@ class NotificationsSection extends StatelessWidget {
           value: SettingsStrings.prayersOn(prayersOn),
           onTap: () => _prayers(context),
         ),
+        if (exactPrayers case final exact?)
+          SettingsRow(
+            key: const ValueKey('exact-prayers'),
+            title: SettingsStrings.exactPrayers,
+            subtitle: exact ? SettingsStrings.exactPrayersOn : SettingsStrings.exactPrayersOff,
+            icon: DsIcons.alarm,
+            value: exact ? null : SettingsStrings.exactPrayersAllow,
+            onTap: exact ? null : cubit.requestExactPrayers,
+          ),
         DsToggleTile(
           title: SettingsStrings.morning,
           icon: DsIcons.sunHorizon,

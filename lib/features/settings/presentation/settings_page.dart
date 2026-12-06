@@ -84,7 +84,7 @@ class SettingsView extends StatelessWidget {
             // الصلاة
             PrayerSection(cityId: state.profile.city),
             // التنبيهات
-            NotificationsSection(prefs: state.prefs),
+            NotificationsSection(prefs: state.prefs, exactPrayers: state.exactPrayers),
             // رمضان
             const RamadanSettingsSection(),
             // الفلوس

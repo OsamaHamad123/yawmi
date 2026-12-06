@@ -1,12 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Notifications: runtime permission on Android 13+, and re-arming the
-         scheduled reminders after a reboot. No exact-alarm permission on
-         purpose: reminders use inexact scheduling. -->
+         scheduled reminders after a reboot. SCHEDULE_EXACT_ALARM is the
+         user-granted "Alarms & reminders" access (off by default on 14+):
+         with it, prayer reminders come on the minute (Settings asks). -->
     <!-- Flutter only adds INTERNET to the debug/profile manifests, so release
          builds need it declared here or every Supabase call fails. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- Backup: off. The Hive cache (personal logs + offline sync queue) and
          the Supabase session token must not land in cloud backup or be copied
          to a new phone; the server is the source of truth. allowBackup covers

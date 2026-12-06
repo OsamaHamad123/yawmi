@@ -10,6 +10,7 @@ import 'package:yawmi/core/storage/local_store.dart';
 import 'package:yawmi/features/auth/domain/auth_repository.dart';
 import 'package:yawmi/features/export/domain/export_service.dart';
 import 'package:yawmi/features/money/data/budget_limits_store.dart';
+import 'package:yawmi/features/notifications/domain/exact_alarm_access.dart';
 import 'package:yawmi/features/notifications/domain/notification_prefs.dart';
 import 'package:yawmi/features/notifications/domain/notification_scheduler.dart';
 import 'package:yawmi/features/profile/domain/profile.dart';
@@ -20,6 +21,8 @@ import 'package:yawmi/features/settings/presentation/settings_state.dart';
 class _MockProfiles extends Mock implements ProfileRepository {}
 
 class _MockScheduler extends Mock implements NotificationScheduler {}
+
+class _MockExactScheduler extends Mock implements NotificationScheduler, ExactAlarmAccess {}
 
 class _MockAuth extends Mock implements AuthRepository {}
 
@@ -210,5 +213,25 @@ void main() {
     await cubit.setLimits({ExpenseCategory.coffee: 500, ExpenseCategory.food: 0});
     expect(cubit.state.limits, {ExpenseCategory.coffee: 500});
     expect(limits.read(), {ExpenseCategory.coffee: 500});
+  });
+
+  group('exact prayer reminders', () {
+    test('hidden (null) when the scheduler has no exact-alarm switch', () async {
+      final cubit = build();
+      await cubit.refreshExactPrayers();
+      expect(cubit.state.exactPrayers, isNull);
+    });
+
+    test('reads the access, and asking for it updates the row', () async {
+      final exact = _MockExactScheduler();
+      when(exact.canScheduleExact).thenAnswer((_) async => false);
+      when(exact.requestExact).thenAnswer((_) async => true);
+      final cubit = SettingsCubit(profiles, exact, store, auth);
+      await cubit.refreshExactPrayers();
+      expect(cubit.state.exactPrayers, isFalse);
+      await cubit.requestExactPrayers();
+      expect(cubit.state.exactPrayers, isTrue);
+      verify(exact.requestExact).called(1);
+    });
   });
 }

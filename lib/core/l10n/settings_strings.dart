@@ -49,6 +49,10 @@ abstract final class SettingsStrings {
   static const weeklyReview = 'المراجعة الأسبوعية';
   static const weeklyReviewTime = 'الجمعة ١٠:٠٠';
   static const requestPermission = 'اسمح بالتنبيهات';
+  static const exactPrayers = 'تذكير الصلاة على الدقيقة';
+  static const exactPrayersOn = 'مسموح: التذكير بيوصل بوقت الأذان';
+  static const exactPrayersOff = 'بدون هالإذن ممكن يتأخر التذكير لحد ساعة';
+  static const exactPrayersAllow = 'اسمح';
   static const requestPermissionHint = 'إذا التنبيهات مش واصلة';
   static const permissionGranted = 'التنبيهات مسموحة';
   static const permissionDenied = 'التنبيهات مش مسموحة، فعّلها من إعدادات الجهاز';

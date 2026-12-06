@@ -52,6 +52,7 @@ abstract final class NotificationIds {
   /// NOT in [keepOnReschedule]: the rebuild drops and recreates them.
   static const ramadanFirst = 8000;
   static int suhoor(int dayOffset) => ramadanFirst + dayOffset;
+  static bool isRamadan(int id) => id >= ramadanFirst && id < ramadanFirst + 100;
 
   /// Pending notifications the daily rebuild ([NotificationScheduler.rescheduleAll])
   /// must leave alone: other features own them and the plan does not

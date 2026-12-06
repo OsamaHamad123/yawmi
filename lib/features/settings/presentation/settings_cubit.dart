@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/design_system/design_system.dart';
@@ -8,6 +10,7 @@ import '../../../core/storage/local_store.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../export/domain/export_service.dart';
 import '../../money/data/budget_limits_store.dart';
+import '../../notifications/domain/exact_alarm_access.dart';
 import '../../notifications/domain/notification_prefs.dart';
 import '../../notifications/domain/notification_scheduler.dart';
 import '../../profile/domain/profile.dart';
@@ -49,8 +52,30 @@ class SettingsCubit extends Cubit<SettingsState> {
   final BudgetLimitsStore? _limits;
 
   Future<void> load() async {
+    unawaited(refreshExactPrayers());
     final fresh = await _profiles.refresh();
     if (!isClosed) emit(state.copyWith(profile: fresh));
+  }
+
+  /// The real scheduler also controls exact alarms; fakes and the demo don't.
+  ExactAlarmAccess? get _exact => switch (_scheduler) {
+    final ExactAlarmAccess a => a,
+    _ => null,
+  };
+
+  Future<void> refreshExactPrayers() async {
+    final access = _exact;
+    if (access == null) return;
+    final allowed = await access.canScheduleExact();
+    if (!isClosed) emit(state.copyWith(exactPrayers: allowed));
+  }
+
+  /// Opens Android's "Alarms & reminders" screen; reschedules if allowed.
+  Future<void> requestExactPrayers() async {
+    final access = _exact;
+    if (access == null) return;
+    final allowed = await access.requestExact();
+    if (!isClosed) emit(state.copyWith(exactPrayers: allowed));
   }
 
   // --- Profile ---------------------------------------------------------------

@@ -23,6 +23,7 @@ import '../../today/domain/day_ritual.dart';
 import '../../today/domain/now_suggestion.dart';
 import '../../week/domain/open_tasks_counter.dart';
 import '../background/notifications_background.dart';
+import '../domain/exact_alarm_access.dart';
 import '../domain/notification_ids.dart';
 import '../domain/notification_permission.dart';
 import '../domain/notification_plan.dart';
@@ -33,15 +34,16 @@ import '../domain/reminder_action.dart';
 
 /// flutter_local_notifications implementation of [NotificationScheduler].
 ///
-/// Decision: every schedule uses [AndroidScheduleMode.inexactAllowWhileIdle].
-/// Exact alarms need SCHEDULE_EXACT_ALARM (a user-granted special permission
-/// on Android 14+); a reminder a few minutes late is fine for this app, so we
-/// skip that permission entirely.
+/// Decision: prayer reminders (and Ramadan suhoor) are exact when the user
+/// allowed exact alarms ([ExactAlarmAccess]); everything else, and prayers
+/// without that access, stays [AndroidScheduleMode.inexactAllowWhileIdle].
+/// On-device test: an inexact alarm planned hours ahead got a one-hour
+/// delivery window, too late for a prayer; a 21:30 nudge can be late.
 ///
 /// Runs in two places: the app ([LocalNotificationScheduler.fromLocator]) and
 /// background isolates without Supabase ([LocalNotificationScheduler.background]),
 /// which read the user id and city the app last remembered in the cache.
-class LocalNotificationScheduler implements NotificationScheduler {
+class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAccess {
   LocalNotificationScheduler({
     required this._store,
     required this._prayers,
@@ -108,7 +110,6 @@ class LocalNotificationScheduler implements NotificationScheduler {
   static const _brand = Color(0xFF3B3F9E);
   static const _prayersChannelId = 'prayers';
   static const _remindersChannelId = 'daily_reminders';
-  static const _mode = AndroidScheduleMode.inexactAllowWhileIdle;
 
   static const _prayersChannel = AndroidNotificationChannel(
     _prayersChannelId,
@@ -266,6 +267,31 @@ class LocalNotificationScheduler implements NotificationScheduler {
     return requestPermission();
   }
 
+  @override
+  Future<bool> canScheduleExact() async {
+    await init();
+    if (!_ready) return false;
+    try {
+      return await _android?.canScheduleExactNotifications() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestExact() async {
+    await init();
+    if (!_ready) return false;
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('Exact alarm request failed: $e');
+    }
+    final allowed = await canScheduleExact();
+    if (allowed) await rescheduleAll();
+    return allowed;
+  }
+
   // --- Scheduling -------------------------------------------------------------
 
   @override
@@ -285,12 +311,13 @@ class LocalNotificationScheduler implements NotificationScheduler {
         if (cityId != null) await _store.setString(cityKey, cityId);
       }
       final plan = NotificationPlanner.plan(_input(DateTime.now(), cityId));
+      final exact = await canScheduleExact();
 
       // Pending only: a prayer notification already on screen (not acted on
       // yet) must survive the daily rebuild.
       await _cancelPlanned();
       for (final n in plan) {
-        await _schedule(n);
+        await _schedule(n, exact: exact);
       }
     } catch (e) {
       debugPrint('Notifications reschedule failed: $e');
@@ -382,7 +409,16 @@ class LocalNotificationScheduler implements NotificationScheduler {
     );
   }
 
-  Future<void> _schedule(PlannedNotification n) => _plugin.zonedSchedule(
+  /// Prayer times and suhoor are worth an exact alarm; the rest isn't.
+  static bool timeCritical(PlannedNotification n) =>
+      n.channel == NotificationChannelKind.prayers || NotificationIds.isRamadan(n.id);
+
+  static AndroidScheduleMode modeFor(PlannedNotification n, {required bool exact}) =>
+      exact && timeCritical(n)
+      ? AndroidScheduleMode.exactAllowWhileIdle
+      : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  Future<void> _schedule(PlannedNotification n, {bool exact = false}) => _plugin.zonedSchedule(
     id: n.id,
     scheduledDate: tz.TZDateTime.from(n.at, tz.local),
     notificationDetails: switch (n.channel) {
@@ -393,7 +429,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       ),
       NotificationChannelKind.reminders => _reminderDetails,
     },
-    androidScheduleMode: _mode,
+    androidScheduleMode: modeFor(n, exact: exact),
     title: n.title,
     body: n.body,
     payload: n.payload,

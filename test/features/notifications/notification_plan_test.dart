@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yawmi/core/models/day_log.dart';
 import 'package:yawmi/core/prayer/prayer_times_service.dart';
@@ -292,6 +293,20 @@ void main() {
       // Later days can't know yet: the plain label.
       expect(_byId(partial, NotificationIds.logReminder(dec6)).prayedPrayer, isNull);
       expect(LocalNotificationScheduler.actionLabel(ReminderAction.prayedLatest), 'صلّيت');
+    });
+
+    test('only prayers and suhoor go exact, and only with the access', () {
+      PlannedNotification n(int id, NotificationChannelKind ch) =>
+          PlannedNotification(id: id, at: now, title: '', body: '', channel: ch);
+      final prayer = n(1, NotificationChannelKind.prayers);
+      final suhoor = n(NotificationIds.suhoor(0), NotificationChannelKind.reminders);
+      final nudge = n(NotificationIds.logReminder(now), NotificationChannelKind.reminders);
+      AndroidScheduleMode mode(PlannedNotification x, {required bool exact}) =>
+          LocalNotificationScheduler.modeFor(x, exact: exact);
+      expect(mode(prayer, exact: true), AndroidScheduleMode.exactAllowWhileIdle);
+      expect(mode(suhoor, exact: true), AndroidScheduleMode.exactAllowWhileIdle);
+      expect(mode(nudge, exact: true), AndroidScheduleMode.inexactAllowWhileIdle);
+      expect(mode(prayer, exact: false), AndroidScheduleMode.inexactAllowWhileIdle);
     });
   });
 

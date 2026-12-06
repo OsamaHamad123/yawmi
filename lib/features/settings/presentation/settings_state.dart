@@ -26,6 +26,7 @@ class SettingsState extends Equatable {
     this.message,
     this.haptics = true,
     this.limits = const {},
+    this.exactPrayers,
   });
 
   final Profile profile;
@@ -40,6 +41,10 @@ class SettingsState extends Equatable {
   /// Monthly category limits (EGP), stored on the device.
   final Map<ExpenseCategory, double> limits;
 
+  /// Exact alarms allowed, so prayer reminders come on the minute; null
+  /// when the platform has no such switch (the row is hidden).
+  final bool? exactPrayers;
+
   SettingsState copyWith({
     Profile? profile,
     NotificationPrefs? prefs,
@@ -49,6 +54,7 @@ class SettingsState extends Equatable {
     bool clearMessage = false,
     bool? haptics,
     Map<ExpenseCategory, double>? limits,
+    bool? exactPrayers,
   }) => SettingsState(
     profile: profile ?? this.profile,
     prefs: prefs ?? this.prefs,
@@ -57,8 +63,18 @@ class SettingsState extends Equatable {
     message: clearMessage ? null : (message ?? this.message),
     haptics: haptics ?? this.haptics,
     limits: limits ?? this.limits,
+    exactPrayers: exactPrayers ?? this.exactPrayers,
   );
 
   @override
-  List<Object?> get props => [profile, prefs, exporting, signingOut, message, haptics, limits];
+  List<Object?> get props => [
+    profile,
+    prefs,
+    exporting,
+    signingOut,
+    message,
+    haptics,
+    limits,
+    exactPrayers,
+  ];
 }
