@@ -17,6 +17,12 @@ abstract final class StatsStrings {
   static const days7 = 'أسبوع';
   static const days30 = '٣٠ يوم';
   static const periodLabel = 'الفترة';
+
+  // Progress segments.
+  static const segmentsLabel = 'القسم';
+  static const segSummary = 'ملخّص';
+  static const segBody = 'الجسم';
+  static const segYear = 'السنة';
   static const noData = 'سجّل كم يوم وبتبين الصورة هون';
 
   // Prayers

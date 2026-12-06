@@ -10,11 +10,12 @@ abstract final class Routes {
   static const money = '/money';
   static const progress = '/progress';
 
-  /// The Roadmap lives under the Progress tab ("التقدّم" = stats + plan).
-  static const roadmap = '/progress/roadmap';
-  static String roadmapArea(String areaId) => '/progress/roadmap/area/$areaId';
+  /// The plan (journey) is pushed from the Week tab: one home per
+  /// destination, back returns to Week. Open it with `context.push`.
+  static const roadmap = '/week/roadmap';
+  static String roadmapArea(String areaId) => '/week/roadmap/area/$areaId';
 
-  /// Stats are the body of the Progress tab for now.
+  /// Stats are the body of the Progress tab.
   static const stats = progress;
 
   /// Design-system gallery, debug builds only.

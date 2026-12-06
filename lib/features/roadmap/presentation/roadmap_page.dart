@@ -22,40 +22,31 @@ class RoadmapPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => sl<RoadmapCubit>()..load(),
-    child: Scaffold(
-      appBar: AppBar(title: const Text(RoadmapStrings.title)),
+    child: DsScreen(
+      title: RoadmapStrings.title,
       body: BlocBuilder<RoadmapCubit, RoadmapState>(
         builder: (context, state) {
           if (state.loading) return const DsLoading();
-          final ds = context.ds;
           final cubit = context.read<RoadmapCubit>();
-          void openArea(String id) => context.go(Routes.roadmapArea(id));
-          final gap = SizedBox(height: ds.space.x4);
-          return RefreshIndicator(
+          // Pushed, so back returns here (and from here to Week).
+          void openArea(String id) => context.push(Routes.roadmapArea(id));
+          return DsScreenList(
             onRefresh: cubit.load,
-            child: ListView(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                ds.space.screen,
-                ds.space.x2,
-                ds.space.screen,
-                ds.space.x6,
-              ),
-              children: [
-                if (state.areas.isEmpty)
-                  const DsEmptyState(message: RoadmapStrings.emptyPlan)
-                else ...[
-                  JourneyHeader(state: state),
-                  gap,
-                  NextStepsCard(state: state, onOpenArea: openArea),
-                  if (state.areas.any((a) => !state.isActive(a))) ...[
-                    SizedBox(height: ds.space.x3),
-                    LaterPhases(state: state, onOpenArea: openArea),
-                  ],
-                  gap,
-                  JourneyTimeline(state: state),
+            children: [
+              if (state.areas.isEmpty)
+                const DsEmptyState(message: RoadmapStrings.emptyPlan)
+              else ...[
+                JourneyHeader(state: state),
+                const DsGap(DsSpace.x4),
+                NextStepsCard(state: state, onOpenArea: openArea),
+                if (state.areas.any((a) => !state.isActive(a))) ...[
+                  const DsGap(DsSpace.x3),
+                  LaterPhases(state: state, onOpenArea: openArea),
                 ],
+                const DsGap(DsSpace.x4),
+                JourneyTimeline(state: state),
               ],
-            ),
+            ],
           );
         },
       ),

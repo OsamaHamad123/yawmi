@@ -8,7 +8,6 @@ import '../../habits/presentation/widgets/custom_habits_stats_card.dart';
 import '../../insights/presentation/insights_card.dart';
 import '../../insights/presentation/insights_cubit.dart';
 import '../../milestones/presentation/widgets/milestones_list_card.dart';
-import '../../monthly_review/presentation/monthly_review_entry.dart';
 import '../../quran/presentation/widgets/khatma_panel.dart';
 import '../../weekly_log/domain/weekly_log_repository.dart';
 import '../../weekly_log/presentation/body_trend_card.dart';
@@ -21,88 +20,128 @@ import 'widgets/prayers_card.dart';
 import 'widgets/sleep_chart.dart';
 import 'widgets/strength_card.dart';
 
-/// Stats v2. Embedded in the Progress tab (which owns the AppBar), so this
-/// page has no AppBar of its own: a section title + a quiet 7/30 filter.
-class StatsPage extends StatelessWidget {
-  const StatsPage({super.key, this.header});
+/// The three parts of the Progress tab. One long scroll of ten cards made
+/// "how am I doing?" hard to answer; each segment is one question.
+enum ProgressSegment {
+  /// Insights, prayers, habits, sleep: "this week / month at a glance".
+  summary,
 
-  /// Scrolls with the stats, above them (the Progress tab's plan card).
-  final Widget? header;
+  /// Strength, body trend, khatma: slow, physical progress.
+  body,
+
+  /// The year heatmap and milestones.
+  year;
+
+  String get label => switch (this) {
+    summary => StatsStrings.segSummary,
+    body => StatsStrings.segBody,
+    year => StatsStrings.segYear,
+  };
+
+  /// The 7 / 30 day filter means nothing for the year view.
+  bool get usesPeriod => this != year;
+}
+
+/// The body of one [ProgressSegment] (the Progress tab owns the header,
+/// the segments and the period toggle). Needs a [StatsCubit] above it.
+class StatsView extends StatelessWidget {
+  const StatsView({super.key, this.segment = ProgressSegment.summary});
+
+  final ProgressSegment segment;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => sl<StatsCubit>()..load(),
-    child: StatsView(header: header),
+  Widget build(BuildContext context) => BlocBuilder<StatsCubit, StatsState>(
+    builder: (context, state) {
+      final summary = state.summary;
+      if (state.status == StatsStatus.loading || summary == null) {
+        return const DsLoading();
+      }
+      const gap = DsGap(DsSpace.x3);
+      const empty = DsCard(
+        child: DsEmptyState(
+          compact: true,
+          icon: DsIconsDuotone.chartBar,
+          message: StatsStrings.noData,
+        ),
+      );
+      final children = switch (segment) {
+        ProgressSegment.summary => [
+          if (!summary.hasData)
+            empty
+          else ...[
+            // I5: 1-3 sentences; guarded so tests without it build.
+            if (sl.isRegistered<InsightsCubit>()) ...[const InsightsCard(), gap],
+            PrayersCard(summary: summary),
+            gap,
+            HabitCards(summary: summary, gymThisWeek: state.gymThisWeek),
+            gap,
+            SleepChart(points: summary.sleep),
+            // B12: self-contained, nothing until there's data.
+            const CustomHabitsStatsCard(),
+          ],
+        ],
+        ProgressSegment.body => [
+          if (summary.hasData) StrengthCard(habits: state.habits) else empty,
+          // G3: monthly body trend; hidden until the first reading.
+          if (sl.isRegistered<WeeklyLogRepository>()) const BodyTrendCard(),
+          if (KhatmaCard.isAvailable) ...[gap, const KhatmaCard()],
+        ],
+        ProgressSegment.year => [
+          // M3 year heatmap, D2 milestones; guarded for tests.
+          if (sl.isRegistered<YearHeatmapCubit>()) ...[const YearHeatmapCard(), gap],
+          const MilestonesListCard(),
+        ],
+      };
+      return DsScreenList(
+        key: PageStorageKey(segment),
+        onRefresh: context.read<StatsCubit>().load,
+        children: children,
+      );
+    },
   );
 }
 
-class StatsView extends StatelessWidget {
-  const StatsView({super.key, this.header});
+/// Segments + the 7 / 30 toggle, pinned under the Progress header. Wraps
+/// to two lines at large text instead of overflowing.
+class ProgressControls extends StatelessWidget {
+  const ProgressControls({super.key, required this.segment, required this.onSegment});
 
-  final Widget? header;
+  final ProgressSegment segment;
+  final ValueChanged<ProgressSegment> onSegment;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.ds;
-    return Scaffold(
-      body: BlocBuilder<StatsCubit, StatsState>(
-        builder: (context, state) {
-          final summary = state.summary;
-          if (state.status == StatsStatus.loading || summary == null) {
-            return const DsLoading();
-          }
-          final cubit = context.read<StatsCubit>();
-          final gap = SizedBox(height: ds.space.x3);
-          return RefreshIndicator(
-            onRefresh: cubit.load,
-            child: ListView(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                ds.space.screen,
-                ds.space.x2,
-                ds.space.screen,
-                ds.space.x12 * 2,
-              ),
-              children: [
-                ?header,
-                DsSectionTitle(
-                  StatsStrings.title,
-                  trailing: _PeriodToggle(period: state.period, onChanged: cubit.setPeriod),
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: ds.space.x4,
+      runSpacing: ds.space.x2,
+      children: [
+        Semantics(
+          label: StatsStrings.segmentsLabel,
+          container: true,
+          child: Wrap(
+            spacing: ds.space.x2,
+            runSpacing: ds.space.x2,
+            children: [
+              for (final s in ProgressSegment.values)
+                DsChip(
+                  key: ValueKey('progress-segment-${s.name}'),
+                  label: s.label,
+                  selected: s == segment,
+                  onSelected: (_) => onSegment(s),
                 ),
-                gap,
-                if (!summary.hasData)
-                  const DsCard(
-                    child: DsEmptyState(
-                      compact: true,
-                      icon: DsIconsDuotone.chartBar,
-                      message: StatsStrings.noData,
-                    ),
-                  )
-                else ...[
-                  // I5: 1-3 sentences; guarded so Stats tests without it build.
-                  if (sl.isRegistered<InsightsCubit>()) ...[const InsightsCard(), gap],
-                  PrayersCard(summary: summary),
-                  gap,
-                  HabitCards(summary: summary, gymThisWeek: state.gymThisWeek),
-                  gap,
-                  SleepChart(points: summary.sleep),
-                  gap,
-                  StrengthCard(habits: state.habits),
-                  // B12 / D2: self-contained, nothing until there's data.
-                  const CustomHabitsStatsCard(),
-                  const MilestonesListCard(),
-                ],
-                if (KhatmaCard.isAvailable) ...[gap, const KhatmaCard()],
-                // G3: monthly body trend; hidden until the first reading.
-                // Guarded so Stats tests without the feature still build.
-                if (sl.isRegistered<WeeklyLogRepository>()) const BodyTrendCard(),
-                // M3 year heatmap + I4 monthly review (WS-X), guarded too.
-                if (sl.isRegistered<YearHeatmapCubit>()) ...[gap, const YearHeatmapCard()],
-                const MonthlyReviewEntry(),
-              ],
-            ),
-          );
-        },
-      ),
+            ],
+          ),
+        ),
+        if (segment.usesPeriod)
+          BlocSelector<StatsCubit, StatsState, int>(
+            selector: (s) => s.period,
+            builder: (context, period) =>
+                _PeriodToggle(period: period, onChanged: context.read<StatsCubit>().setPeriod),
+          ),
+      ],
     );
   }
 }
@@ -114,23 +153,20 @@ class _PeriodToggle extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final ds = context.ds;
-    return Semantics(
-      label: StatsStrings.periodLabel,
-      container: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DsChip(label: StatsStrings.days7, selected: period == 7, onSelected: (_) => onChanged(7)),
-          SizedBox(width: ds.space.x2),
-          DsChip(
-            label: StatsStrings.days30,
-            selected: period == 30,
-            onSelected: (_) => onChanged(30),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    label: StatsStrings.periodLabel,
+    container: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DsChip(label: StatsStrings.days7, selected: period == 7, onSelected: (_) => onChanged(7)),
+        const DsGap.h(DsSpace.x2),
+        DsChip(
+          label: StatsStrings.days30,
+          selected: period == 30,
+          onSelected: (_) => onChanged(30),
+        ),
+      ],
+    ),
+  );
 }

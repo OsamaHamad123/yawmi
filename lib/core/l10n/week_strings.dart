@@ -95,6 +95,11 @@ abstract final class WeekStrings {
   static const allDone = 'خلّصت بنود أسبوعك. وقت المراجعة يوم الجمعة';
   static const thisWeekProgress = 'تقدّمك هالأسبوع';
   static String laterAreas(int n) => '${ArCount.areas(n)} بتبلّش لاحقاً';
+
+  // One home per destination: the plan and every review live on Week.
+  static const planRowHint = 'الرحلة، وكل مجال لحاله';
+  static const reviewsSection = 'المراجعات';
+  static const checkinEarlyHint = 'وقتها من الخميس المسا للسبت، بس فيك تبلّش هلأ';
   static const openRoadmap = 'الخطة';
 
   // Metric lines on items ("٢٨ من ٣٥ صلاة").
