@@ -7,6 +7,7 @@ library;
 
 import 'digits.dart';
 
+export 'catch_up_strings.dart';
 export 'digits.dart';
 export 'focus_strings.dart';
 export 'habits_strings.dart';
@@ -16,6 +17,7 @@ export 'money_strings.dart';
 export 'monthly_review_strings.dart';
 export 'notifications_strings.dart';
 export 'onboarding_strings.dart';
+export 'quick_entry_strings.dart';
 export 'quran_strings.dart';
 export 'ramadan_strings.dart';
 export 'ritual_strings.dart';
@@ -23,6 +25,7 @@ export 'roadmap_strings.dart';
 export 'settings_strings.dart';
 export 'stats_strings.dart';
 export 'today_strings.dart';
+export 'wake_detect_strings.dart';
 export 'week_plan_strings.dart';
 export 'week_strings.dart';
 export 'weekly_log_strings.dart';

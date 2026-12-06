@@ -19,6 +19,12 @@ import 'sheets/time_sheet.dart';
 import 'today_cubit.dart';
 import 'widgets/today_format.dart';
 
+/// The nightly catch-up as the evening ritual sees it.
+typedef CatchUpHook = ({
+  bool Function(TodayCubit cubit) pending,
+  Future<void> Function(BuildContext context) open,
+});
+
 /// "Log it, say so, offer undo": the one place that turns a log action into
 /// cubit calls + an undo toast. Used by the Today page (NowCard, tiles) and
 /// by the shell's quick-log handlers, so both behave the same.
@@ -28,6 +34,10 @@ class TodayActions {
   const TodayActions(this.cubit);
 
   final TodayCubit cubit;
+
+  /// Set by the catch-up feature at DI time (it depends on Today, not the
+  /// other way round): whether anything is unlogged, and how to open it.
+  static CatchUpHook? catchUp;
 
   void _toast(
     BuildContext context,
@@ -135,6 +145,19 @@ class TodayActions {
     );
   }
 
+  /// Confirms a detected wake time (the NowCard's "صحيت الساعة X؟").
+  Future<void> wakeAt(BuildContext context, DateTime at) async {
+    final on = Dates.dateOnly(at);
+    final before = cubit.dayOn(on).wakeAt;
+    await cubit.setWakeRaw(Dates.timeKey(at), on: on);
+    if (!context.mounted) return;
+    _toast(
+      context,
+      TodayStrings.wokeAt(TodayFormat.shortTime(at)),
+      onUndo: () => unawaited(cubit.setWakeRaw(before, on: on)),
+    );
+  }
+
   /// Expense sheet; saves on [on] (default: the date on screen).
   Future<void> openExpense(BuildContext context, {DateTime? on}) async {
     final saved = await showExpenseSheet(
@@ -175,10 +198,14 @@ class TodayActions {
   /// The evening ritual (E2): today's main task done? → tomorrow's main
   /// task → energy. Always about the logical "now" day, whatever is on
   /// screen (it is also opened from the 21:30 notification).
-  Future<void> openShutdown(BuildContext context) async {
+  ///
+  /// With [offerCatchUp] (and the catch-up feature wired via [catchUp]) the
+  /// sheet offers the nightly catch-up first when something is unlogged.
+  Future<void> openShutdown(BuildContext context, {bool offerCatchUp = true}) async {
     final day = cubit.ritualDate;
     final tomorrowDate = Dates.addDays(day, 1);
     final today = cubit.dayOn(day);
+    final hook = catchUp;
     final ritual = RitualCubit(
       onFinish: cubit.completeShutdown,
       todayTask: today.mainTask,
@@ -186,8 +213,12 @@ class TodayActions {
       tomorrowTask: cubit.dayOn(tomorrowDate).mainTask,
       energy: today.energy,
       ideas: cubit.mainTaskIdeas(tomorrowDate),
+      offerCatchUp: offerCatchUp && hook != null && hook.pending(cubit),
     );
     final saved = await showShutdownSheet(context, ritual);
+    if (ritual.catchUpRequested && hook != null && context.mounted) {
+      return hook.open(context);
+    }
     if (saved == null || !context.mounted) return;
     final task = saved.tomorrowTask;
     _toast(context, task == null ? RitualStrings.savedNoTask : RitualStrings.savedTomorrow(task));

@@ -22,7 +22,16 @@ enum QuickLogKind {
 
   /// The evening ritual ("سكّر يومك"); not in the (+) sheet, reached from
   /// the 21:30 notification and Today's evening card.
-  shutdown('shutdown');
+  shutdown('shutdown'),
+
+  /// The nightly catch-up card stack (`/catch-up`); the 21:30 nudge opens
+  /// it when something is still unlogged, else it falls through to the
+  /// evening ritual.
+  catchUp('catch-up'),
+
+  /// A typed line from the (+) sheet ("قهوة ٤٥"); [QuickLogRequest.text]
+  /// holds it. Handled by the quick-entry feature.
+  entry('entry');
 
   const QuickLogKind(this.slug);
   final String slug;
@@ -38,13 +47,16 @@ enum QuickLogKind {
 /// One "log this" intent. [prayer] is only used by [QuickLogKind.prayer];
 /// null there means "the prayer that is due now" (the handler decides).
 class QuickLogRequest extends Equatable {
-  const QuickLogRequest(this.kind, {this.prayer});
+  const QuickLogRequest(this.kind, {this.prayer, this.text});
 
   final QuickLogKind kind;
   final Prayer? prayer;
 
+  /// The typed line of a [QuickLogKind.entry] request.
+  final String? text;
+
   @override
-  List<Object?> get props => [kind, prayer];
+  List<Object?> get props => [kind, prayer, text];
 
   @override
   String toString() => 'QuickLogRequest(${kind.slug}${prayer == null ? '' : ', ${prayer!.name}'})';
@@ -55,6 +67,9 @@ class QuickLogRequest extends Equatable {
 /// the feature pages' BlocProviders, so a handler must bring its own cubit
 /// (e.g. `sl<TodayCubit>()`) or talk to a repository directly.
 typedef QuickLogHandler = FutureOr<void> Function(BuildContext context, QuickLogRequest request);
+
+/// Describes a typed (+) line before it is saved ("مصروف ٤٥ ج.م · قهوة").
+typedef QuickLogPreview = String? Function(String text);
 
 /// The extension point wave-3 screens plug into.
 ///
@@ -67,6 +82,11 @@ typedef QuickLogHandler = FutureOr<void> Function(BuildContext context, QuickLog
 /// where that thing is logged today (Today / Money / Week).
 class QuickLogRegistry {
   final _handlers = <QuickLogKind, QuickLogHandler>{};
+
+  /// What a typed line would save, as one short Arabic line, or null when
+  /// it means nothing yet. Set by the quick-entry feature; while null the
+  /// (+) sheet shows no text field.
+  QuickLogPreview? entryPreview;
 
   /// Registers [handler] for [kind] (replacing any previous one). Returns a
   /// callback that unregisters it, if it is still the current handler.

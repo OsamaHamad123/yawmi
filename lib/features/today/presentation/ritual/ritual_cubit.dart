@@ -88,6 +88,7 @@ class RitualCubit extends Cubit<RitualState> {
     String? tomorrowTask,
     int? energy,
     List<String> ideas = const [],
+    this.offerCatchUp = false,
   }) : super(
          RitualState(
            steps: [
@@ -106,6 +107,16 @@ class RitualCubit extends Cubit<RitualState> {
        );
 
   final Future<void> Function(ShutdownAnswers answers) _onFinish;
+
+  /// Something is still unlogged today: the sheet offers the nightly
+  /// catch-up ("سجّل اللي فاتك") before the questions.
+  final bool offerCatchUp;
+
+  /// Set when the user picked the catch-up; the sheet closes and the
+  /// caller opens it.
+  bool catchUpRequested = false;
+
+  void requestCatchUp() => catchUpRequested = true;
 
   /// Step 1: answering moves on by itself (one tap per step).
   void answerToday({required bool done}) {

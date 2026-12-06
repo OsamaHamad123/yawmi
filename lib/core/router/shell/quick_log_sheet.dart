@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../design_system/design_system.dart';
 import '../../l10n/strings_ar.dart';
 import '../quick_log.dart';
 
@@ -14,7 +15,12 @@ Future<void> showQuickLogSheet(BuildContext context, QuickLogRegistry registry) 
     context: context,
     showDragHandle: true,
     useSafeArea: true,
-    builder: (_) => const QuickLogSheet(),
+    // The keyboard of the one-line field must not cover the grid.
+    isScrollControlled: true,
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
+      child: QuickLogSheet(preview: registry.entryPreview),
+    ),
   );
   if (request != null && context.mounted) await registry.open(context, request);
 }
@@ -22,7 +28,10 @@ Future<void> showQuickLogSheet(BuildContext context, QuickLogRegistry registry) 
 /// Placeholder grid (03-ux §4.3.5). Wave 3 owns what each tile opens via
 /// [QuickLogRegistry.register]; this widget only picks the request.
 class QuickLogSheet extends StatelessWidget {
-  const QuickLogSheet({super.key});
+  const QuickLogSheet({super.key, this.preview});
+
+  /// Describes a typed line; null hides the one-line field (no handler).
+  final QuickLogPreview? preview;
 
   static const tiles = <(QuickLogKind, IconData, String)>[
     (QuickLogKind.expense, Icons.payments_outlined, S.qlExpense),
@@ -51,6 +60,14 @@ class QuickLogSheet extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(S.quickLogTitle, style: theme.textTheme.titleLarge),
           ),
+          if (preview case final describe?) ...[
+            QuickEntryField(
+              preview: describe,
+              onSubmit: (text) =>
+                  Navigator.of(context).pop(QuickLogRequest(QuickLogKind.entry, text: text)),
+            ),
+            const SizedBox(height: 12),
+          ],
           GridView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -106,6 +123,93 @@ class _Tile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One-line entry on top of the (+) sheet: type "قهوة ٤٥", see what will
+/// be saved (the preview chip, which is also a save button), Enter saves.
+///
+/// Voice: not offered here. No speech-to-text plugin is in pubspec and this
+/// wave adds no native dependency; the keyboard's own mic types into it.
+class QuickEntryField extends StatefulWidget {
+  const QuickEntryField({super.key, required this.preview, required this.onSubmit});
+
+  final QuickLogPreview preview;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  State<QuickEntryField> createState() => _QuickEntryFieldState();
+}
+
+class _QuickEntryFieldState extends State<QuickEntryField> {
+  final _controller = TextEditingController();
+  String? _preview;
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _changed(String text) => setState(() {
+    _preview = widget.preview(text);
+    _tried = false;
+  });
+
+  void _submit() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    if (_preview == null) {
+      setState(() => _tried = true);
+      return;
+    }
+    widget.onSubmit(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.ds;
+    final preview = _preview;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextField(
+          key: const ValueKey('quick-entry-field'),
+          controller: _controller,
+          onChanged: _changed,
+          onSubmitted: (_) => _submit(),
+          textInputAction: TextInputAction.done,
+          decoration: const InputDecoration(
+            labelText: QuickEntryStrings.fieldLabel,
+            hintText: QuickEntryStrings.fieldHint,
+          ),
+        ),
+        if (preview != null || _tried) ...[
+          SizedBox(height: ds.space.x2),
+          Semantics(
+            liveRegion: true,
+            child: preview != null
+                ? Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: DsChip(
+                      key: const ValueKey('quick-entry-preview'),
+                      label: preview,
+                      icon: DsIcons.check,
+                      selected: true,
+                      semanticLabel: '${QuickEntryStrings.previewPrefix}$preview',
+                      onSelected: (_) => _submit(),
+                    ),
+                  )
+                : Text(
+                    QuickEntryStrings.notUnderstood,
+                    style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
+                  ),
+          ),
+        ],
+      ],
     );
   }
 }

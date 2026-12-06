@@ -54,6 +54,7 @@ class TodayCubit extends Cubit<TodayState> {
     this._mainTaskIdeas,
     this._onQuranPages,
     this._ramadanPrefs,
+    this._firstOpenAfterFajr,
   }) : // Injectable "now" so tests can be 02:00 or 23:00 on demand.
        _clock = clock ?? DateTime.now,
        _shutdown = shutdown ?? InMemoryShutdownLog(),
@@ -95,6 +96,11 @@ class TodayCubit extends Cubit<TodayState> {
   /// Settings change shows on the next tick. Null = feature not wired
   /// (tests): no Hijri line, never Ramadan.
   final RamadanPrefs Function()? _ramadanPrefs;
+
+  /// "Detect, then confirm" (wave C): the first app open of today at or
+  /// after [fajr] (device-only; may record `now` as that open). Null = not
+  /// wired: the wake card asks without a guess.
+  final DateTime? Function(DateTime now, DateTime fajr)? _firstOpenAfterFajr;
   static const _uuid = Uuid();
 
   /// Before the areas cache is filled, assume both start in phase 2
@@ -284,6 +290,7 @@ class TodayCubit extends Cubit<TodayState> {
           targets: targetsOn(logical),
           shutdownDone: shutdownDone,
           mainTask: logicalDay.mainTask,
+          firstOpenAt: _firstOpenAfterFajr?.call(now, todayTimes[Prayer.fajr]),
         ),
       );
       final evening =
@@ -390,6 +397,32 @@ class TodayCubit extends Cubit<TodayState> {
     Prayer.maghrib => d.copyWith(maghrib: v),
     Prayer.isha => d.copyWith(isha: v),
   };
+
+  /// Prayer pill statuses of any [date] against the clock now (the nightly
+  /// catch-up asks about the logical day, whatever is on screen).
+  Map<Prayer, PrayerStatus> statusesOn(DateTime date) {
+    final d = dayOn(date);
+    return PrayerTiming.statuses(
+      times: _timesOn(date),
+      nextFajr: _fajrAfter(date),
+      now: _clock(),
+      logged: loggedPrayers(
+        fajr: d.fajr,
+        dhuhr: d.dhuhr,
+        asr: d.asr,
+        maghrib: d.maghrib,
+        isha: d.isha,
+      ),
+      late: _lateOf(d),
+    );
+  }
+
+  /// The targets in force on [date] (personal, comeback, Ramadan).
+  TodayTargets targetsFor(DateTime date) {
+    final base = _targets(date);
+    final ramadan = _ramadanPrefs?.call();
+    return ramadan != null && ramadan.isOn(date) ? RamadanRules.targets(base) : base;
+  }
 
   /// Tap on a pill: logs (on time) / unlogs.
   Future<void> togglePrayer(Prayer p) => setPrayer(p, done: !state.logged(p));

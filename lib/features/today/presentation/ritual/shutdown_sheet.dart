@@ -35,6 +35,20 @@ class ShutdownSheetBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (cubit.offerCatchUp && s.isFirst) ...[
+              DsButton(
+                key: const ValueKey('ritual-catch-up'),
+                label: CatchUpStrings.fromRitual,
+                icon: DsIcons.listChecks,
+                variant: DsButtonVariant.secondary,
+                expand: true,
+                onPressed: () {
+                  cubit.requestCatchUp();
+                  Navigator.of(context).pop();
+                },
+              ),
+              SizedBox(height: ds.space.x3),
+            ],
             Text(
               RitualStrings.stepOf(s.index + 1, s.steps.length),
               style: ds.type.caption.copyWith(color: ds.colors.inkMuted),
