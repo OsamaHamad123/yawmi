@@ -1,16 +1,18 @@
-# Yawmi (يومي): Osama's personal life OS
+# Yawmi (يومي): a personal life OS
 
 Read this whole file before writing code. It is the product spec and the rules for this repo.
 
 ## What this is
-A private Flutter app (Android first, iOS later) that Osama opens many times a day to:
-1. log his day in seconds (5 prayers, Quran pages, gym, sleep/wake, focus sessions, English minutes, expenses),
-2. see **only this week's tasks** from his 12-month development plan (10 life areas, written by expert coaches, in `docs/roadmaps/*.md` and seeded into Supabase),
-3. get notifications so he never forgets to log.
+A private Flutter app (Android first, iOS later) that its owner opens many times a day to:
+1. log their day in seconds (5 prayers, Quran pages, gym, sleep/wake, focus sessions, English minutes, expenses),
+2. see **only this week's tasks** from their 12-month development plan (10 life areas, written by expert coaches, in `docs/roadmaps/*.md` and seeded into Supabase),
+3. get notifications so they never forget to log.
 
-It also doubles as his public **portfolio/showcase project** ("Flutter + AI developer"), so code quality, architecture, README and screenshots matter. No personal data or secrets may ever be committed.
+It also doubles as the owner's public **portfolio/showcase project** ("Flutter + AI developer"), so code quality, architecture, README and screenshots matter. No personal data or secrets may ever be committed.
 
-The user (Osama) is a Flutter dev who knows Clean Architecture + Cubit but has relied on AI a lot. When you make a non-obvious decision, explain it in 1–2 lines in the commit message or PR description so he learns from it.
+The owner is a Flutter dev learning from this project. When you make a non-obvious decision, explain it in 1–2 lines in the commit message or PR description.
+
+Personal context (who the owner is, project ids, test accounts) lives in `CLAUDE.local.md` and `docs/CONTEXT.md`, both gitignored. Read them if present. The repo is public: never move personal details into tracked files.
 
 Language of the UI: **Arabic, RTL** (Levantine/Egyptian-friendly wording, short). Code, comments, commits: English.
 
@@ -28,12 +30,11 @@ Language of the UI: **Arabic, RTL** (Levantine/Egyptian-friendly wording, short)
 - Home-screen widget: `home_widget` (Android, 3 sizes; native views in `android/app/src/main/kotlin/.../widget/`)
 
 ## Supabase
-- Project: `yawmi` (ref `ufacvxatxnxuyrzpewfr`, region eu-central-1)
-- URL: `https://ufacvxatxnxuyrzpewfr.supabase.co`
+- Project: `yawmi` (ref and URL in `CLAUDE.local.md`)
 - Publishable key: stored only in `env/dev.json` (gitignored), never in git
   - Publishable keys are safe in a client app, but still keep them out of git: put them in `env/dev.json` (gitignored) and load with `--dart-define-from-file=env/dev.json`. Commit `env/example.json` with placeholders.
 - Schema is **already applied** (see `supabase/migrations/20261205000100_init_schema.sql`). RLS = each user sees only their own rows; `areas` and `roadmap_items` are readable by any signed-in user.
-- **Still to apply:** `supabase/migrations/20261205000300_seed_roadmap.sql` (345 roadmap items from the expert plans). Apply it with the Supabase MCP `apply_migration` tool if you have it, or `supabase db push` with the CLI linked to the project, or ask Osama to paste it into the Supabase SQL editor. Verify afterwards: `select area_id, kind, count(*) from roadmap_items group by 1,2;`
+- Roadmap content: the owner's 345 items come from a local, gitignored seed (`supabase/migrations/*_seed_roadmap*.sql`). It is personal and never committed.
 - Auth: email + password, single user. Show a minimal sign-up/sign-in screen on first run, then stay signed in. A `profiles` row is created automatically by trigger.
 
 ### Tables (summary)
@@ -64,7 +65,7 @@ Language of the UI: **Arabic, RTL** (Levantine/Egyptian-friendly wording, short)
 3. **الخطة (Roadmap)**: list of 10 areas with color, progress %, phase badge → area detail: 12-week timeline, months 4–12, milestones, each with status.
 4. **الفلوس (Money)**: last 30 days totals (EGP, USD), bars by category, income list + add income, simple "salary" view: income this month vs spend.
 5. **الإحصائيات (Stats)**: last 7/30 days: prayers on time %, Quran pages, gym count, sleep/wake times line chart, streaks.
-6. **الإعدادات (Settings)** (from an icon on Today): program start, city/prayer method, notification toggles + times, exchange rate, export (CSV/XLSX of days, expenses, income via share sheet so he can save to Drive/Excel), sign out.
+6. **الإعدادات (Settings)** (from an icon on Today): program start, city/prayer method, notification toggles + times, exchange rate, export (CSV/XLSX of days, expenses, income via share sheet so it can be saved to Drive/Excel), sign out.
 
 ## Notifications (local, rescheduled daily on app start + via a daily job)
 - Prayer reminders at each computed prayer time (toggle per prayer).
@@ -92,7 +93,7 @@ v2 identity, decided 2026-12-05. Full spec: `docs/redesign/04-brand.md`; plan: `
 3. **M2 Week + Roadmap**: week calc, active areas, item status, free tasks, weekly review card.
 4. **M3 Notifications + prayer times**.
 5. **M4 Money + Stats + Export**.
-6. **M5 Polish**: identity, icon, splash, dark mode, empty/loading/error states, README with screenshots + architecture diagram, `flutter build apk --release` so Osama can install it tonight.
+6. **M5 Polish**: identity, icon, splash, dark mode, empty/loading/error states, README with screenshots + architecture diagram, `flutter build apk --release` so the owner can install it.
 7. Later: home-screen widget (log prayer / expense without opening the app), weekly AI summary.
 
 ## Rules
@@ -112,6 +113,6 @@ Write our own code. Learn from these (all MIT-licensed) and credit them in the R
 Do NOT use code from non-commercial/share-alike licensed projects (e.g. Adati is CC BY-NC-SA). Check a repo's LICENSE before borrowing any snippet.
 
 ## Context
-- **Read `docs/CONTEXT.md` first**: who Osama is, why this app exists, and the decisions already made.
-- Osama's full development plan (10 areas, written by expert agents) is in `docs/roadmaps/01.md` … `10.md`. Area order: 01 religion, 02 health, 03 money, 04 discipline, 05 business, 06 english, 07 tech, 08 personality, 09 network, 10 content.
+- **Read `docs/CONTEXT.md` first** (local only): who the owner is, why this app exists, and the decisions already made.
+- The owner's full development plan (10 areas, written by expert agents) is in `docs/roadmaps/01.md` … `10.md` (local only). Area order: 01 religion, 02 health, 03 money, 04 discipline, 05 business, 06 english, 07 tech, 08 personality, 09 network, 10 content.
 - A Claude assistant (in claude.ai) also reads this Supabase project on Fridays to write `weekly_reviews` and add `tasks` (source='claude'). Keep the schema stable; if you must change it, add a new migration file, don't edit old ones.

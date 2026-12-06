@@ -57,6 +57,7 @@ env/*.json
 *.keystore.base64
 # Personal planning docs stay local (public repo; see README "Data & privacy")
 docs/CONTEXT.md
+CLAUDE.local.md
 docs/roadmaps/
 KICKOFF.txt
 supabase/migrations/*_seed_roadmap*.sql
