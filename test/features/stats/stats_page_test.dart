@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yawmi/core/l10n/strings_ar.dart';
 import 'package:yawmi/core/models/day_log.dart';
 import 'package:yawmi/core/theme/app_theme.dart';
+import 'package:yawmi/features/progress/presentation/progress_page.dart';
 import 'package:yawmi/features/stats/domain/stats_repository.dart';
 import 'package:yawmi/features/stats/presentation/stats_cubit.dart';
-import 'package:yawmi/features/stats/presentation/stats_page.dart';
 
 class _MockRepo extends Mock implements StatsRepository {}
 
@@ -70,7 +69,7 @@ void main() {
         ),
     ]);
     final c = await cubit();
-    await _pump(tester, BlocProvider.value(value: c, child: const StatsView()));
+    await _pump(tester, ProgressPage(statsCubit: () => c));
 
     expect(find.text(StatsStrings.prayers), findsOneWidget);
     expect(find.text(StatsStrings.weakest(StatsStrings.fajr)), findsOneWidget);
@@ -82,13 +81,14 @@ void main() {
       await tester.drag(list, const Offset(0, -300));
       await tester.pumpAndSettle();
     }
-    expect(find.text(StatsStrings.strength), findsOneWidget);
     // English was never logged: a friendly line, not a big zero.
     expect(sawEnglishEmpty, isTrue);
     expect(tester.takeException(), isNull);
 
-    await tester.drag(list, const Offset(0, 5000));
+    // Strength lives in the "الجسم" segment.
+    await tester.tap(find.text(StatsStrings.segBody));
     await tester.pumpAndSettle();
+    expect(find.text(StatsStrings.strength), findsOneWidget);
     await tester.tap(find.text(StatsStrings.days30));
     await tester.pumpAndSettle();
     expect(c.state.period, 30);
@@ -99,7 +99,7 @@ void main() {
   testWidgets('nothing logged: one friendly line instead of a wall of zeros', (tester) async {
     serve(const []);
     final c = await cubit();
-    await _pump(tester, BlocProvider.value(value: c, child: const StatsView()));
+    await _pump(tester, ProgressPage(statsCubit: () => c));
     expect(find.text(StatsStrings.noData), findsOneWidget);
     expect(find.text(StatsStrings.prayers), findsNothing);
     await tester.runAsync(c.close); // cancel() completes in the real zone

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/widgets/yawmi_mark.dart';
@@ -41,7 +42,7 @@ class _SignInViewState extends State<_SignInView> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsetsDirectional.all(context.ds.space.x6),
             child: BlocBuilder<AuthCubit, AuthFormState>(
               builder: (context, state) {
                 return Column(
@@ -49,13 +50,13 @@ class _SignInViewState extends State<_SignInView> {
                   children: [
                     // TODO(WS-H): swap for DaabMark once the design system ships it.
                     const Center(child: YawmiMark(size: 72, sunHeight: 0.7)),
-                    const SizedBox(height: 16),
+                    const DsGap(DsSpace.x4),
                     Text(
                       S.signInTitle,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
-                    const SizedBox(height: 6),
+                    const DsGap(DsSpace.x2),
                     Text(
                       S.signInSubtitle,
                       textAlign: TextAlign.center,
@@ -63,7 +64,7 @@ class _SignInViewState extends State<_SignInView> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const DsGap(DsSpace.x6),
                     TextField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
@@ -73,7 +74,7 @@ class _SignInViewState extends State<_SignInView> {
                       autofillHints: const [AutofillHints.email],
                       decoration: const InputDecoration(labelText: S.email),
                     ),
-                    const SizedBox(height: 12),
+                    const DsGap(DsSpace.x3),
                     TextField(
                       controller: _password,
                       obscureText: true,
@@ -85,7 +86,7 @@ class _SignInViewState extends State<_SignInView> {
                       decoration: const InputDecoration(labelText: S.password),
                     ),
                     if (state.error != null || state.info != null) ...[
-                      const SizedBox(height: 12),
+                      const DsGap(DsSpace.x3),
                       Text(
                         state.error ?? state.info!,
                         textAlign: TextAlign.center,
@@ -96,7 +97,7 @@ class _SignInViewState extends State<_SignInView> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 20),
+                    const DsGap(DsSpace.x5),
                     FilledButton(
                       onPressed: state.submitting ? null : _submit,
                       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),

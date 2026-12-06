@@ -173,8 +173,8 @@ class MoneyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.ds;
     final plan = MoneyPlanActions(context.read<MoneyPlanCubit>());
-    return Scaffold(
-      appBar: AppBar(title: const Text(MoneyStrings.title)),
+    return DsScreen(
+      title: MoneyStrings.title,
       body: BlocBuilder<MoneyCubit, MoneyState>(
         builder: (context, state) {
           final month = state.month;
@@ -189,13 +189,7 @@ class MoneyView extends StatelessWidget {
               context.read<MoneyPlanCubit>().load(),
             ]),
             child: BlocBuilder<MoneyPlanCubit, MoneyPlanState>(
-              builder: (context, p) => ListView(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  ds.space.screen,
-                  ds.space.x2,
-                  ds.space.screen,
-                  ds.space.x12 * 2,
-                ),
+              builder: (context, p) => DsScreenList(
                 children: [
                   MonthHero(month: month, onSetRate: () => _setRate(context)),
                   gap,

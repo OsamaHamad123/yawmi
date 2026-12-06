@@ -25,8 +25,8 @@ class RoadmapAreaPage extends StatelessWidget {
     child: BlocBuilder<RoadmapCubit, RoadmapState>(
       builder: (context, state) {
         final area = state.area(areaId);
-        return Scaffold(
-          appBar: AppBar(title: Text(area?.nameAr ?? RoadmapStrings.title)),
+        return DsScreen(
+          title: area?.nameAr ?? RoadmapStrings.title,
           body: state.loading
               ? const DsLoading()
               : area == null

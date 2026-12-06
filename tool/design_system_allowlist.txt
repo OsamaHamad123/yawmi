@@ -1,0 +1,8 @@
+# Design-system guardrail allowlist (tool/check_design_system.dart).
+#
+# One file per line: `<path> <rule-id>  # why`. Rule ids: raw-spacing,
+# gesture-detector. Colors and icons cannot be waived here (use a
+# `// ds-allow: <why>` line comment for a true one-off).
+#
+# Keep this list short: fix a file, then delete its line (a line for a
+# file that no longer exists fails the check).

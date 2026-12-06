@@ -45,4 +45,14 @@ abstract final class InsightsStrings {
       '$weekday ${arNum(day)} $month';
   static String heatmapSemantics(int loggedDays) =>
       'سنة البرنامج: ${ArCount.days(loggedDays)} مسجّلة';
+
+  // Heatmap a11y: week row, per-week labels, legend.
+  static String heatmapWeek(int week, int day, String month) =>
+      'أسبوع ${arNum(week)} · من ${arNum(day)} $month';
+  static String heatmapWeekSemantics(String week, int logged, {required bool future}) =>
+      future ? '$week: $heatmapFuture' : '$week: ${ArCount.days(logged)} مسجّلة من ٧';
+  static const heatmapPrevWeek = 'الأسبوع اللي قبل';
+  static const heatmapNextWeek = 'الأسبوع اللي بعد';
+  static const heatmapEmpty = 'ما في تسجيل';
+  static const heatmapLegend = 'المفتاح: مربع فاضي = ما في تسجيل، وكل ما غمق كل ما كان اليوم أكمل';
 }

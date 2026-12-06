@@ -44,6 +44,11 @@ void main() {
         expectRatio('warning', c.warning, 3);
       });
 
+      test('warning is not the accent (amber means "now" only)', () {
+        expect(c.warning, isNot(c.accent));
+        expect(c.warning, isNot(c.accentStroke));
+      });
+
       test('area colors are >= 3:1 (dots, bars, icons; never text)', () {
         for (final MapEntry(key: id, value: color) in c.areas.entries) {
           expectRatio('area $id', color, 3);

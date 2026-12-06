@@ -106,7 +106,26 @@ GoRouter buildRouter({
             routes: [GoRoute(path: Routes.today, builder: (_, _) => const TodayPage())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.week, builder: (_, _) => const WeekPage())],
+            routes: [
+              GoRoute(
+                path: Routes.week,
+                builder: (_, _) => const WeekPage(),
+                // The plan lives with the week: pushed on top of it (the
+                // tab bar stays, back returns to Week).
+                routes: [
+                  GoRoute(
+                    path: 'roadmap',
+                    builder: (_, _) => const RoadmapPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'area/:id',
+                        builder: (_, state) => RoadmapAreaPage(areaId: state.pathParameters['id']!),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.money, builder: (_, _) => const MoneyPage())],
@@ -116,14 +135,15 @@ GoRouter buildRouter({
               GoRoute(
                 path: Routes.progress,
                 builder: (_, _) => const ProgressPage(),
+                // Old (v2.2) plan paths, e.g. from a saved link.
                 routes: [
                   GoRoute(
                     path: 'roadmap',
-                    builder: (_, _) => const RoadmapPage(),
+                    redirect: (_, _) => Routes.roadmap,
                     routes: [
                       GoRoute(
                         path: 'area/:id',
-                        builder: (_, state) => RoadmapAreaPage(areaId: state.pathParameters['id']!),
+                        redirect: (_, state) => Routes.roadmapArea(state.pathParameters['id']!),
                       ),
                     ],
                   ),

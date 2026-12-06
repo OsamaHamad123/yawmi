@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../onboarding_state.dart';
 
@@ -68,14 +69,22 @@ class OnboardingFrame extends StatelessWidget {
                 child: KeyedSubtree(
                   key: ValueKey(state.step),
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: EdgeInsetsDirectional.symmetric(
+                      horizontal: context.ds.space.x6,
+                      vertical: context.ds.space.x4,
+                    ),
                     child: child,
                   ),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                context.ds.space.x6,
+                context.ds.space.x2,
+                context.ds.space.x6,
+                context.ds.space.x4,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -123,7 +132,7 @@ class _Dots extends StatelessWidget {
           for (var i = 0; i < OnboardingState.total; i++)
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
+              margin: EdgeInsetsDirectional.symmetric(horizontal: context.ds.space.x1),
               width: i == state.step.index ? 18 : 8,
               height: 8,
               decoration: BoxDecoration(

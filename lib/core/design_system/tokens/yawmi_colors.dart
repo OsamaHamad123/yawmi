@@ -74,7 +74,7 @@ class YawmiColors extends ThemeExtension<YawmiColors> {
     onAccent: Palette.ink,
     success: Palette.greenDark,
     // Same as the accent in dark mode: always pair it with an icon + text.
-    warning: Palette.amberDark,
+    warning: Palette.orangeDark,
     error: Palette.redDark,
     onError: Palette.ink,
     areas: Palette.areas,

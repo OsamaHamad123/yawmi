@@ -69,18 +69,32 @@ class SettingsView extends StatelessWidget {
             ds.space.screen,
             ds.space.x8,
           ),
+          // Order (UX audit wave B): account, goals, the day, prayer,
+          // notifications, Ramadan, money, data/privacy. Sections owned by
+          // other workstreams are mounted at the marked slots at merge time.
           children: [
+            // الحساب
             const AccountSection(),
+            // أهدافي
             const TargetsSettingsSection(),
+            // اليوم
             ProgramSection(programStart: state.profile.programStart),
-            PrayerSection(cityId: state.profile.city),
+            // WS1 mounts here: const TodayTilesSettingsSection(),
             const CustomHabitsSettingsSection(),
+            // الصلاة
+            PrayerSection(cityId: state.profile.city),
+            // WS5 mounts here: prayer method / location settings.
+            // التنبيهات
             NotificationsSection(prefs: state.prefs),
+            // رمضان
             const RamadanSettingsSection(),
+            // الفلوس
             MoneySection(state: state),
-            AppearanceSection(haptics: state.haptics),
+            // WS2 mounts here: money category settings.
+            // البيانات والخصوصية
             DataSection(exporting: state.exporting),
             const PrivacySection(),
+            AppearanceSection(haptics: state.haptics),
             const AboutSection(),
             SignOutButton(signingOut: state.signingOut),
           ],

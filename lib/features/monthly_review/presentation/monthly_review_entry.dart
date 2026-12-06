@@ -11,10 +11,11 @@ import '../domain/monthly_review_repository.dart';
 import '../domain/monthly_review_schedule.dart';
 import 'monthly_review_page.dart';
 
-/// The way into the monthly review, on Week and Stats. By default one
-/// quiet row; with [promptOnly], a prompt card from the month's last Friday
-/// until this month's review is saved, and nothing otherwise. Renders
-/// nothing when the feature is not registered (tests of the host screens).
+/// The way into the monthly review: one row in Week's "المراجعات" section
+/// (its only home). From the month's last Friday until the review is saved
+/// the row's subtitle says it is due. With [promptOnly], a prompt card in
+/// that window and nothing otherwise. Renders nothing when the feature is
+/// not registered (tests of the host screens).
 class MonthlyReviewEntry extends StatefulWidget {
   const MonthlyReviewEntry({super.key, this.promptOnly = false, this.repository, this.today});
 
@@ -85,6 +86,8 @@ class _MonthlyReviewEntryState extends State<MonthlyReviewEntry> {
       title: MonthlyReviewStrings.entry,
       subtitle: doneThisMonth
           ? MonthlyReviewStrings.entryDone(current)
+          : MonthlyReviewSchedule.isInWindow(today)
+          ? MonthlyReviewStrings.dueTitle(current)
           : MonthlyReviewStrings.entryHint,
       leadingIcon: DsIcons.calendar,
       trailing: DsIcon(DsIcons.caretRight, color: ds.colors.inkMuted),

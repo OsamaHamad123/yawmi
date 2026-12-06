@@ -25,8 +25,8 @@ class WeekPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => sl<WeekCubit>()..load(),
-    child: Scaffold(
-      appBar: AppBar(title: const Text(WeekStrings.title)),
+    child: DsScreen(
+      title: WeekStrings.title,
       body: BlocBuilder<WeekCubit, WeekState>(builder: (context, state) => _WeekBody(state: state)),
     ),
   );
@@ -59,73 +59,75 @@ class _WeekBody extends StatelessWidget {
     // Before the start everything would read "٠ من ٣٥": no metrics, and
     // the status can't be changed yet (it is a preview).
     final metrics = started ? state.metrics : const <String, ItemMetric>{};
-    final gap = SizedBox(height: ds.space.x4);
+    const gap = DsGap(DsSpace.x4);
+    final chevron = DsIcon(DsIcons.caretRight, color: ds.colors.inkMuted);
+    final checkinLater = started && !state.checkinWindowOpen && state.review == null;
 
-    return RefreshIndicator(
+    return DsScreenList(
       onRefresh: cubit.load,
-      child: ListView(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          ds.space.screen,
-          ds.space.x2,
-          ds.space.screen,
-          ds.space.x8,
-        ),
-        children: [
-          WeekHeader(position: position, done: state.doneCount, total: state.totalCount),
-          // H1: last Friday's picks (H6) come first.
-          if (state.focus.isNotEmpty) ...[
-            gap,
-            WeekFocusCard(
-              items: state.focus,
-              statusOf: state.statusOf,
-              metrics: metrics,
-              onCycleStatus: started ? cubit.cycleStatus : null,
-              onJumpStatus: started ? cubit.jumpStatus : null,
-            ),
-          ],
-          if (state.showCheckinCard) ...[gap, CheckinCard(onStart: () => _openCheckin(context))],
-          // I4: last Friday of the month until the review is saved.
-          const MonthlyReviewEntry(promptOnly: true),
-          if (state.review != null) ...[gap, ReviewCard(review: state.review!)],
-          if (started && state.allDone) ...[
-            gap,
-            Text(WeekStrings.allDone, style: ds.type.body.copyWith(color: ds.colors.success)),
-          ],
-          if (state.groups.isEmpty) ...[
-            gap,
-            const DsEmptyState(message: WeekStrings.noItems, compact: true),
-          ],
-          for (final g in state.groups) ...[
-            gap,
-            AreaItemsGroup(
-              key: ValueKey(g.area.id),
-              group: g,
-              done: state.doneIn(g),
-              statusOf: state.statusOf,
-              metrics: metrics,
-              onCycleStatus: started ? cubit.cycleStatus : null,
-              onJumpStatus: started ? cubit.jumpStatus : null,
-            ),
-          ],
-          if (state.inactiveCount > 0) ...[
-            SizedBox(height: ds.space.x2),
-            DsListRow(
-              title: WeekStrings.laterAreas(state.inactiveCount),
-              leadingIcon: DsIcons.hourglass,
-              leadingColor: ds.colors.inkMuted,
-              trailing: DsIcon(DsIcons.caretRight, color: ds.colors.inkMuted),
-              onTap: () => context.go(Routes.roadmap),
-            ),
-          ],
-          SizedBox(height: ds.space.x6),
-          FreeTasksSection(state: state),
-          // K1 / K5: past check-ins (wins archive, area numbers).
-          SizedBox(height: ds.space.x6),
-          const WeeklyLogLinks(),
-          // I4: the monthly review (renders nothing if not registered).
-          const MonthlyReviewEntry(),
+      children: [
+        WeekHeader(position: position, done: state.doneCount, total: state.totalCount),
+        // H1: last Friday's picks (H6) come first.
+        if (state.focus.isNotEmpty) ...[
+          gap,
+          WeekFocusCard(
+            items: state.focus,
+            statusOf: state.statusOf,
+            metrics: metrics,
+            onCycleStatus: started ? cubit.cycleStatus : null,
+            onJumpStatus: started ? cubit.jumpStatus : null,
+          ),
         ],
-      ),
+        // Thursday evening → Saturday: the screen's one primary action.
+        if (state.showCheckinCard) ...[gap, CheckinCard(onStart: () => _openCheckin(context))],
+        if (state.review != null) ...[gap, ReviewCard(review: state.review!)],
+        if (started && state.allDone) ...[
+          gap,
+          Text(WeekStrings.allDone, style: ds.type.body.copyWith(color: ds.colors.success)),
+        ],
+        if (state.groups.isEmpty) ...[
+          gap,
+          const DsEmptyState(message: WeekStrings.noItems, compact: true),
+        ],
+        for (final g in state.groups) ...[
+          gap,
+          AreaItemsGroup(
+            key: ValueKey(g.area.id),
+            group: g,
+            done: state.doneIn(g),
+            statusOf: state.statusOf,
+            metrics: metrics,
+            onCycleStatus: started ? cubit.cycleStatus : null,
+            onJumpStatus: started ? cubit.jumpStatus : null,
+          ),
+        ],
+        const DsGap(DsSpace.x2),
+        // The whole plan is pushed on top of Week (back returns here).
+        DsListRow(
+          key: const ValueKey('week-plan-row'),
+          title: RoadmapStrings.fullPlan,
+          subtitle: state.inactiveCount > 0
+              ? WeekStrings.laterAreas(state.inactiveCount)
+              : WeekStrings.planRowHint,
+          leadingIcon: DsIcons.flag,
+          trailing: chevron,
+          onTap: () => context.push(Routes.roadmap),
+        ),
+        const DsGap(DsSpace.x6),
+        FreeTasksSection(state: state),
+        // One home for every look back: check-in (early), the monthly
+        // review, and past check-ins (K1 / K5).
+        const DsGap(DsSpace.x6),
+        const DsSectionTitle(WeekStrings.reviewsSection),
+        const DsGap(DsSpace.x2),
+        if (checkinLater) ...[
+          CheckinCard(early: true, onStart: () => _openCheckin(context)),
+          const DsGap(DsSpace.x2),
+        ],
+        // I4 (renders nothing if not registered; says when it is due).
+        const MonthlyReviewEntry(),
+        const WeeklyLogLinks(),
+      ],
     );
   }
 }

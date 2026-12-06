@@ -114,7 +114,8 @@ class _PeriodSectionState extends State<PeriodSection> {
           // The vertical line on the start side makes the list read as a
           // timeline (right side in Arabic).
           Container(
-            margin: const EdgeInsetsDirectional.only(start: 6),
+            // Centers the line under the header dot.
+            margin: EdgeInsetsDirectional.only(start: ds.space.x1 * 1.5),
             padding: EdgeInsetsDirectional.only(start: ds.space.x4, bottom: ds.space.x2),
             decoration: BoxDecoration(
               border: BorderDirectional(start: BorderSide(color: c.line, width: 2)),

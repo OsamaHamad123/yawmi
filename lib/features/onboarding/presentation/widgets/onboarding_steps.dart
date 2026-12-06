@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/prayer/prayer_times_service.dart';
 import '../../../../core/utils/dates.dart';
@@ -21,7 +22,7 @@ class _StepHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsetsDirectional.only(bottom: context.ds.space.x5),
       child: Column(
         children: [
           Text(
@@ -30,7 +31,7 @@ class _StepHeader extends StatelessWidget {
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 6),
+            const DsGap(DsSpace.x2),
             Text(
               subtitle!,
               textAlign: TextAlign.center,
@@ -78,11 +79,11 @@ class _Bullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
+    padding: EdgeInsetsDirectional.symmetric(vertical: context.ds.space.x2),
     child: Row(
       children: [
         Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(width: 10),
+        const DsGap.h(DsSpace.x2),
         Expanded(child: Text(text)),
       ],
     ),
@@ -99,21 +100,21 @@ class WelcomeStep extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
-        const SizedBox(height: 32),
+        const DsGap(DsSpace.x8),
         // TODO(WS-H): swap for DaabMark once the design system ships it.
         const YawmiMark(size: 88, sunHeight: 0.7),
-        const SizedBox(height: 20),
+        const DsGap(DsSpace.x5),
         Text(
           OnboardingStrings.welcomeTitle,
           style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 8),
+        const DsGap(DsSpace.x2),
         Text(
           OnboardingStrings.welcomeTagline,
           textAlign: TextAlign.center,
           style: theme.textTheme.titleMedium,
         ),
-        const SizedBox(height: 28),
+        const DsGap(DsSpace.x6),
         for (final b in OnboardingStrings.welcomeBullets) _Bullet(b, icon: Icons.circle),
       ],
     );
@@ -157,7 +158,7 @@ class ProgramStartStep extends StatelessWidget {
           title: const Text(OnboardingStrings.startOther),
           onTap: () => _pickOther(context, cubit),
         ),
-        const SizedBox(height: 16),
+        const DsGap(DsSpace.x4),
         Text(
           OnboardingStrings.startPreview(preview.week, preview.phase),
           textAlign: TextAlign.center,
@@ -206,7 +207,7 @@ class CityStep extends StatelessWidget {
             selected: city.id == state.cityId,
             onTap: () => cubit.setCity(city.id),
           ),
-        const SizedBox(height: 12),
+        const DsGap(DsSpace.x3),
         Text(
           OnboardingStrings.cityMethod,
           textAlign: TextAlign.center,
@@ -330,25 +331,25 @@ class NotificationsStep extends StatelessWidget {
         // the system dialog asks (pre-permission pattern).
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsetsDirectional.all(context.ds.space.x4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     const Icon(Icons.notifications_active_outlined, size: 20),
-                    const SizedBox(width: 8),
+                    const DsGap.h(DsSpace.x2),
                     Text(OnboardingStrings.notifPreviewTitle, style: theme.textTheme.titleSmall),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const DsGap(DsSpace.x2),
                 const Row(
                   children: [
                     Chip(
                       avatar: Icon(Icons.check, size: 18),
                       label: Text(OnboardingStrings.notifPreviewDone),
                     ),
-                    SizedBox(width: 8),
+                    DsGap.h(DsSpace.x2),
                     Chip(label: Text(OnboardingStrings.notifPreviewLater)),
                   ],
                 ),
@@ -356,9 +357,9 @@ class NotificationsStep extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const DsGap(DsSpace.x4),
         for (final b in OnboardingStrings.notifBullets) _Bullet(b),
-        const SizedBox(height: 8),
+        const DsGap(DsSpace.x2),
         Text(
           switch (state.permission) {
             NotificationPermissionStatus.granted => OnboardingStrings.notifGranted,
@@ -385,20 +386,20 @@ class DoneStep extends StatelessWidget {
     final t = state.targets;
     return Column(
       children: [
-        const SizedBox(height: 40),
+        const DsGap(DsSpace.x10),
         Icon(Icons.wb_sunny_outlined, size: 56, color: theme.colorScheme.primary),
-        const SizedBox(height: 12),
+        const DsGap(DsSpace.x3),
         Text(
           OnboardingStrings.doneTitle,
           style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 6),
+        const DsGap(DsSpace.x2),
         Text(
           state.saveFailed ? OnboardingStrings.saveFailed : OnboardingStrings.doneSubtitle,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: 24),
+        const DsGap(DsSpace.x6),
         _Bullet(OnboardingStrings.doneStart(OnboardingStrings.date(state.programStart))),
         _Bullet(PrayerCities.byId(state.cityId).nameAr),
         _Bullet('${OnboardingStrings.targetQuran}: ${arNum(t.quranPagesPerDay)}'),

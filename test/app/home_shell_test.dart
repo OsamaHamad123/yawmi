@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,19 +23,19 @@ GoRouter _router(QuickLogRegistry registry, PendingQuickLog pending) {
             routes: [GoRoute(path: Routes.today, builder: (_, _) => page('today'))],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.week, builder: (_, _) => page('week'))],
+            routes: [
+              GoRoute(
+                path: Routes.week,
+                builder: (_, _) => page('week'),
+                routes: [GoRoute(path: 'roadmap', builder: (_, _) => page('roadmap'))],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.money, builder: (_, _) => page('money'))],
           ),
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.progress,
-                builder: (_, _) => page('progress'),
-                routes: [GoRoute(path: 'roadmap', builder: (_, _) => page('roadmap'))],
-              ),
-            ],
+            routes: [GoRoute(path: Routes.progress, builder: (_, _) => page('progress'))],
           ),
         ],
       ),
@@ -87,15 +89,27 @@ void main() {
 
   testWidgets('tapping the current tab pops it to its root', (tester) async {
     final router = await _pump(tester);
-    await tester.tap(find.text(S.navProgress));
+    await tester.tap(find.text(S.navWeek));
     await tester.pumpAndSettle();
-    router.go(Routes.roadmap);
+    unawaited(router.push(Routes.roadmap));
     await tester.pumpAndSettle();
     expect(find.text('page:roadmap'), findsOneWidget);
 
-    await tester.tap(find.text(S.navProgress));
+    await tester.tap(find.text(S.navWeek));
     await tester.pumpAndSettle();
-    expect(find.text('page:progress'), findsOneWidget);
+    expect(find.text('page:week'), findsOneWidget);
+  });
+
+  testWidgets('the plan is pushed over Week: back returns to Week', (tester) async {
+    final router = await _pump(tester);
+    await tester.tap(find.text(S.navWeek));
+    await tester.pumpAndSettle();
+    unawaited(router.push(Routes.roadmap));
+    await tester.pumpAndSettle();
+    expect(find.text('page:roadmap'), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('page:week'), findsOneWidget);
   });
 
   testWidgets('(+) opens the quick-log sheet; a tile runs its handler', (tester) async {
