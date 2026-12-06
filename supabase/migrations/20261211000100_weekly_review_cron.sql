@@ -1,4 +1,7 @@
 -- APPLIED 2026-12-06 (Supabase MCP apply_migration); job "weekly-review" is scheduled.
+-- SUPERSEDED in part by 20261211000200: the secret is now made by the
+-- database and checked by it; CRON_SECRET / the manual Vault step below are
+-- no longer needed.
 -- Weekly review by Claude, every Friday (AI track, step 1).
 --
 -- pg_cron calls the `weekly-review` Edge Function on Fridays at 08:00 UTC

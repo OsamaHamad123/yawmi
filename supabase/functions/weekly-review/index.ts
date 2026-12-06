@@ -3,8 +3,10 @@
 // Two callers:
 //   * the app ("خلّي Claude يكتب مراجعة الأسبوع"): POST with the user's JWT.
 //     Runs as that user, so RLS limits every read and write to their rows.
-//   * pg_cron, Friday 10:00 Cairo: POST with header `x-cron-secret`. Reviews
-//     every user that logged something this week (service role).
+//   * pg_cron, Friday 10:00 Cairo: POST with header `x-cron-secret`, a
+//     random value the database keeps in Vault (`weekly_review_cron_secret`)
+//     and checks with `weekly_review_cron_ok`. Reviews every user that
+//     logged something this week (service role).
 //
 // What it does for one user and one program week (Sunday start):
 //   1. reads the week: days, expenses, roadmap items + status, tasks, the
@@ -16,8 +18,8 @@
 // and keeps the user's own wins / focus lines in the row it writes.
 //
 // Secrets (Supabase dashboard > Edge Functions > Secrets):
-//   ANTHROPIC_API_KEY, CRON_SECRET. SUPABASE_URL / _ANON_KEY /
-//   _SERVICE_ROLE_KEY are provided by the platform.
+//   ANTHROPIC_API_KEY. SUPABASE_URL / _ANON_KEY / _SERVICE_ROLE_KEY are
+//   provided by the platform.
 
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
@@ -104,9 +106,12 @@ Deno.serve(async (req) => {
   const force = body.force === true;
 
   try {
-    const cronSecret = Deno.env.get("CRON_SECRET");
-    if (cronSecret && req.headers.get("x-cron-secret") === cronSecret) {
+    const cronSecret = req.headers.get("x-cron-secret");
+    if (cronSecret) {
       const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { data: ok, error } = await admin.rpc("weekly_review_cron_ok", { secret: cronSecret });
+      if (error) throw error;
+      if (ok !== true) return json({ error: "unauthorized" }, 401);
       const users = await activeUsers(admin);
       const results = [];
       for (const uid of users) {
