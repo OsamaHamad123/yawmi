@@ -128,11 +128,13 @@ class WeekState extends Equatable {
 }
 
 /// The ask-Claude button: hidden (no service, week not started, or Claude
-/// already reviewed it), ready, working, or the last try failed.
+/// already reviewed it), ready, working (sending), requested (queued, the
+/// review comes within ~2 hours), or the last try failed.
 enum AiReviewStatus {
   hidden,
   ready,
   working,
+  requested,
   failed;
 
   bool get visible => this != hidden;

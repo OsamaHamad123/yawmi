@@ -1,33 +1,48 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/utils/dates.dart';
 import '../domain/ai_review_service.dart';
 
-/// Calls the `weekly-review` Edge Function as the signed-in user (the
-/// SDK sends the session's JWT; the function runs under RLS).
+/// `ai_requests` rows of kind `weekly_review` (RLS: own rows only).
 class SupabaseAiReviewService implements AiReviewService {
   SupabaseAiReviewService(this._client);
 
   final SupabaseClient _client;
-  static const _function = 'weekly-review';
+  static const _table = 'ai_requests';
+  static const _kind = 'weekly_review';
 
   @override
-  Future<AiReviewResult> requestReview() async {
+  Future<AiReviewResult> requestReview(DateTime weekStart) async {
     try {
-      final res = await _client.functions.invoke(_function, body: const <String, Object>{});
-      return parse(res.data);
+      await _client.from(_table).insert({'kind': _kind, 'week_start': Dates.key(weekStart)});
+      return AiReviewResult.queued;
+    } on PostgrestException catch (e) {
+      return outcome(e.code);
     } catch (e) {
-      debugPrint('weekly-review failed: $e');
+      debugPrint('ai_requests insert failed: $e');
       return AiReviewResult.failed;
     }
   }
 
-  /// The function answers `{reviewed: true, ...}` or `{skipped: "..."}`.
-  @visibleForTesting
-  static AiReviewResult parse(Object? data) {
-    if (data is! Map) return AiReviewResult.failed;
-    if (data['reviewed'] == true) return AiReviewResult.written;
-    if (data['skipped'] == 'already reviewed') return AiReviewResult.alreadyReviewed;
-    return AiReviewResult.failed;
+  @override
+  Future<bool> isRequested(DateTime weekStart) async {
+    try {
+      final rows = await _client
+          .from(_table)
+          .select('id')
+          .eq('kind', _kind)
+          .eq('week_start', Dates.key(weekStart))
+          .eq('status', 'pending')
+          .limit(1);
+      return rows.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
   }
+
+  /// A unique violation (23505) means one is already open: same outcome.
+  @visibleForTesting
+  static AiReviewResult outcome(String? code) =>
+      code == '23505' ? AiReviewResult.queued : AiReviewResult.failed;
 }

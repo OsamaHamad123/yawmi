@@ -17,24 +17,33 @@ class AskClaudeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.ds;
     final working = status == AiReviewStatus.working;
+    final requested = status == AiReviewStatus.requested;
     final failed = status == AiReviewStatus.failed;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DsButton(
           key: const ValueKey('ask-claude'),
-          label: working ? WeekStrings.askClaudeWorking : WeekStrings.askClaude,
+          label: switch (status) {
+            AiReviewStatus.working => WeekStrings.askClaudeWorking,
+            AiReviewStatus.requested => WeekStrings.askClaudeRequested,
+            _ => WeekStrings.askClaude,
+          },
           icon: DsIcons.sparkle,
           variant: DsButtonVariant.secondary,
           loading: working,
           expand: true,
-          onPressed: working ? null : onAsk,
+          onPressed: working || requested ? null : onAsk,
         ),
         SizedBox(height: ds.space.x2),
         Semantics(
-          liveRegion: failed,
+          liveRegion: failed || requested,
           child: Text(
-            failed ? WeekStrings.askClaudeFailed : WeekStrings.askClaudeHint,
+            failed
+                ? WeekStrings.askClaudeFailed
+                : requested
+                ? WeekStrings.askClaudeRequestedHint
+                : WeekStrings.askClaudeHint,
             textAlign: TextAlign.center,
             style: ds.type.caption.copyWith(color: failed ? ds.colors.error : ds.colors.inkMuted),
           ),

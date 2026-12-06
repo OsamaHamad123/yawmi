@@ -1,16 +1,18 @@
-/// Asks Claude (the `weekly-review` Edge Function) to write this week's
-/// review now, instead of waiting for Friday's scheduled run.
+/// Asks Claude to write this week's review now instead of waiting for
+/// Friday. The request is queued (`ai_requests`) and a Claude Code
+/// scheduled task on the owner's plan writes the review within ~2 hours;
+/// the app never calls the paid API.
 abstract interface class AiReviewService {
-  Future<AiReviewResult> requestReview();
+  Future<AiReviewResult> requestReview(DateTime weekStart);
+
+  /// True while a request for [weekStart] waits to be picked up.
+  Future<bool> isRequested(DateTime weekStart);
 }
 
 enum AiReviewResult {
-  /// A review was written (and maybe a few tasks for next week).
-  written,
+  /// Queued (or already was): the review shows up within a couple of hours.
+  queued,
 
-  /// Claude already reviewed this week: nothing changed.
-  alreadyReviewed,
-
-  /// Offline, or the server/Claude failed. Nothing was written.
+  /// Offline or the server refused. Nothing was queued.
   failed,
 }

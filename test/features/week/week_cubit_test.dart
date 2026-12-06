@@ -340,8 +340,14 @@ void main() {
     WeeklyReview review(String by) =>
         WeeklyReview(userId: 'u', weekStart: start, summary: 's', writtenBy: by);
 
-    test('hidden without the service, before the start, or once Claude reviewed', () async {
+    _Ai idleAi() {
       final ai = _Ai();
+      when(() => ai.isRequested(any())).thenAnswer((_) async => false);
+      return ai;
+    }
+
+    test('hidden without the service, before the start, or once Claude reviewed', () async {
+      final ai = idleAi();
       final noService = build(DateTime(2026, 12, 8));
       await noService.load();
       expect(noService.state.aiReview, AiReviewStatus.hidden);
@@ -365,23 +371,28 @@ void main() {
       expect(done.state.aiReview, AiReviewStatus.hidden);
     });
 
-    test('written: reloads, so the review card replaces the button', () async {
-      final ai = _Ai();
-      when(ai.requestReview).thenAnswer((_) async {
-        when(() => reviews.cached(any())).thenReturn(review('claude'));
-        return AiReviewResult.written;
-      });
+    test('queued: the button turns into "requested" and stops asking', () async {
+      final ai = idleAi();
+      when(() => ai.requestReview(any())).thenAnswer((_) async => AiReviewResult.queued);
       final cubit = build(DateTime(2026, 12, 8), ai: ai);
       await cubit.load();
       await cubit.requestAiReview();
-      expect(cubit.state.review?.writtenBy, 'claude');
-      expect(cubit.state.aiReview, AiReviewStatus.hidden);
-      verify(() => tasks.refreshForWeek(start)).called(2);
+      expect(cubit.state.aiReview, AiReviewStatus.requested);
+      await cubit.requestAiReview();
+      verify(() => ai.requestReview(start)).called(1);
+    });
+
+    test('a request still waiting shows as requested after a load', () async {
+      final ai = _Ai();
+      when(() => ai.isRequested(any())).thenAnswer((_) async => true);
+      final cubit = build(DateTime(2026, 12, 8), ai: ai);
+      await cubit.load();
+      expect(cubit.state.aiReview, AiReviewStatus.requested);
     });
 
     test('failed: keeps the button with the error line', () async {
-      final ai = _Ai();
-      when(ai.requestReview).thenAnswer((_) async => AiReviewResult.failed);
+      final ai = idleAi();
+      when(() => ai.requestReview(any())).thenAnswer((_) async => AiReviewResult.failed);
       final cubit = build(DateTime(2026, 12, 8), ai: ai);
       await cubit.load();
       await cubit.requestAiReview();

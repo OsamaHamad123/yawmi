@@ -88,7 +88,9 @@ abstract final class WeekStrings {
   static const myReviewTitle = 'مراجعتك للأسبوع';
   static const askClaude = 'خلّي Claude يراجع أسبوعك';
   static const askClaudeHint = 'بيقرا أرقام الأسبوع ومراجعتك، وبيقترح مهام لبكرة';
-  static const askClaudeWorking = 'Claude عم يكتب…';
+  static const askClaudeWorking = 'عم نبعت الطلب…';
+  static const askClaudeRequested = 'طلبتها ✓';
+  static const askClaudeRequestedHint = 'Claude بيكتب مراجعتك خلال ساعتين تقريبًا، وبتطلع هون';
   static const askClaudeFailed = 'ما زبطت هلأ. تأكد من النت وجرّب كمان شوي';
   static const reviewSummary = 'الملخص';
   static const reviewWins = 'شو زبط';

@@ -97,7 +97,9 @@ class WeekCubit extends Cubit<WeekState> {
     } catch (_) {
       // Repositories already fall back to cache; nothing else to do.
     }
-    if (!isClosed) emit(_fromCache());
+    if (isClosed) return;
+    emit(_fromCache());
+    await _checkAiRequest();
   }
 
   /// Tap: todo → doing → done (done steps back to doing). UI first, then
@@ -155,19 +157,37 @@ class WeekCubit extends Cubit<WeekState> {
     await _tasks.moveToWeek(task, task.weekStart);
   }
 
-  /// Asks Claude to review this week now; reloads so the review card and
-  /// next week's tasks show at once.
+  /// Queues a review of this week for Claude (written on the owner's plan
+  /// within ~2 hours, then it shows on the next load).
   Future<void> requestAiReview() async {
     final ai = _ai;
-    if (ai == null || state.aiReview == AiReviewStatus.working) return;
-    emit(state.copyWith(aiReview: AiReviewStatus.working));
-    final result = await ai.requestReview();
-    if (isClosed) return;
-    if (result == AiReviewResult.failed) {
-      emit(state.copyWith(aiReview: AiReviewStatus.failed));
+    final pos = state.position;
+    if (ai == null || pos == null) return;
+    if (state.aiReview == AiReviewStatus.working || state.aiReview == AiReviewStatus.requested) {
       return;
     }
-    await load();
+    emit(state.copyWith(aiReview: AiReviewStatus.working));
+    final result = await ai.requestReview(pos.weekStart);
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        aiReview: result == AiReviewResult.queued
+            ? AiReviewStatus.requested
+            : AiReviewStatus.failed,
+      ),
+    );
+  }
+
+  /// After a load: a request still waiting shows as "requested".
+  Future<void> _checkAiRequest() async {
+    final ai = _ai;
+    final pos = state.position;
+    if (ai == null || pos == null || state.aiReview != AiReviewStatus.ready) return;
+    if (await ai.isRequested(pos.weekStart) &&
+        !isClosed &&
+        state.aiReview == AiReviewStatus.ready) {
+      emit(state.copyWith(aiReview: AiReviewStatus.requested));
+    }
   }
 
   WeekPosition _position() =>
