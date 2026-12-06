@@ -60,6 +60,9 @@ class HabitGrid extends StatelessWidget {
   /// of the count ("باقي ١٢ د"). Null = no session.
   final String? focusLive;
 
+  /// From this hour an unlogged wake-up tile asks "at what time?".
+  static const wakeNowUntilHour = 10;
+
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
@@ -95,7 +98,8 @@ class HabitGrid extends StatelessWidget {
     icon: DsIcons.bookOpen,
     activeIcon: DsIconsFill.bookOpen,
     title: TodayStrings.quran,
-    value: arNum(d.quranPages),
+    // A display-size "٠" reads as a stray dot: nothing yet is "—".
+    value: d.quranPages == 0 ? TodayStrings.noTime : arNum(d.quranPages),
     caption: TodayStrings.pagesOfTarget(target),
     done: d.quranPages >= target,
     progress: target > 0 ? d.quranPages / target : null,
@@ -122,7 +126,7 @@ class HabitGrid extends StatelessWidget {
     done: d.gym,
     // A word, not a number: title style (UX audit wave A, a11y).
     textValue: true,
-    highlight: state.gymDay && !d.gym && state.live,
+    // Amber means "now" only; a gym day isn't that by itself.
     onTap: a.onGymTap,
     haptic: DsHaptic.log,
     semanticLabel: TodayStrings.gymSemantics(done: d.gym, gymDay: state.gymDay),
@@ -130,17 +134,21 @@ class HabitGrid extends StatelessWidget {
 
   Widget _wake(DayLog d, HabitActions a) {
     final time = TodayFormat.clock(d.wakeAt);
+    // "صحيت هلأ" fits the morning; later it would log the wrong time, so
+    // the tap asks for it instead.
+    final askTime = time == null && state.live && DateTime.now().hour >= wakeNowUntilHour;
+    final logNow = time == null && state.live && !askTime;
     return DsHabitTile(
       key: const ValueKey('tile-wake'),
       icon: DsIcons.sun,
       activeIcon: DsIconsFill.sun,
       title: TodayStrings.wake,
       value: time ?? TodayStrings.noTime,
-      caption: time == null && state.live ? TodayStrings.tapToLog : null,
+      caption: logNow ? TodayStrings.tapToLog : (askTime ? TodayStrings.wakeAskTime : null),
       done: time != null,
-      onTap: time == null && state.live ? a.onWakeTap : a.onWakeSheet,
+      onTap: logNow ? a.onWakeTap : a.onWakeSheet,
       onLongPress: a.onWakeSheet,
-      haptic: time == null ? DsHaptic.log : DsHaptic.selection,
+      haptic: logNow ? DsHaptic.log : DsHaptic.selection,
       semanticLabel: TodayStrings.timeSemantics(TodayStrings.wake, time),
       semanticActions: {TodayStrings.actionEdit: a.onWakeSheet},
     );
@@ -186,7 +194,7 @@ class HabitGrid extends StatelessWidget {
     icon: DsIcons.target,
     activeIcon: DsIconsFill.target,
     title: TodayStrings.focus,
-    value: focusLive ?? arNum(d.focusSessions),
+    value: focusLive ?? (d.focusSessions == 0 ? TodayStrings.noTime : arNum(d.focusSessions)),
     caption: focusLive == null ? TodayStrings.focusOfTarget(state.focusTarget) : null,
     done: d.focusSessions >= state.focusTarget,
     progress: state.focusTarget > 0 ? d.focusSessions / state.focusTarget : null,

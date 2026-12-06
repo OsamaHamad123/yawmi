@@ -9,7 +9,7 @@
     android:minHeight="40dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/daab_widget_preview_small"
     android:previewLayout="@layout/daab_widget_small"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"

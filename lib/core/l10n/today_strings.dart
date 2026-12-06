@@ -62,9 +62,12 @@ abstract final class TodayStrings {
   static const sleep = 'نمت';
   static const noTime = '—';
   static const gymDone = 'رحت ✓';
-  static const gymToday = 'اليوم!';
+  static const gymToday = 'يوم جيم';
   static const gymRest = 'مش يومه';
   static const tapToLog = 'اضغط تسجّل هلأ';
+
+  /// Late in the day "now" is the wrong answer: ask for the time.
+  static const wakeAskTime = 'صحيت الساعة كم؟';
   static String pagesUnit(int n) => ArNouns.page.unit(n);
   static String pagesOfTarget(int target) => 'من ${arNum(target)} ${ArNouns.page.unit(target)}';
   static String sessionsUnit(int n) => ArNouns.session.unit(n);

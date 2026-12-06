@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Medium widget preview. Drawn as a vector so the widget picker shows the real
+     layout instead of the launcher icon (some launchers ignore
+     previewLayout and only use previewImage). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="40dp"
+    android:viewportWidth="250"
+    android:viewportHeight="40">
+    <path android:pathData="M16.5,0.5 h217 a16,16 0 0 1 16,16 v7 a16,16 0 0 1 -16,16 h-217 a16,16 0 0 1 -16,-16 v-7 a16,16 0 0 1 16,-16 Z" android:fillColor="#FFFFFFFF" android:strokeColor="#FFC9C4B8" android:strokeWidth="1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M217,20 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" android:fillColor="#FF3B3F9E" />
+    <path android:pathData="M223.05,20 l3.465,3.465 l6.4350000000000005,-6.93" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M185,20 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" android:fillColor="#FF3B3F9E" />
+    <path android:pathData="M191.05,20 l3.465,3.465 l6.4350000000000005,-6.93" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M154.5,20 a9.5,9.5 0 1,0 19.0,0 a9.5,9.5 0 1,0 -19.0,0 Z" android:fillColor="#FFEEEBE3" android:strokeColor="#FFE9A23B" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M121,20 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" android:fillColor="#FFEEEBE3" />
+    <path android:pathData="M89,20 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" android:fillColor="#FFEEEBE3" />
+    <path android:pathData="M23,9 h38 a11,11 0 0 1 11,11 v0 a11,11 0 0 1 -11,11 h-38 a11,11 0 0 1 -11,-11 v-0 a11,11 0 0 1 11,-11 Z" android:fillColor="#FFEEEBE3" />
+</vector>
