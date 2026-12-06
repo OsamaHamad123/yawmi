@@ -6,6 +6,7 @@ import '../../features/app_lock/app_lock_injection.dart';
 import '../../features/auth/data/supabase_auth_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/backup/backup_injection.dart';
+import '../../features/catch_up/catch_up_injection.dart';
 import '../../features/comeback/comeback_injection.dart';
 import '../../features/export/export_injection.dart';
 import '../../features/focus/focus_injection.dart';
@@ -19,12 +20,14 @@ import '../../features/notifications/notifications_injection.dart';
 import '../../features/onboarding/onboarding_injection.dart';
 import '../../features/profile/data/supabase_profile_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
+import '../../features/quick_entry/quick_entry_injection.dart';
 import '../../features/quran/quran_injection.dart';
 import '../../features/ramadan/ramadan_injection.dart';
 import '../../features/roadmap/roadmap_injection.dart';
 import '../../features/settings/settings_injection.dart';
 import '../../features/stats/stats_injection.dart';
 import '../../features/today/today_injection.dart';
+import '../../features/wake_detect/wake_detect_injection.dart';
 import '../../features/week/week_injection.dart';
 import '../../features/weekly_log/weekly_log_injection.dart';
 import '../../features/year_heatmap/year_heatmap_injection.dart';
@@ -80,4 +83,9 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerMonthlyReviewFeature(sl);
   registerInsightsFeature(sl);
   registerYearHeatmapFeature(sl);
+  // WS4 (wave C): after today: one-line entry in (+), and the nightly
+  // catch-up (replaces Today's `shutdown` handler for the 21:30 nudge).
+  registerQuickEntryFeature(sl);
+  registerCatchUpFeature(sl);
+  registerWakeDetectFeature(sl);
 }

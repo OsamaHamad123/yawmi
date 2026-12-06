@@ -19,7 +19,11 @@ class TodayNowCard extends StatelessWidget {
     required this.onSleep,
     this.onShutdown,
     this.onShutdownLater,
+    this.onWakeAt,
   });
+
+  /// Confirms a detected wake time ("أيوه، ٦:٤٠"); null hides the guess.
+  final ValueChanged<DateTime>? onWakeAt;
 
   final NowSuggestion suggestion;
   final DateTime now;
@@ -35,6 +39,14 @@ class TodayNowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (suggestion) {
+    NowWake(:final detectedAt?) when onWakeAt != null => DsNowCard(
+      title: WakeDetectStrings.question(TodayFormat.shortTime(detectedAt)),
+      actionLabel: WakeDetectStrings.confirm(TodayFormat.shortTime(detectedAt)),
+      actionIcon: DsIconsBold.check,
+      onAction: () => onWakeAt!(detectedAt),
+      secondaryLabel: WakeDetectStrings.other,
+      onSecondary: onWakeOther,
+    ),
     NowWake() => DsNowCard(
       title: TodayStrings.nowWake,
       actionLabel: TodayStrings.nowWakeCta,

@@ -4,6 +4,9 @@ abstract final class Routes {
   static const onboarding = '/onboarding';
   static const settings = '/settings';
 
+  /// The nightly catch-up card stack (full screen, outside the shell).
+  static const catchUp = '/catch-up';
+
   // Shell tabs (branch order: today, week, money, progress).
   static const today = '/today';
   static const week = '/week';

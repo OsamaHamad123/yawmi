@@ -133,6 +133,7 @@ class _TodayBody extends StatelessWidget {
               onLogPrayer: () => a.logPrayer(context),
               onWake: () => a.wakeNow(context),
               onWakeOther: () => a.openTime(context, sleep: false),
+              onWakeAt: (at) => a.wakeAt(context, at),
               onGym: () => a.logGym(context),
               onSleep: () => a.sleepNow(context),
               onShutdown: () => a.openShutdown(context),

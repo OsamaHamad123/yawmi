@@ -12,10 +12,15 @@ sealed class NowSuggestion extends Equatable {
 }
 
 /// Morning, no wake-up time yet: "صباح الخير. إمتى صحيت؟".
+///
+/// [detectedAt]: the first time the app was opened today after Fajr,
+/// rounded to 5 minutes ("detect, then confirm"): the card asks
+/// "صحيت الساعة X؟" with a one-tap confirm. Null = nothing detected.
 final class NowWake extends NowSuggestion {
-  const NowWake();
+  const NowWake({this.detectedAt});
+  final DateTime? detectedAt;
   @override
-  List<Object?> get props => const [];
+  List<Object?> get props => [detectedAt];
 }
 
 /// A prayer's time is in and it isn't logged: "صلّيت الظهر ✓".
@@ -144,9 +149,14 @@ class NowInputs {
     this.targets = const TodayTargets(),
     this.shutdownDone = true,
     this.mainTask,
+    this.firstOpenAt,
   });
 
   final DateTime now;
+
+  /// First app open of the calendar day at or after Fajr (device-only),
+  /// the wake-up guess. Null = unknown.
+  final DateTime? firstOpenAt;
 
   /// The prayer window containing [now] and whether it is logged.
   final PrayerWindow current;
@@ -182,7 +192,9 @@ abstract final class NowRules {
     final fajr = i.todayTimes[Prayer.fajr];
     final dhuhr = i.todayTimes[Prayer.dhuhr];
     if (!i.wakeLogged && !now.isBefore(fajr) && now.isBefore(dhuhr)) {
-      return const NowWake();
+      return NowWake(
+        detectedAt: detectedWake(i.firstOpenAt, fajr: fajr, now: now),
+      );
     }
 
     final (next, nextAt) = _next(i.current);
@@ -220,6 +232,24 @@ abstract final class NowRules {
       (s) => s != PrayerStatus.due && s != PrayerStatus.missed,
     );
     return NowIdle(next: next, nextAt: nextAt, allDone: allDone);
+  }
+
+  /// The wake-up guess from the first open: only one made today, after
+  /// Fajr and not in the future; rounded to the nearest 5 minutes (never
+  /// before Fajr, never after now).
+  static DateTime? detectedWake(
+    DateTime? firstOpen, {
+    required DateTime fajr,
+    required DateTime now,
+  }) {
+    if (firstOpen == null || firstOpen.isBefore(fajr) || firstOpen.isAfter(now)) return null;
+    if (Dates.key(firstOpen) != Dates.key(now)) return null;
+    final m = firstOpen.hour * 60 + firstOpen.minute;
+    final r = (m + 2) ~/ 5 * 5;
+    var at = DateTime(firstOpen.year, firstOpen.month, firstOpen.day, r ~/ 60, r % 60);
+    if (at.isBefore(fajr)) at = at.add(const Duration(minutes: 5));
+    if (at.isAfter(now)) at = at.subtract(const Duration(minutes: 5));
+    return at;
   }
 
   static (Prayer, DateTime) _next(PrayerWindow w) {
