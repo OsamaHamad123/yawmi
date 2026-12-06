@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/l10n/strings_ar.dart';
 import '../../../../core/models/day_log.dart';
+import '../../../../core/utils/dates.dart';
 import '../../domain/english_check.dart';
 import '../today_state.dart';
 import 'balanced_rows.dart';
@@ -24,6 +25,9 @@ class HabitActions {
     required this.onFocusSheet,
     required this.onEnglishTap,
     this.onTarawihTap,
+    this.onOutreachTap,
+    this.onOutreachMinus,
+    this.onOutreachSheet,
   });
 
   final VoidCallback onQuranTap;
@@ -43,6 +47,11 @@ class HabitActions {
 
   /// Ramadan mode: tarawih yes/no (the tile that replaced the Ramadan card).
   final VoidCallback? onTarawihTap;
+
+  /// Work outreach: +1, −1, and the counter sheet.
+  final VoidCallback? onOutreachTap;
+  final VoidCallback? onOutreachMinus;
+  final VoidCallback? onOutreachSheet;
 }
 
 /// Today's habit tiles: tap = the quick action, long-press = its sheet.
@@ -74,6 +83,7 @@ class HabitGrid extends StatelessWidget {
         switch (t) {
           TodayTile.quran => _quran(d, a),
           TodayTile.tarawih => _tarawih(d, a),
+          TodayTile.outreach => _outreach(d, a),
           TodayTile.gym => _gym(d, a),
           TodayTile.wake => _wake(d, a),
           TodayTile.sleep => _sleep(d, a),
@@ -115,6 +125,28 @@ class HabitGrid extends StatelessWidget {
     },
   );
 
+  Widget _outreach(DayLog d, HabitActions a) {
+    const target = TodayState.outreachTarget;
+    return DsHabitTile(
+      key: const ValueKey('tile-outreach'),
+      icon: DsIcons.briefcase,
+      activeIcon: DsIconsFill.briefcase,
+      title: TodayStrings.outreach,
+      value: d.outreach == 0 ? TodayStrings.noTime : arNum(d.outreach),
+      caption: TodayStrings.outreachOfTarget(target),
+      done: d.outreach >= target,
+      progress: d.outreach / target,
+      onTap: a.onOutreachTap,
+      onLongPress: a.onOutreachSheet,
+      semanticLabel: TodayStrings.outreachSemantics(d.outreach, target),
+      semanticHint: TodayStrings.hintAddOutreach,
+      semanticActions: {
+        TodayStrings.actionDecrease: ?a.onOutreachMinus,
+        TodayStrings.actionEdit: ?a.onOutreachSheet,
+      },
+    );
+  }
+
   Widget _gym(DayLog d, HabitActions a) => DsHabitTile(
     key: const ValueKey('tile-gym'),
     icon: DsIcons.barbell,
@@ -144,7 +176,9 @@ class HabitGrid extends StatelessWidget {
       activeIcon: DsIconsFill.sun,
       title: TodayStrings.wake,
       value: time ?? TodayStrings.noTime,
-      caption: logNow ? TodayStrings.tapToLog : (askTime ? TodayStrings.wakeAskTime : null),
+      caption: logNow
+          ? TodayStrings.tapToLog
+          : (askTime ? TodayStrings.wakeAskTime : (_afterNine(d) ? TodayStrings.wakeGoal : null)),
       done: time != null,
       onTap: logNow ? a.onWakeTap : a.onWakeSheet,
       onLongPress: a.onWakeSheet,
@@ -152,6 +186,13 @@ class HabitGrid extends StatelessWidget {
       semanticLabel: TodayStrings.timeSemantics(TodayStrings.wake, time),
       semanticActions: {TodayStrings.actionEdit: a.onWakeSheet},
     );
+  }
+
+  /// Plan v3 fixes the wake-up at 09:00: a later time shows the goal,
+  /// quietly (still logged, still "done").
+  static bool _afterNine(DayLog d) {
+    final t = Dates.parseTime(d.wakeAt);
+    return t != null && t.hour * 60 + t.minute > 9 * 60 && t.hour < 15;
   }
 
   Widget _sleep(DayLog d, HabitActions a) {

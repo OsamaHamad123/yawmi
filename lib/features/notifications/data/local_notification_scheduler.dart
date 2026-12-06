@@ -25,6 +25,11 @@ import '../../today/data/local_shutdown_log.dart';
 import '../../today/domain/day_ritual.dart';
 import '../../today/domain/now_suggestion.dart';
 import '../../week/domain/open_tasks_counter.dart';
+import '../../work_hours/data/local_work_timer_store.dart';
+import '../../work_hours/data/supabase_work_hours_repository.dart';
+import '../../work_hours/domain/work_client.dart';
+import '../../work_hours/domain/work_session.dart';
+import '../../work_hours/domain/work_summary.dart';
 import '../background/notifications_background.dart';
 import '../domain/exact_alarm_access.dart';
 import '../domain/notification_ids.dart';
@@ -378,6 +383,12 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
       suhoorBefore: ramadan.suhoorReminder ? Duration(minutes: ramadan.suhoorMinutes) : null,
       claudeMainTask: (day) => cachedClaudeMainTask(_store, day),
       mainTaskSlot: LocalMainTaskSlot(_store).slotOn,
+      unloggedClient: (day) => WorkSummary.unloggedClient(
+        _store.values(SupabaseWorkHoursRepository.clientsTable).map(WorkClient.fromJson).toList(),
+        _store.values(SupabaseWorkHoursRepository.sessionsTable).map(WorkSession.fromJson).toList(),
+        day: day,
+        timerRunning: LocalWorkTimerStore(_store).read() != null,
+      ),
     );
   }
 

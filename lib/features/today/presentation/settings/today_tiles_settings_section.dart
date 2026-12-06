@@ -34,6 +34,7 @@ class TodayTilesRows extends StatelessWidget {
 
   static String title(TodayTileKind k) => switch (k) {
     TodayTileKind.quran => TodayStrings.quran,
+    TodayTileKind.outreach => TodayStrings.outreach,
     TodayTileKind.gym => TodayStrings.gym,
     TodayTileKind.wakeSleep => TodayStrings.wakeSleepTile,
     TodayTileKind.focus => TodayStrings.focus,
@@ -42,6 +43,7 @@ class TodayTilesRows extends StatelessWidget {
 
   static IconData icon(TodayTileKind k) => switch (k) {
     TodayTileKind.quran => DsIcons.bookOpen,
+    TodayTileKind.outreach => DsIcons.briefcase,
     TodayTileKind.gym => DsIcons.barbell,
     TodayTileKind.wakeSleep => DsIcons.sun,
     TodayTileKind.focus => DsIcons.target,

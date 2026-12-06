@@ -1,0 +1,34 @@
+import 'work_client.dart';
+import 'work_session.dart';
+
+/// Clients and their logged hours. Small lists: cached whole on the device
+/// and pulled whole from the server, like receivables.
+abstract interface class WorkHoursRepository {
+  String get userId;
+
+  /// Fires after the cached clients or sessions change. Bursty.
+  Stream<void> get changes;
+
+  List<WorkClient> cachedClients();
+
+  List<WorkSession> cachedSessions();
+
+  /// Keeps the cache when offline or before the migration is applied.
+  Future<void> refresh();
+
+  Future<void> saveClient(WorkClient client);
+
+  Future<void> saveSession(WorkSession session);
+
+  Future<void> deleteSession(String id);
+}
+
+/// The one running timer, device-only (a phone thing, like the focus
+/// timer): which client and since when.
+abstract interface class WorkTimerStore {
+  ({String clientId, DateTime startedAt})? read();
+
+  Future<void> start(String clientId, DateTime at);
+
+  Future<void> clear();
+}

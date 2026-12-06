@@ -32,6 +32,7 @@ import '../../features/today/today_injection.dart';
 import '../../features/wake_detect/wake_detect_injection.dart';
 import '../../features/week/week_injection.dart';
 import '../../features/weekly_log/weekly_log_injection.dart';
+import '../../features/work_hours/work_hours_injection.dart';
 import '../../features/year_heatmap/year_heatmap_injection.dart';
 import '../prayer/prayer_times_service.dart';
 import '../program/areas_repository.dart';
@@ -64,6 +65,7 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerWeeklyLogFeature(sl);
   registerRoadmapFeature(sl);
   registerMoneyFeature(sl);
+  registerWorkHoursFeature(sl);
   registerStatsFeature(sl);
   registerQuranFeature(sl); // after stats: reads its cached days
   registerSettingsFeature(sl);

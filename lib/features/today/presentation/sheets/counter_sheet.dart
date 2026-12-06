@@ -11,7 +11,8 @@ import '../today_state.dart';
 /// What a counter sheet edits.
 enum CounterKind {
   quran(TodayStrings.quranSheetTitle, TodayStrings.quran, [1, 2, 5, 10], 1),
-  focus(TodayStrings.focusSheetTitle, TodayStrings.focus, [1, 2, 3, 4], 1);
+  focus(TodayStrings.focusSheetTitle, TodayStrings.focus, [1, 2, 3, 4], 1),
+  outreach(TodayStrings.outreachSheetTitle, TodayStrings.outreach, [1, 2, 3], 1);
 
   const CounterKind(this.title, this.label, this.jumps, this.step);
   final String title;
@@ -22,11 +23,13 @@ enum CounterKind {
   int valueOf(DayLog d) => switch (this) {
     quran => d.quranPages,
     focus => d.focusSessions,
+    outreach => d.outreach,
   };
 
   String unit(int n) => switch (this) {
     quran => TodayStrings.pagesUnit(n),
     focus => TodayStrings.sessionsUnit(n),
+    outreach => TodayStrings.outreachUnit,
   };
 }
 
@@ -51,6 +54,7 @@ class CounterSheet extends StatelessWidget {
   void _set(TodayCubit cubit, int value) => switch (kind) {
     CounterKind.quran => cubit.setQuran(value),
     CounterKind.focus => cubit.setFocus(value),
+    CounterKind.outreach => cubit.setOutreach(value),
   };
 
   @override

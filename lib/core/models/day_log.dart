@@ -64,6 +64,11 @@ abstract class DayLog with _$DayLog {
     /// through [mode].
     String? dayMode,
 
+    /// Proposals, messages and follow-ups sent for work that day (plan v3:
+    /// "تواصلات اليوم X/3"). Column from migration 20261213000100; synced
+    /// like [latePrayers].
+    @Default(0) int outreach,
+
     /// Set by a DB trigger; never sent.
     @JsonKey(includeToJson: false) DateTime? updatedAt,
   }) = _DayLog;
@@ -91,6 +96,9 @@ abstract class DayLog with _$DayLog {
   /// Column name of [dayMode] (migration 20261210000100).
   static const dayModeColumn = 'day_mode';
 
+  /// Column name of [outreach] (migration 20261213000100).
+  static const outreachColumn = 'outreach';
+
   /// Columns added after the init schema whose migration may not be applied
   /// on the server yet. Each one is synced in its own upsert tagged
   /// `requiresColumn`, so a missing column parks that op instead of
@@ -103,6 +111,7 @@ abstract class DayLog with _$DayLog {
     energyColumn,
     tarawihColumn,
     dayModeColumn,
+    outreachColumn,
   ];
 
   /// Max length of [mainTask] (the DB checks 200; the UI stays well below).

@@ -381,6 +381,9 @@ class TodayCubit extends Cubit<TodayState> {
     final tiles = [
       if (prefs.shows(TodayTileKind.quran, auto: true)) TodayTile.quran,
       if (ramadan) TodayTile.tarawih,
+      // Opt-in tile (settings); by default outreach lives on the work strip,
+      // which keeps the daily actions above the fold on a 6" phone.
+      if (prefs.shows(TodayTileKind.outreach, auto: false)) TodayTile.outreach,
       if (prefs.shows(TodayTileKind.gym, auto: true)) TodayTile.gym,
       if (sleepWake != TileVisibility.hidden) ...[
         if (both || slot != SleepWakeSlot.sleep) TodayTile.wake,
@@ -609,6 +612,17 @@ class TodayCubit extends Cubit<TodayState> {
       _edit(on, (d) => d.copyWith(focusSessions: math.max(0, d.focusSessions + delta)));
 
   Future<void> incrementFocus() => addFocus(1);
+
+  /// Work outreach sent today (proposals, messages, follow-ups; plan v3).
+  Future<void> setOutreach(int count, {DateTime? on}) =>
+      _edit(on, (d) => d.copyWith(outreach: count.clamp(0, 99)));
+
+  Future<void> incrementOutreach() => setOutreach(state.day.outreach + 1);
+
+  Future<void> decrementOutreach() async {
+    if (state.day.outreach <= 0) return;
+    await setOutreach(state.day.outreach - 1);
+  }
 
   Future<void> decrementFocus() async {
     if (state.day.focusSessions <= 0) return;

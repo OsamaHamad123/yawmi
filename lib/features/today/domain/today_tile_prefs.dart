@@ -4,7 +4,7 @@ import '../../../core/storage/local_store.dart';
 
 /// The habit tiles a user can show / hide on Today (custom habits and the
 /// Ramadan tarawih tile have their own switches).
-enum TodayTileKind { quran, gym, wakeSleep, focus, english }
+enum TodayTileKind { quran, outreach, gym, wakeSleep, focus, english }
 
 /// How one tile decides to show.
 enum TileVisibility {

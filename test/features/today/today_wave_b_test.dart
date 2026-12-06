@@ -42,6 +42,23 @@ void main() {
     ramadanPrefs: ramadan == null ? null : () => ramadan,
   );
 
+  test('outreach: +1, −1 never below 0, the sheet sets it; opt-in tile', () async {
+    final c = cubitFor(
+      TodayFixture(),
+      tiles: const TodayTilePrefs({TodayTileKind.outreach: TileVisibility.always}),
+    );
+    await c.load();
+    expect(c.state.tiles, contains(TodayTile.outreach));
+    await c.decrementOutreach();
+    expect(c.state.day.outreach, 0);
+    await c.incrementOutreach();
+    await c.incrementOutreach();
+    expect(c.state.day.outreach, 2);
+    await c.setOutreach(5);
+    expect(c.state.day.outreach, 5);
+    await c.close();
+  });
+
   group('tiles', () {
     test('auto: Quran, gym, the wake tile (focus/English inactive in phase 1)', () async {
       final c = cubitFor(TodayFixture());

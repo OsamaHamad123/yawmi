@@ -114,7 +114,8 @@ class SupabaseDayRepository implements DayRepository {
     }
   }
 
-  static bool _isDefault(Object? v) => v == null || v == false || (v is List && v.isEmpty);
+  static bool _isDefault(Object? v) =>
+      v == null || v == false || v == 0 || (v is List && v.isEmpty);
 
   Future<void> _upsertGated(Map<String, dynamic> keys, String column, Object? value) => _sync
       .upsert(_table, {...keys, column: value}, onConflict: 'user_id,date', requiresColumn: column);

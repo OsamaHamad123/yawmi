@@ -16,7 +16,7 @@ import '../domain/prayer_status.dart';
 enum SleepWakeSlot { wake, sleep, both }
 
 /// One habit tile on Today, in display order (see [TodayState.tiles]).
-enum TodayTile { quran, tarawih, gym, wake, sleep, focus, english }
+enum TodayTile { quran, tarawih, outreach, gym, wake, sleep, focus, english }
 
 class TodayState extends Equatable {
   const TodayState({
@@ -106,6 +106,9 @@ class TodayState extends Equatable {
   /// The Today budget (UX audit wave B): at most this many tiles on the
   /// live day.
   static const maxLiveTiles = 6;
+
+  /// Plan v3: "تواصلات اليوم X/3".
+  static const outreachTarget = 3;
 
   /// What kind of day [date] is (normal / light / travel / sick / off).
   DayMode get dayMode => day.mode;

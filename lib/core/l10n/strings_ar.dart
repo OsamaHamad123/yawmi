@@ -31,6 +31,7 @@ export 'wake_detect_strings.dart';
 export 'week_plan_strings.dart';
 export 'week_strings.dart';
 export 'weekly_log_strings.dart';
+export 'work_strings.dart';
 
 abstract final class S {
   static const appName = 'دأب';

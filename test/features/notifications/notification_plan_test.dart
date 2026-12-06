@@ -33,6 +33,7 @@ List<PlannedNotification> _plan({
   bool Function(DateTime)? isRamadan,
   String? Function(DateTime)? claudeMainTask,
   MainTaskSlot? Function(DateTime)? mainTaskSlot,
+  String? Function(DateTime)? unloggedClient,
 }) => NotificationPlanner.plan(
   NotificationPlanInput(
     now: now,
@@ -44,6 +45,7 @@ List<PlannedNotification> _plan({
     isRamadan: isRamadan ?? (_) => false,
     claudeMainTask: claudeMainTask ?? (_) => null,
     mainTaskSlot: mainTaskSlot ?? (_) => null,
+    unloggedClient: unloggedClient ?? (_) => null,
   ),
 );
 
@@ -218,6 +220,23 @@ void main() {
       // Later days are unknown yet: generic, still scheduled.
       final tomorrow = _byId(done, NotificationIds.logReminder(DateTime(2026, 12, 6)));
       expect(tomorrow.body, 'دقيقة وحدة: صلاة، قرآن، وبطاقة بكرة');
+    });
+
+    test('a client with no hours today: asked, even when nothing else is missing', () {
+      final full = day(allPrayers: true, quran: 2);
+      final plan = _plan(
+        now: now,
+        dayLog: (_) => full,
+        shutdownDone: (_) => true,
+        unloggedClient: (_) => 'Acme',
+      );
+      expect(_byId(plan, NotificationIds.logReminder(sat)).body, 'اشتغلت على Acme اليوم؟');
+
+      final both = _plan(now: now, dayLog: (_) => full, unloggedClient: (_) => 'Acme');
+      expect(
+        _byId(both, NotificationIds.logReminder(sat)).body,
+        'ناقص: بطاقة بكرة\nاشتغلت على Acme اليوم؟',
+      );
     });
 
     test('a sick / off day gets no nudge; a light day still does', () {

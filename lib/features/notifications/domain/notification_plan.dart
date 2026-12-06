@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../core/l10n/notifications_strings.dart';
 import '../../../core/l10n/ramadan_strings.dart';
+import '../../../core/l10n/work_strings.dart';
 import '../../../core/models/day_log.dart';
 import '../../../core/prayer/prayer_times_service.dart';
 import '../../../core/utils/dates.dart';
@@ -84,6 +85,7 @@ class NotificationPlanInput {
     this.suhoorBefore,
     this.claudeMainTask = _none,
     this.mainTaskSlot = _noSlot,
+    this.unloggedClient = _none,
   });
 
   static MainTaskSlot? _noSlot(DateTime _) => null;
@@ -128,6 +130,10 @@ class NotificationPlanInput {
   /// When the day's main task gets done (the ritual's "إمتى؟"): a reminder
   /// fires then.
   final MainTaskSlot? Function(DateTime day) mainTaskSlot;
+
+  /// A client with no hours logged that day (plan v3): the nudge asks
+  /// "اشتغلت على X اليوم؟". Null = nothing to ask.
+  final String? Function(DateTime day) unloggedClient;
 }
 
 /// Builds the full schedule. Only future times are returned.
@@ -279,7 +285,11 @@ abstract final class NotificationPlanner {
       body = NotificationsStrings.logBody;
     } else {
       final missing = missingAt(input, day, at, log);
-      if (missing.isEmpty) return null;
+      final work = switch (input.unloggedClient(day)) {
+        final client? => WorkStrings.nudgeLine(client),
+        null => null,
+      };
+      if (missing.isEmpty && work == null) return null;
       final due = duePrayers(input, day, at, log);
       // PrayedLatest logs the latest due prayer that isn't logged yet.
       prayed = due.isEmpty ? null : due.last;
@@ -292,9 +302,11 @@ abstract final class NotificationPlanner {
           : NotificationsStrings.logTitlePartial;
       // A prayer or the Quran still open (not just the Tomorrow card).
       final core = due.isNotEmpty || log.quranPages == 0;
-      body = core
-          ? '${NotificationsStrings.missing(missing)}\n${NotificationsStrings.minimumDayLine}'
-          : NotificationsStrings.missing(missing);
+      body = [
+        if (missing.isNotEmpty) NotificationsStrings.missing(missing),
+        ?work,
+        if (core) NotificationsStrings.minimumDayLine,
+      ].join('\n');
     }
     return PlannedNotification(
       id: NotificationIds.logReminder(day),

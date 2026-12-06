@@ -34,7 +34,10 @@ mixin _$DayLog {
  bool get tarawih;/// What kind of day this is (`DayMode.name`; null = normal). Column
 /// from migration 20261210000100; synced like [latePrayers]. Read it
 /// through [mode].
- String? get dayMode;/// Set by a DB trigger; never sent.
+ String? get dayMode;/// Proposals, messages and follow-ups sent for work that day (plan v3:
+/// "تواصلات اليوم X/3"). Column from migration 20261213000100; synced
+/// like [latePrayers].
+ int get outreach;/// Set by a DB trigger; never sent.
 @JsonKey(includeToJson: false) DateTime? get updatedAt;
 /// Create a copy of DayLog
 /// with the given fields replaced by the non-null parameter values.
@@ -48,16 +51,16 @@ $DayLogCopyWith<DayLog> get copyWith => _$DayLogCopyWithImpl<DayLog>(this as Day
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayLog&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.fajr, fajr) || other.fajr == fajr)&&(identical(other.dhuhr, dhuhr) || other.dhuhr == dhuhr)&&(identical(other.asr, asr) || other.asr == asr)&&(identical(other.maghrib, maghrib) || other.maghrib == maghrib)&&(identical(other.isha, isha) || other.isha == isha)&&(identical(other.quranPages, quranPages) || other.quranPages == quranPages)&&(identical(other.gym, gym) || other.gym == gym)&&(identical(other.sleepAt, sleepAt) || other.sleepAt == sleepAt)&&(identical(other.wakeAt, wakeAt) || other.wakeAt == wakeAt)&&(identical(other.focusSessions, focusSessions) || other.focusSessions == focusSessions)&&(identical(other.englishMinutes, englishMinutes) || other.englishMinutes == englishMinutes)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.latePrayers, latePrayers)&&const DeepCollectionEquality().equals(other.englishChecks, englishChecks)&&(identical(other.mainTask, mainTask) || other.mainTask == mainTask)&&(identical(other.mainTaskDone, mainTaskDone) || other.mainTaskDone == mainTaskDone)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.tarawih, tarawih) || other.tarawih == tarawih)&&(identical(other.dayMode, dayMode) || other.dayMode == dayMode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayLog&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.fajr, fajr) || other.fajr == fajr)&&(identical(other.dhuhr, dhuhr) || other.dhuhr == dhuhr)&&(identical(other.asr, asr) || other.asr == asr)&&(identical(other.maghrib, maghrib) || other.maghrib == maghrib)&&(identical(other.isha, isha) || other.isha == isha)&&(identical(other.quranPages, quranPages) || other.quranPages == quranPages)&&(identical(other.gym, gym) || other.gym == gym)&&(identical(other.sleepAt, sleepAt) || other.sleepAt == sleepAt)&&(identical(other.wakeAt, wakeAt) || other.wakeAt == wakeAt)&&(identical(other.focusSessions, focusSessions) || other.focusSessions == focusSessions)&&(identical(other.englishMinutes, englishMinutes) || other.englishMinutes == englishMinutes)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.latePrayers, latePrayers)&&const DeepCollectionEquality().equals(other.englishChecks, englishChecks)&&(identical(other.mainTask, mainTask) || other.mainTask == mainTask)&&(identical(other.mainTaskDone, mainTaskDone) || other.mainTaskDone == mainTaskDone)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.tarawih, tarawih) || other.tarawih == tarawih)&&(identical(other.dayMode, dayMode) || other.dayMode == dayMode)&&(identical(other.outreach, outreach) || other.outreach == outreach)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,userId,date,fajr,dhuhr,asr,maghrib,isha,quranPages,gym,sleepAt,wakeAt,focusSessions,englishMinutes,note,const DeepCollectionEquality().hash(latePrayers),const DeepCollectionEquality().hash(englishChecks),mainTask,mainTaskDone,energy,tarawih,dayMode,updatedAt]);
+int get hashCode => Object.hashAll([runtimeType,userId,date,fajr,dhuhr,asr,maghrib,isha,quranPages,gym,sleepAt,wakeAt,focusSessions,englishMinutes,note,const DeepCollectionEquality().hash(latePrayers),const DeepCollectionEquality().hash(englishChecks),mainTask,mainTaskDone,energy,tarawih,dayMode,outreach,updatedAt]);
 
 @override
 String toString() {
-  return 'DayLog(userId: $userId, date: $date, fajr: $fajr, dhuhr: $dhuhr, asr: $asr, maghrib: $maghrib, isha: $isha, quranPages: $quranPages, gym: $gym, sleepAt: $sleepAt, wakeAt: $wakeAt, focusSessions: $focusSessions, englishMinutes: $englishMinutes, note: $note, latePrayers: $latePrayers, englishChecks: $englishChecks, mainTask: $mainTask, mainTaskDone: $mainTaskDone, energy: $energy, tarawih: $tarawih, dayMode: $dayMode, updatedAt: $updatedAt)';
+  return 'DayLog(userId: $userId, date: $date, fajr: $fajr, dhuhr: $dhuhr, asr: $asr, maghrib: $maghrib, isha: $isha, quranPages: $quranPages, gym: $gym, sleepAt: $sleepAt, wakeAt: $wakeAt, focusSessions: $focusSessions, englishMinutes: $englishMinutes, note: $note, latePrayers: $latePrayers, englishChecks: $englishChecks, mainTask: $mainTask, mainTaskDone: $mainTaskDone, energy: $energy, tarawih: $tarawih, dayMode: $dayMode, outreach: $outreach, updatedAt: $updatedAt)';
 }
 
 
@@ -68,7 +71,7 @@ abstract mixin class $DayLogCopyWith<$Res>  {
   factory $DayLogCopyWith(DayLog value, $Res Function(DayLog) _then) = _$DayLogCopyWithImpl;
 @useResult
 $Res call({
- String userId,@DateOnlyConverter() DateTime date, bool fajr, bool dhuhr, bool asr, bool maghrib, bool isha, int quranPages, bool gym, String? sleepAt, String? wakeAt, int focusSessions, int englishMinutes, String? note, List<String> latePrayers, List<String> englishChecks, String? mainTask, bool mainTaskDone, int? energy, bool tarawih, String? dayMode,@JsonKey(includeToJson: false) DateTime? updatedAt
+ String userId,@DateOnlyConverter() DateTime date, bool fajr, bool dhuhr, bool asr, bool maghrib, bool isha, int quranPages, bool gym, String? sleepAt, String? wakeAt, int focusSessions, int englishMinutes, String? note, List<String> latePrayers, List<String> englishChecks, String? mainTask, bool mainTaskDone, int? energy, bool tarawih, String? dayMode, int outreach,@JsonKey(includeToJson: false) DateTime? updatedAt
 });
 
 
@@ -85,7 +88,7 @@ class _$DayLogCopyWithImpl<$Res>
 
 /// Create a copy of DayLog
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? date = null,Object? fajr = null,Object? dhuhr = null,Object? asr = null,Object? maghrib = null,Object? isha = null,Object? quranPages = null,Object? gym = null,Object? sleepAt = freezed,Object? wakeAt = freezed,Object? focusSessions = null,Object? englishMinutes = null,Object? note = freezed,Object? latePrayers = null,Object? englishChecks = null,Object? mainTask = freezed,Object? mainTaskDone = null,Object? energy = freezed,Object? tarawih = null,Object? dayMode = freezed,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? date = null,Object? fajr = null,Object? dhuhr = null,Object? asr = null,Object? maghrib = null,Object? isha = null,Object? quranPages = null,Object? gym = null,Object? sleepAt = freezed,Object? wakeAt = freezed,Object? focusSessions = null,Object? englishMinutes = null,Object? note = freezed,Object? latePrayers = null,Object? englishChecks = null,Object? mainTask = freezed,Object? mainTaskDone = null,Object? energy = freezed,Object? tarawih = null,Object? dayMode = freezed,Object? outreach = null,Object? updatedAt = freezed,}) {
   return _then(_self.copyWith(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
@@ -108,7 +111,8 @@ as String?,mainTaskDone: null == mainTaskDone ? _self.mainTaskDone : mainTaskDon
 as bool,energy: freezed == energy ? _self.energy : energy // ignore: cast_nullable_to_non_nullable
 as int?,tarawih: null == tarawih ? _self.tarawih : tarawih // ignore: cast_nullable_to_non_nullable
 as bool,dayMode: freezed == dayMode ? _self.dayMode : dayMode // ignore: cast_nullable_to_non_nullable
-as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,outreach: null == outreach ? _self.outreach : outreach // ignore: cast_nullable_to_non_nullable
+as int,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -194,10 +198,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId, @DateOnlyConverter()  DateTime date,  bool fajr,  bool dhuhr,  bool asr,  bool maghrib,  bool isha,  int quranPages,  bool gym,  String? sleepAt,  String? wakeAt,  int focusSessions,  int englishMinutes,  String? note,  List<String> latePrayers,  List<String> englishChecks,  String? mainTask,  bool mainTaskDone,  int? energy,  bool tarawih,  String? dayMode, @JsonKey(includeToJson: false)  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId, @DateOnlyConverter()  DateTime date,  bool fajr,  bool dhuhr,  bool asr,  bool maghrib,  bool isha,  int quranPages,  bool gym,  String? sleepAt,  String? wakeAt,  int focusSessions,  int englishMinutes,  String? note,  List<String> latePrayers,  List<String> englishChecks,  String? mainTask,  bool mainTaskDone,  int? energy,  bool tarawih,  String? dayMode,  int outreach, @JsonKey(includeToJson: false)  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DayLog() when $default != null:
-return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.maghrib,_that.isha,_that.quranPages,_that.gym,_that.sleepAt,_that.wakeAt,_that.focusSessions,_that.englishMinutes,_that.note,_that.latePrayers,_that.englishChecks,_that.mainTask,_that.mainTaskDone,_that.energy,_that.tarawih,_that.dayMode,_that.updatedAt);case _:
+return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.maghrib,_that.isha,_that.quranPages,_that.gym,_that.sleepAt,_that.wakeAt,_that.focusSessions,_that.englishMinutes,_that.note,_that.latePrayers,_that.englishChecks,_that.mainTask,_that.mainTaskDone,_that.energy,_that.tarawih,_that.dayMode,_that.outreach,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -215,10 +219,10 @@ return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.m
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId, @DateOnlyConverter()  DateTime date,  bool fajr,  bool dhuhr,  bool asr,  bool maghrib,  bool isha,  int quranPages,  bool gym,  String? sleepAt,  String? wakeAt,  int focusSessions,  int englishMinutes,  String? note,  List<String> latePrayers,  List<String> englishChecks,  String? mainTask,  bool mainTaskDone,  int? energy,  bool tarawih,  String? dayMode, @JsonKey(includeToJson: false)  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId, @DateOnlyConverter()  DateTime date,  bool fajr,  bool dhuhr,  bool asr,  bool maghrib,  bool isha,  int quranPages,  bool gym,  String? sleepAt,  String? wakeAt,  int focusSessions,  int englishMinutes,  String? note,  List<String> latePrayers,  List<String> englishChecks,  String? mainTask,  bool mainTaskDone,  int? energy,  bool tarawih,  String? dayMode,  int outreach, @JsonKey(includeToJson: false)  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _DayLog():
-return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.maghrib,_that.isha,_that.quranPages,_that.gym,_that.sleepAt,_that.wakeAt,_that.focusSessions,_that.englishMinutes,_that.note,_that.latePrayers,_that.englishChecks,_that.mainTask,_that.mainTaskDone,_that.energy,_that.tarawih,_that.dayMode,_that.updatedAt);case _:
+return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.maghrib,_that.isha,_that.quranPages,_that.gym,_that.sleepAt,_that.wakeAt,_that.focusSessions,_that.englishMinutes,_that.note,_that.latePrayers,_that.englishChecks,_that.mainTask,_that.mainTaskDone,_that.energy,_that.tarawih,_that.dayMode,_that.outreach,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -235,10 +239,10 @@ return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.m
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId, @DateOnlyConverter()  DateTime date,  bool fajr,  bool dhuhr,  bool asr,  bool maghrib,  bool isha,  int quranPages,  bool gym,  String? sleepAt,  String? wakeAt,  int focusSessions,  int englishMinutes,  String? note,  List<String> latePrayers,  List<String> englishChecks,  String? mainTask,  bool mainTaskDone,  int? energy,  bool tarawih,  String? dayMode, @JsonKey(includeToJson: false)  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId, @DateOnlyConverter()  DateTime date,  bool fajr,  bool dhuhr,  bool asr,  bool maghrib,  bool isha,  int quranPages,  bool gym,  String? sleepAt,  String? wakeAt,  int focusSessions,  int englishMinutes,  String? note,  List<String> latePrayers,  List<String> englishChecks,  String? mainTask,  bool mainTaskDone,  int? energy,  bool tarawih,  String? dayMode,  int outreach, @JsonKey(includeToJson: false)  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _DayLog() when $default != null:
-return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.maghrib,_that.isha,_that.quranPages,_that.gym,_that.sleepAt,_that.wakeAt,_that.focusSessions,_that.englishMinutes,_that.note,_that.latePrayers,_that.englishChecks,_that.mainTask,_that.mainTaskDone,_that.energy,_that.tarawih,_that.dayMode,_that.updatedAt);case _:
+return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.maghrib,_that.isha,_that.quranPages,_that.gym,_that.sleepAt,_that.wakeAt,_that.focusSessions,_that.englishMinutes,_that.note,_that.latePrayers,_that.englishChecks,_that.mainTask,_that.mainTaskDone,_that.energy,_that.tarawih,_that.dayMode,_that.outreach,_that.updatedAt);case _:
   return null;
 
 }
@@ -250,7 +254,7 @@ return $default(_that.userId,_that.date,_that.fajr,_that.dhuhr,_that.asr,_that.m
 @JsonSerializable()
 
 class _DayLog extends DayLog {
-  const _DayLog({required this.userId, @DateOnlyConverter() required this.date, this.fajr = false, this.dhuhr = false, this.asr = false, this.maghrib = false, this.isha = false, this.quranPages = 0, this.gym = false, this.sleepAt, this.wakeAt, this.focusSessions = 0, this.englishMinutes = 0, this.note, this.latePrayers = const <String>[], this.englishChecks = const <String>[], this.mainTask, this.mainTaskDone = false, this.energy, this.tarawih = false, this.dayMode, @JsonKey(includeToJson: false) this.updatedAt}): super._();
+  const _DayLog({required this.userId, @DateOnlyConverter() required this.date, this.fajr = false, this.dhuhr = false, this.asr = false, this.maghrib = false, this.isha = false, this.quranPages = 0, this.gym = false, this.sleepAt, this.wakeAt, this.focusSessions = 0, this.englishMinutes = 0, this.note, this.latePrayers = const <String>[], this.englishChecks = const <String>[], this.mainTask, this.mainTaskDone = false, this.energy, this.tarawih = false, this.dayMode, this.outreach = 0, @JsonKey(includeToJson: false) this.updatedAt}): super._();
   factory _DayLog.fromJson(Map<String, dynamic> json) => _$DayLogFromJson(json);
 
 @override final  String userId;
@@ -293,6 +297,10 @@ class _DayLog extends DayLog {
 /// from migration 20261210000100; synced like [latePrayers]. Read it
 /// through [mode].
 @override final  String? dayMode;
+/// Proposals, messages and follow-ups sent for work that day (plan v3:
+/// "تواصلات اليوم X/3"). Column from migration 20261213000100; synced
+/// like [latePrayers].
+@override@JsonKey() final  int outreach;
 /// Set by a DB trigger; never sent.
 @override@JsonKey(includeToJson: false) final  DateTime? updatedAt;
 
@@ -309,16 +317,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayLog&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.fajr, fajr) || other.fajr == fajr)&&(identical(other.dhuhr, dhuhr) || other.dhuhr == dhuhr)&&(identical(other.asr, asr) || other.asr == asr)&&(identical(other.maghrib, maghrib) || other.maghrib == maghrib)&&(identical(other.isha, isha) || other.isha == isha)&&(identical(other.quranPages, quranPages) || other.quranPages == quranPages)&&(identical(other.gym, gym) || other.gym == gym)&&(identical(other.sleepAt, sleepAt) || other.sleepAt == sleepAt)&&(identical(other.wakeAt, wakeAt) || other.wakeAt == wakeAt)&&(identical(other.focusSessions, focusSessions) || other.focusSessions == focusSessions)&&(identical(other.englishMinutes, englishMinutes) || other.englishMinutes == englishMinutes)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.latePrayers, latePrayers)&&const DeepCollectionEquality().equals(other.englishChecks, englishChecks)&&(identical(other.mainTask, mainTask) || other.mainTask == mainTask)&&(identical(other.mainTaskDone, mainTaskDone) || other.mainTaskDone == mainTaskDone)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.tarawih, tarawih) || other.tarawih == tarawih)&&(identical(other.dayMode, dayMode) || other.dayMode == dayMode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayLog&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.date, date) || other.date == date)&&(identical(other.fajr, fajr) || other.fajr == fajr)&&(identical(other.dhuhr, dhuhr) || other.dhuhr == dhuhr)&&(identical(other.asr, asr) || other.asr == asr)&&(identical(other.maghrib, maghrib) || other.maghrib == maghrib)&&(identical(other.isha, isha) || other.isha == isha)&&(identical(other.quranPages, quranPages) || other.quranPages == quranPages)&&(identical(other.gym, gym) || other.gym == gym)&&(identical(other.sleepAt, sleepAt) || other.sleepAt == sleepAt)&&(identical(other.wakeAt, wakeAt) || other.wakeAt == wakeAt)&&(identical(other.focusSessions, focusSessions) || other.focusSessions == focusSessions)&&(identical(other.englishMinutes, englishMinutes) || other.englishMinutes == englishMinutes)&&(identical(other.note, note) || other.note == note)&&const DeepCollectionEquality().equals(other.latePrayers, latePrayers)&&const DeepCollectionEquality().equals(other.englishChecks, englishChecks)&&(identical(other.mainTask, mainTask) || other.mainTask == mainTask)&&(identical(other.mainTaskDone, mainTaskDone) || other.mainTaskDone == mainTaskDone)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.tarawih, tarawih) || other.tarawih == tarawih)&&(identical(other.dayMode, dayMode) || other.dayMode == dayMode)&&(identical(other.outreach, outreach) || other.outreach == outreach)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,userId,date,fajr,dhuhr,asr,maghrib,isha,quranPages,gym,sleepAt,wakeAt,focusSessions,englishMinutes,note,const DeepCollectionEquality().hash(latePrayers),const DeepCollectionEquality().hash(englishChecks),mainTask,mainTaskDone,energy,tarawih,dayMode,updatedAt]);
+int get hashCode => Object.hashAll([runtimeType,userId,date,fajr,dhuhr,asr,maghrib,isha,quranPages,gym,sleepAt,wakeAt,focusSessions,englishMinutes,note,const DeepCollectionEquality().hash(latePrayers),const DeepCollectionEquality().hash(englishChecks),mainTask,mainTaskDone,energy,tarawih,dayMode,outreach,updatedAt]);
 
 @override
 String toString() {
-  return 'DayLog(userId: $userId, date: $date, fajr: $fajr, dhuhr: $dhuhr, asr: $asr, maghrib: $maghrib, isha: $isha, quranPages: $quranPages, gym: $gym, sleepAt: $sleepAt, wakeAt: $wakeAt, focusSessions: $focusSessions, englishMinutes: $englishMinutes, note: $note, latePrayers: $latePrayers, englishChecks: $englishChecks, mainTask: $mainTask, mainTaskDone: $mainTaskDone, energy: $energy, tarawih: $tarawih, dayMode: $dayMode, updatedAt: $updatedAt)';
+  return 'DayLog(userId: $userId, date: $date, fajr: $fajr, dhuhr: $dhuhr, asr: $asr, maghrib: $maghrib, isha: $isha, quranPages: $quranPages, gym: $gym, sleepAt: $sleepAt, wakeAt: $wakeAt, focusSessions: $focusSessions, englishMinutes: $englishMinutes, note: $note, latePrayers: $latePrayers, englishChecks: $englishChecks, mainTask: $mainTask, mainTaskDone: $mainTaskDone, energy: $energy, tarawih: $tarawih, dayMode: $dayMode, outreach: $outreach, updatedAt: $updatedAt)';
 }
 
 
@@ -329,7 +337,7 @@ abstract mixin class _$DayLogCopyWith<$Res> implements $DayLogCopyWith<$Res> {
   factory _$DayLogCopyWith(_DayLog value, $Res Function(_DayLog) _then) = __$DayLogCopyWithImpl;
 @override @useResult
 $Res call({
- String userId,@DateOnlyConverter() DateTime date, bool fajr, bool dhuhr, bool asr, bool maghrib, bool isha, int quranPages, bool gym, String? sleepAt, String? wakeAt, int focusSessions, int englishMinutes, String? note, List<String> latePrayers, List<String> englishChecks, String? mainTask, bool mainTaskDone, int? energy, bool tarawih, String? dayMode,@JsonKey(includeToJson: false) DateTime? updatedAt
+ String userId,@DateOnlyConverter() DateTime date, bool fajr, bool dhuhr, bool asr, bool maghrib, bool isha, int quranPages, bool gym, String? sleepAt, String? wakeAt, int focusSessions, int englishMinutes, String? note, List<String> latePrayers, List<String> englishChecks, String? mainTask, bool mainTaskDone, int? energy, bool tarawih, String? dayMode, int outreach,@JsonKey(includeToJson: false) DateTime? updatedAt
 });
 
 
@@ -346,7 +354,7 @@ class __$DayLogCopyWithImpl<$Res>
 
 /// Create a copy of DayLog
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? date = null,Object? fajr = null,Object? dhuhr = null,Object? asr = null,Object? maghrib = null,Object? isha = null,Object? quranPages = null,Object? gym = null,Object? sleepAt = freezed,Object? wakeAt = freezed,Object? focusSessions = null,Object? englishMinutes = null,Object? note = freezed,Object? latePrayers = null,Object? englishChecks = null,Object? mainTask = freezed,Object? mainTaskDone = null,Object? energy = freezed,Object? tarawih = null,Object? dayMode = freezed,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? date = null,Object? fajr = null,Object? dhuhr = null,Object? asr = null,Object? maghrib = null,Object? isha = null,Object? quranPages = null,Object? gym = null,Object? sleepAt = freezed,Object? wakeAt = freezed,Object? focusSessions = null,Object? englishMinutes = null,Object? note = freezed,Object? latePrayers = null,Object? englishChecks = null,Object? mainTask = freezed,Object? mainTaskDone = null,Object? energy = freezed,Object? tarawih = null,Object? dayMode = freezed,Object? outreach = null,Object? updatedAt = freezed,}) {
   return _then(_DayLog(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
@@ -369,7 +377,8 @@ as String?,mainTaskDone: null == mainTaskDone ? _self.mainTaskDone : mainTaskDon
 as bool,energy: freezed == energy ? _self.energy : energy // ignore: cast_nullable_to_non_nullable
 as int?,tarawih: null == tarawih ? _self.tarawih : tarawih // ignore: cast_nullable_to_non_nullable
 as bool,dayMode: freezed == dayMode ? _self.dayMode : dayMode // ignore: cast_nullable_to_non_nullable
-as String?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,outreach: null == outreach ? _self.outreach : outreach // ignore: cast_nullable_to_non_nullable
+as int,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

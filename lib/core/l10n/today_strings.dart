@@ -57,6 +57,14 @@ abstract final class TodayStrings {
   static const quran = 'القرآن';
   static const gym = 'الجيم';
   static const focus = 'التركيز';
+  static const wakeGoal = 'الهدف ٩:٠٠';
+  static const outreach = 'تواصل';
+  static const outreachSheetTitle = 'التواصل · عروض ورسائل ومتابعات';
+  static const outreachUnit = 'تواصل';
+  static String outreachOfTarget(int target) => 'من ${arNum(target)}';
+  static String outreachSemantics(int n, int target) =>
+      'التواصل للشغل، ${arNum(n)} من ${arNum(target)}';
+  static const hintAddOutreach = 'اضغط مرتين لتزيد تواصل';
   static const english = 'الإنجليزي';
   static const wake = 'صحيت';
   static const sleep = 'نمت';

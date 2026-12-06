@@ -16,6 +16,8 @@ import '../../focus/presentation/focus_state.dart';
 import '../../habits/presentation/widgets/custom_habit_tiles.dart';
 import '../../notifications/presentation/anti_nag_cubit.dart';
 import '../../prayer/presentation/widgets/travel_prompt.dart';
+import '../../work_hours/presentation/widgets/work_strip.dart';
+import '../../work_hours/presentation/work_cubit.dart';
 import 'sheets/counter_sheet.dart';
 import 'today_actions.dart';
 import 'today_cubit.dart';
@@ -187,6 +189,9 @@ class _TodayBody extends StatelessWidget {
                 onFocusSheet: () => a.openCounter(context, CounterKind.focus),
                 onEnglishTap: () => a.openEnglish(context),
                 onTarawihTap: cubit.toggleTarawih,
+                onOutreachTap: () => unawaited(cubit.incrementOutreach()),
+                onOutreachMinus: () => unawaited(cubit.decrementOutreach()),
+                onOutreachSheet: () => a.openCounter(context, CounterKind.outreach),
               ),
             ),
           ),
@@ -202,6 +207,22 @@ class _TodayBody extends StatelessWidget {
             onDelete: (e) => a.deleteExpense(context, e),
           ),
           gap,
+          // Plan v3: client hours + outreach. Below the expenses so the daily
+          // logging rows stay above the fold; hidden without DI (tests).
+          if (sl.isRegistered<WorkCubit>()) ...[
+            BlocProvider(
+              create: (_) => sl<WorkCubit>()..load(),
+              child: WorkStrip(
+                date: s.date,
+                live: s.live,
+                outreach: s.day.outreach,
+                outreachTarget: TodayState.outreachTarget,
+                onOutreachAdd: () => unawaited(cubit.incrementOutreach()),
+                onOutreachRemove: () => unawaited(cubit.decrementOutreach()),
+              ),
+            ),
+            gap,
+          ],
           // At most one message a day (comeback > anti-nag > milestone),
           // below the logging rows: they are what Today is opened for.
           if (s.live)
