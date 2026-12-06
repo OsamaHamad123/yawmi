@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/l10n/strings_ar.dart';
 import '../../core/router/quick_log.dart';
+import '../../core/voice/speech_voice_input.dart';
 import '../today/presentation/today_cubit.dart';
 import 'data/supabase_entry_inbox.dart';
 import 'domain/entry_inbox.dart';
@@ -29,6 +30,8 @@ void registerQuickEntryFeature(GetIt sl) {
     ..entryPreview = describeQuickEntry
     // Demo mode turns this off again (no Claude there).
     ..entryFallback = sl.isRegistered<EntryInbox>()
+    // Mic in the field: the phone's own recognizer (real app only).
+    ..voice = sl.isRegistered<SupabaseClient>() ? SpeechVoiceInput() : null
     ..register(QuickLogKind.entry, (context, request) async {
       final text = request.text ?? '';
       final cubit = sl<TodayCubit>()..ensureLoaded();

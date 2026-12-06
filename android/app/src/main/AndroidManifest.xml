@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Voice entry in (+): the phone's own speech recognizer (speech_to_text). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Backup: off. The Hive cache (personal logs + offline sync queue) and
          the Supabase session token must not land in cloud backup or be copied
          to a new phone; the server is the source of truth. allowBackup covers
@@ -139,6 +141,9 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

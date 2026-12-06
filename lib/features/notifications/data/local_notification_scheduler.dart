@@ -14,6 +14,7 @@ import '../../../core/router/deep_links.dart';
 import '../../../core/router/quick_log.dart';
 import '../../../core/storage/local_store.dart';
 import '../../../core/utils/dates.dart';
+import '../../ai/ai_injection.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../onboarding/data/local_onboarding_repository.dart';
 import '../../profile/domain/profile_repository.dart';
@@ -364,6 +365,7 @@ class LocalNotificationScheduler implements NotificationScheduler, ExactAlarmAcc
       targets: TodayTargets.personal(LocalOnboardingPrefs(_store).read()),
       isRamadan: ramadan.isOn,
       suhoorBefore: ramadan.suhoorReminder ? Duration(minutes: ramadan.suhoorMinutes) : null,
+      claudeMainTask: (day) => cachedClaudeMainTask(_store, day),
     );
   }
 

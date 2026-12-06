@@ -138,6 +138,9 @@ abstract final class DsIcons {
   static const plant = IconData(0xebae, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const leaf = IconData(0xe2da, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const tray = IconData(0xe4aa, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const microphone = IconData(0xe326, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const chatCircleDots = IconData(0xe16c, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const lightbulb = IconData(0xe2dc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const sparkle = IconData(0xe6a2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const flag = IconData(0xe244, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const handHeart = IconData(0xe810, fontFamily: 'PhosphorRegular', fontPackage: _pkg);

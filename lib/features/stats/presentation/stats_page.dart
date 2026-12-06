@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
+import '../../ai/presentation/claude_progress_cards.dart';
 import '../../habits/presentation/widgets/custom_habits_stats_card.dart';
 import '../../insights/presentation/insights_card.dart';
 import '../../insights/presentation/insights_cubit.dart';
@@ -70,6 +71,8 @@ class StatsView extends StatelessWidget {
             empty
           else ...[
             // I5: 1-3 sentences; guarded so tests without it build.
+            // Claude: ask, plan suggestions, patterns (hidden without it).
+            const ClaudeProgressCards(),
             if (sl.isRegistered<InsightsCubit>()) ...[const InsightsCard(), gap],
             PrayersCard(summary: summary),
             gap,

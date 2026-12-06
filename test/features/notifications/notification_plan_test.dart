@@ -29,6 +29,7 @@ List<PlannedNotification> _plan({
   bool Function(DateTime)? shutdownDone,
   int? openTasks,
   bool Function(DateTime)? isRamadan,
+  String? Function(DateTime)? claudeMainTask,
 }) => NotificationPlanner.plan(
   NotificationPlanInput(
     now: now,
@@ -38,6 +39,7 @@ List<PlannedNotification> _plan({
     shutdownDone: shutdownDone ?? (_) => false,
     openTasksToday: openTasks,
     isRamadan: isRamadan ?? (_) => false,
+    claudeMainTask: claudeMainTask ?? (_) => null,
   ),
 );
 
@@ -117,6 +119,21 @@ void main() {
       final plan = _plan(now: early, openTasks: 3);
       expect(_byId(plan, NotificationIds.morning(0)).body, startsWith('اختار مهمة أساسية من ٣'));
       expect(_byId(plan, NotificationIds.morning(1)).body, startsWith('اختار مهمتك الأساسية'));
+    });
+
+    test("Claude's plan fills a day without its own main task", () {
+      final plan = _plan(
+        now: early,
+        dayLog: (d) =>
+            Dates.key(d) == Dates.key(sun) ? DayLog.empty('u', d).copyWith(mainTask: 'Mine') : null,
+        claudeMainTask: (_) => 'Read 2 pages',
+      );
+      expect(
+        _byId(plan, NotificationIds.morning(0)).body,
+        startsWith('اقتراح Claude: Read 2 pages'),
+      );
+      // The user's own task wins.
+      expect(_byId(plan, NotificationIds.morning(1)).body, startsWith('المهمة: Mine'));
     });
 
     test('a long task is shortened; skipped once past 07:30', () {

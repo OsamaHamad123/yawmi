@@ -57,6 +57,9 @@ class LocalStore {
     'habit_checks',
     // Monthly review (I4): see monthly_review_repository.
     'monthly_reviews',
+    // What Claude wrote back (plan for tomorrow, insights, answers): see
+    // supabase_ai_notes_repository. Read by the 07:30 brief in the background too.
+    'ai_notes',
     'settings',
     'sync_queue',
     'sync_dead_letters',

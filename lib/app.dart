@@ -11,6 +11,7 @@ import 'core/router/app_router.dart';
 import 'core/router/quick_log.dart';
 import 'core/sync/sync_queue.dart';
 import 'core/theme/app_theme.dart';
+import 'features/ai/ai_injection.dart';
 import 'features/app_lock/presentation/app_lock_cubit.dart';
 import 'features/app_lock/presentation/app_lock_gate.dart';
 import 'features/auth/domain/auth_repository.dart';
@@ -38,6 +39,7 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     applyClaudeInbox(sl);
+    refreshClaudeNotes(sl);
   }
 
   @override
@@ -55,6 +57,8 @@ class _YawmiAppState extends State<YawmiApp> with WidgetsBindingObserver {
     unawaited(sl<SyncQueue>().flush(force: true));
     // Lines Claude read while the app was away (free-text entry).
     applyClaudeInbox(sl);
+    // What Claude wrote meanwhile (plan for tomorrow, answers, insights).
+    refreshClaudeNotes(sl);
   }
 
   @override

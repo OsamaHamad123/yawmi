@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../prayer/prayer_times_service.dart';
+import '../voice/voice_input.dart';
 import 'routes.dart';
 
 /// Things the central (+) sheet, app shortcuts and `daab://log/...` deep
@@ -92,6 +93,9 @@ class QuickLogRegistry {
   /// entry handler then asks Claude. The field offers it instead of only
   /// saying "not understood".
   bool entryFallback = false;
+
+  /// Speech to text for the one-line field (a mic button); null = none.
+  VoiceInput? voice;
 
   /// Registers [handler] for [kind] (replacing any previous one). Returns a
   /// callback that unregisters it, if it is still the current handler.

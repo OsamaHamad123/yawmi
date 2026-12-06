@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash mark: the sprout with its indigo disc baked in.
+     Some launchers (MIUI / HyperOS) ignore windowSplashScreenIconBackgroundColor
+     and drew the white sprout straight on paper, where only the amber leaf
+     showed. With the disc inside the drawable every launcher shows the same
+     thing. 108-unit canvas, like an adaptive icon: Android 12+ keeps the
+     inner 2/3 (circle r=36), so the disc fills exactly the visible circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="@color/daab_indigo_deep"
+        android:pathData="M18,54 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0 Z" />
+    <path android:strokeColor="#F6F4EF" android:strokeWidth="6"
+        android:strokeLineCap="round" android:pathData="M38,73 L70,73" />
+    <path android:strokeColor="#F6F4EF" android:strokeWidth="6"
+        android:strokeLineCap="round" android:pathData="M54,73 L54,52" />
+    <path android:fillColor="#F6F4EF"
+        android:pathData="M54,58 Q38,58 35,43 Q50,42 54,58 Z" />
+    <path android:fillColor="#E9A23B"
+        android:pathData="M54,48 Q56,30 75,30 Q74,48 54,48 Z" />
+</vector>

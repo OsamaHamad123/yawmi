@@ -7,6 +7,7 @@ library;
 
 import 'digits.dart';
 
+export 'ai_strings.dart';
 export 'catch_up_strings.dart';
 export 'digits.dart';
 export 'focus_strings.dart';

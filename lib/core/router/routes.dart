@@ -7,6 +7,9 @@ abstract final class Routes {
   /// The nightly catch-up card stack (full screen, outside the shell).
   static const catchUp = '/catch-up';
 
+  /// "اسأل دأب": questions to Claude (full screen, outside the shell).
+  static const ask = '/ask';
+
   // Shell tabs (branch order: today, week, money, progress).
   static const today = '/today';
   static const week = '/week';

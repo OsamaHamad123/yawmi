@@ -9,6 +9,7 @@ import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/utils/dates.dart';
+import '../../ai/presentation/claude_today_card.dart';
 import '../../focus/presentation/focus_cubit.dart';
 import '../../focus/presentation/focus_page.dart';
 import '../../focus/presentation/focus_state.dart';
@@ -194,6 +195,13 @@ class _TodayBody extends StatelessWidget {
               date: s.date,
               nag: nag,
               onMoveNag: () => context.push(Routes.settings),
+            ),
+          // Claude's plan for today / morning line / a new answer.
+          if (s.live)
+            ClaudeTodayCard(
+              date: s.date,
+              hasMainTask: s.day.mainTask?.isNotEmpty ?? false,
+              onUseMainTask: (t) => cubit.setMainTask(t, on: s.date),
             ),
           // Live day: the main task and the note belong to the evening
           // ritual (UX audit wave B). A past day keeps them editable here.

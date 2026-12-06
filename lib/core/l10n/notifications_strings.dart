@@ -39,6 +39,7 @@ abstract final class NotificationsStrings {
   static const _taskMax = 60;
   static String morningBrief({
     required String? task,
+    bool fromClaude = false,
     required int? openTasks,
     required bool gymDay,
     required String sleepAt,
@@ -46,7 +47,7 @@ abstract final class NotificationsStrings {
     final String first;
     if (task != null && task.isNotEmpty) {
       final short = task.length > _taskMax ? '${task.substring(0, _taskMax).trimRight()}…' : task;
-      first = 'المهمة: $short';
+      first = fromClaude ? 'اقتراح Claude: $short' : 'المهمة: $short';
     } else if (openTasks != null && openTasks > 0) {
       first = 'اختار مهمة أساسية من ${arNum(openTasks)} مفتوحة';
     } else {

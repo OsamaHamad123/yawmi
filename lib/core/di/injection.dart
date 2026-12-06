@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/account/account_injection.dart';
+import '../../features/ai/ai_injection.dart';
 import '../../features/app_lock/app_lock_injection.dart';
 import '../../features/auth/data/supabase_auth_repository.dart';
 import '../../features/auth/domain/auth_repository.dart';
@@ -91,4 +92,6 @@ void configureDependencies({required LocalStore store, required SupabaseClient c
   registerQuickEntryFeature(sl);
   registerCatchUpFeature(sl);
   registerWakeDetectFeature(sl);
+  // Claude's notes (plan for tomorrow, insights, answers): docs/ai/.
+  registerAiFeature(sl);
 }

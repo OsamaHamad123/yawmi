@@ -3,6 +3,8 @@ import 'package:get_it/get_it.dart';
 import '../../core/router/quick_log.dart';
 import '../../core/storage/local_store.dart';
 import '../../core/sync/sync_queue.dart';
+import '../ai/domain/ai_notes_repository.dart';
+import '../ai/presentation/ai_notes_cubit.dart';
 import '../auth/domain/auth_repository.dart';
 import '../notifications/domain/notification_scheduler.dart';
 import '../quick_entry/domain/entry_inbox.dart';
@@ -36,5 +38,10 @@ void registerDemoOverrides(GetIt sl) {
     ..unregister<AiReviewService>()
     ..unregister<EntryInbox>()
     ..unregister<InboxApplier>();
+  if (sl.isRegistered<AiNotesCubit>()) {
+    sl
+      ..unregister<AiNotesCubit>()
+      ..unregister<AiNotesRepository>();
+  }
   if (sl.isRegistered<QuickLogRegistry>()) sl<QuickLogRegistry>().entryFallback = false;
 }

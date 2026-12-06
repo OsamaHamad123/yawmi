@@ -81,7 +81,10 @@ class NotificationPlanInput {
     this.daysAhead = defaultDaysAhead,
     this.isRamadan = _never,
     this.suhoorBefore,
+    this.claudeMainTask = _none,
   });
+
+  static String? _none(DateTime _) => null;
 
   static bool _never(DateTime _) => false;
 
@@ -113,6 +116,10 @@ class NotificationPlanInput {
 
   /// Suhoor reminder this long before Fajr on Ramadan days; null = off.
   final Duration? suhoorBefore;
+
+  /// Claude's plan for a date (cached `ai_notes`, docs/ai/nightly.md): the
+  /// brief's task when the day has none of its own.
+  final String? Function(DateTime day) claudeMainTask;
 }
 
 /// Builds the full schedule. Only future times are returned.
@@ -198,7 +205,9 @@ abstract final class NotificationPlanner {
     if (input.isRamadan(day)) (h, m) = _later((h, m), (ramadanMorningHour, ramadanMorningMinute));
     final at = _on(day, h, m);
     if (!at.isAfter(input.now)) return null;
-    final task = input.dayLog(day)?.mainTask;
+    final own = input.dayLog(day)?.mainTask;
+    final hasOwn = own != null && own.trim().isNotEmpty;
+    final task = hasOwn ? own : input.claudeMainTask(day);
     final t = input.targets;
     return PlannedNotification(
       id: NotificationIds.morning(offset),
@@ -207,6 +216,7 @@ abstract final class NotificationPlanner {
       body: NotificationsStrings.morningBrief(
         // Only today's count is trustworthy; later days are rebuilt anyway.
         task: task,
+        fromClaude: !hasOwn && task != null,
         openTasks: offset == 0 ? input.openTasksToday : null,
         gymDay: t.isGymDay(day),
         sleepAt: NotificationsStrings.clock(

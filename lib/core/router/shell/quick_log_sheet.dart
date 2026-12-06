@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../design_system/design_system.dart';
 import '../../l10n/strings_ar.dart';
+import '../../voice/voice_input.dart';
 import '../quick_log.dart';
 
 /// Opens the (+) sheet. A tile closes the sheet, then hands its request to
@@ -19,7 +20,11 @@ Future<void> showQuickLogSheet(BuildContext context, QuickLogRegistry registry) 
     isScrollControlled: true,
     builder: (sheetContext) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
-      child: QuickLogSheet(preview: registry.entryPreview, askClaude: registry.entryFallback),
+      child: QuickLogSheet(
+        preview: registry.entryPreview,
+        askClaude: registry.entryFallback,
+        voice: registry.voice,
+      ),
     ),
   );
   if (request != null && context.mounted) await registry.open(context, request);
@@ -28,7 +33,9 @@ Future<void> showQuickLogSheet(BuildContext context, QuickLogRegistry registry) 
 /// Placeholder grid (03-ux §4.3.5). Wave 3 owns what each tile opens via
 /// [QuickLogRegistry.register]; this widget only picks the request.
 class QuickLogSheet extends StatelessWidget {
-  const QuickLogSheet({super.key, this.preview, this.askClaude = false});
+  const QuickLogSheet({super.key, this.preview, this.askClaude = false, this.voice});
+
+  final VoiceInput? voice;
 
   /// Describes a typed line; null hides the one-line field (no handler).
   final QuickLogPreview? preview;
@@ -67,6 +74,7 @@ class QuickLogSheet extends StatelessWidget {
             QuickEntryField(
               preview: describe,
               askClaude: askClaude,
+              voice: voice,
               onSubmit: (text) =>
                   Navigator.of(context).pop(QuickLogRequest(QuickLogKind.entry, text: text)),
             ),
@@ -134,17 +142,19 @@ class _Tile extends StatelessWidget {
 /// One-line entry on top of the (+) sheet: type "قهوة ٤٥", see what will
 /// be saved (the preview chip, which is also a save button), Enter saves.
 ///
-/// Voice: not offered here. No speech-to-text plugin is in pubspec and this
-/// wave adds no native dependency; the keyboard's own mic types into it.
+/// Voice: a mic button when [voice] is given; what you say fills the field
+/// and, once you stop, goes through the same save (or Claude) path.
 class QuickEntryField extends StatefulWidget {
   const QuickEntryField({
     super.key,
     required this.preview,
     required this.onSubmit,
     this.askClaude = false,
+    this.voice,
   });
 
   final QuickLogPreview preview;
+  final VoiceInput? voice;
 
   /// When true, a line [preview] can't read is offered to Claude (a chip,
   /// and Enter sends it) instead of only showing "not understood".
@@ -159,9 +169,11 @@ class _QuickEntryFieldState extends State<QuickEntryField> {
   final _controller = TextEditingController();
   String? _preview;
   bool _tried = false;
+  bool _listening = false;
 
   @override
   void dispose() {
+    if (_listening) unawaited(widget.voice?.stop());
     _controller.dispose();
     super.dispose();
   }
@@ -170,6 +182,34 @@ class _QuickEntryFieldState extends State<QuickEntryField> {
     _preview = widget.preview(text);
     _tried = false;
   });
+
+  Future<void> _toggleVoice() async {
+    final voice = widget.voice;
+    if (voice == null) return;
+    if (_listening) {
+      await voice.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    setState(() => _listening = true);
+    final ok = await voice.start(
+      onText: (text, {required done}) {
+        if (!mounted) return;
+        _controller.text = text;
+        _changed(text);
+        if (done) {
+          setState(() => _listening = false);
+          // Said in full: save it like Enter (local parse, else Claude).
+          if (text.trim().isNotEmpty) _submit();
+        }
+      },
+    );
+    if (!ok && mounted) {
+      setState(() => _listening = false);
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(const SnackBar(content: Text(AiStrings.voiceUnavailable)));
+    }
+  }
 
   void _submit() {
     final text = _controller.text.trim();
@@ -196,9 +236,19 @@ class _QuickEntryFieldState extends State<QuickEntryField> {
           onChanged: _changed,
           onSubmitted: (_) => _submit(),
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(
-            labelText: QuickEntryStrings.fieldLabel,
+          decoration: InputDecoration(
+            labelText: _listening ? AiStrings.voiceListening : QuickEntryStrings.fieldLabel,
             hintText: QuickEntryStrings.fieldHint,
+            suffixIcon: widget.voice == null
+                ? null
+                : DsIconButton(
+                    key: const ValueKey('quick-entry-voice'),
+                    icon: DsIcons.microphone,
+                    semanticLabel: AiStrings.voice,
+                    selected: _listening,
+                    color: _listening ? ds.colors.primary : null,
+                    onPressed: () => unawaited(_toggleVoice()),
+                  ),
           ),
         ),
         if (offerClaude) ...[

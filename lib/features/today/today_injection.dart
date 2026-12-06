@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../core/router/quick_log.dart';
 import '../../core/time/day_clock.dart';
+import '../ai/ai_injection.dart';
 import '../notifications/data/notification_action_handler.dart';
 import '../quran/domain/quran_position_tracker.dart';
 import '../ramadan/domain/ramadan_prefs.dart';
@@ -50,8 +51,11 @@ void registerTodayFeature(GetIt sl) {
             : null,
         shutdown: sl(),
         // Resolved per call: the week feature registers after this one.
-        mainTaskIdeas: (date) =>
-            sl.isRegistered<OpenWeekTitles>() ? sl<OpenWeekTitles>().openTitles(date) : const [],
+        // Claude's plan for that date first (docs/ai/nightly.md).
+        mainTaskIdeas: (date) => {
+          ?cachedClaudeMainTask(sl(), date),
+          if (sl.isRegistered<OpenWeekTitles>()) ...sl<OpenWeekTitles>().openTitles(date),
+        }.toList(),
         // F5: the khatma position follows the Quran stepper.
         onQuranPages: (delta) async {
           if (sl.isRegistered<QuranPositionTracker>()) {

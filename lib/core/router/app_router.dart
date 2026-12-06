@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ai/presentation/ask_daab_page.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/sign_in_page.dart';
 import '../../features/catch_up/presentation/catch_up_page.dart';
@@ -94,6 +95,7 @@ GoRouter buildRouter({
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingPage()),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsPage()),
       GoRoute(path: Routes.catchUp, builder: (_, _) => const CatchUpPage()),
+      GoRoute(path: Routes.ask, builder: (_, _) => const AskDaabPage()),
       // Placeholders so `/log/...` paths match; the redirect always rewrites
       // them to Today before they build.
       GoRoute(path: '/log/:kind', redirect: (_, _) => Routes.today),
