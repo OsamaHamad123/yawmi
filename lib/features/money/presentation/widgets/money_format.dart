@@ -16,17 +16,32 @@ abstract final class MoneyFormat {
   static final _rli = String.fromCharCode(0x2067);
   static final _pdi = String.fromCharCode(0x2069);
 
+  /// Narrow no-break space: the thousands separator. In Arabic-Indic digits
+  /// the comma (٬) and the decimal point (٫) look almost the same, so
+  /// "١٬٢٠٠" could read as 1.2; a gap can't be mistaken for a decimal.
+  static final _gap = String.fromCharCode(0x202F);
+
+  /// Below this, no separator at all ("٩٨٥٠"): easier to read than any mark.
+  static const groupFrom = 10000;
+
   /// "١٢٠ ج.م" / "٥٠ $": number first, then the symbol, for both
   /// currencies (UX §8.2). Wrapped in an RTL isolate so "$" never jumps.
+  /// Pounds are whole (piastres are noise here); dollars keep cents (٫).
   static String amount(double v, Currency c) => switch (c) {
-    Currency.egp => '${number(v)} ${S.egp}',
+    Currency.egp => egp(v),
     Currency.usd => '$_rli${number(v)} ${S.usd}$_pdi',
   };
 
-  /// EGP amount rounded to whole pounds (hero numbers, limits, pace).
-  static String egp(double v) => '${arNum(_whole.format(v))} ${S.egp}';
+  /// EGP amount rounded to whole pounds.
+  static String egp(double v) => '${_digits(_whole, v)} ${S.egp}';
 
-  static String number(double v) => arNum(_num.format(v));
+  /// Up to two decimals (٫), grouped from [groupFrom] with a thin gap.
+  static String number(double v) => _digits(_num, v);
+
+  static String _digits(NumberFormat f, double v) {
+    final text = f.format(v);
+    return arNum(text.replaceAll(',', v.abs() >= groupFrom ? _gap : ''));
+  }
 
   /// "1,200 ج.م + 50 $" (skips zero parts; shows "0 ج.م" when both are zero).
   static String both(CurrencyAmounts a) {
