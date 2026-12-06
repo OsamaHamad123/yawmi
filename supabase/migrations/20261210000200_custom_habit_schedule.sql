@@ -1,4 +1,4 @@
--- NOT APPLIED YET. Until it is, the app keeps the new values on the device:
+-- APPLIED 2026-12-06 (Supabase MCP apply_migration). Before it was, the app keeps the new values on the device:
 -- every write of a new column is its own op tagged `requiresColumn`
 -- (`weekdays` for habits, `count` for habit_checks, see
 -- SupabaseCustomHabitsRepository), so the SyncQueue parks it while the
