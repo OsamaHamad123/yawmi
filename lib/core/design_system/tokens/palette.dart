@@ -37,6 +37,7 @@ abstract final class Palette {
   static const indigoNightSoft = Color(0xFF282C4F);
   static const amberDark = Color(0xFFF2B65A);
   static const greenDark = Color(0xFF5CCB94);
+  static const orangeDark = Color(0xFFF5853F); // warning: not the accent amber
   static const redDark = Color(0xFFFF8A7E);
 
   // Life areas (same value in both modes, >= 3:1 on #FFFFFF and #171A23).
