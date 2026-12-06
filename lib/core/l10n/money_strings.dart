@@ -19,6 +19,15 @@ abstract final class MoneyStrings {
   static const spentThisMonth = 'صرفت هالشهر';
   static String incomeThisMonth(String v) => 'دخل هالشهر $v';
   static const noIncomeYet = 'ما في دخل مسجّل هالشهر';
+
+  // Income goal (Week screen): the plan's north star.
+  static const incomeGoalCardTitle = 'دخل هالشهر';
+  static const incomeGoalTitle = 'هدف الدخل الشهري';
+  static const incomeGoalSet = 'حط هدف دخل شهري';
+  static const incomeGoalWhy = 'الدخل أولويتك الأولى: خلّيه قدّام عينك كل أسبوع';
+  static const incomeGoalHint = 'مثلاً ٣٠٠٠';
+  static const incomeGoalNoRate = 'في دخل بالجنيه مش محسوب: حط سعر الدولار من الفلوس';
+  static String incomeGoalOf(int earned, int goal) => '\$${arNum(earned)} من \$${arNum(goal)}';
   static String approxEgp(String v) => '≈ $v';
   static String spendOfIncome(int pct) => 'الصرف من الدخل ${arNum(pct)}٪';
   static const noRate = 'ما في سعر صرف للدولار';

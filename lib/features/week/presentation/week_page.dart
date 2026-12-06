@@ -6,6 +6,9 @@ import '../../../core/design_system/design_system.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/strings_ar.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/storage/local_store.dart';
+import '../../money/domain/money_repository.dart';
+import '../../money/presentation/widgets/income_goal_card.dart';
 import '../../monthly_review/presentation/monthly_review_entry.dart';
 import '../../today/presentation/sheets/make_main_task_sheet.dart';
 import '../../today/presentation/today_cubit.dart';
@@ -70,6 +73,11 @@ class _WeekBody extends StatelessWidget {
       onRefresh: cubit.load,
       children: [
         WeekHeader(position: position, done: state.doneCount, total: state.totalCount),
+        // Income is the plan's first priority: in sight next to the week.
+        if (sl.isRegistered<MoneyRepository>() && sl.isRegistered<LocalStore>()) ...[
+          gap,
+          IncomeGoalCard(money: sl(), store: sl()),
+        ],
         // H1: last Friday's picks (H6) come first.
         if (state.focus.isNotEmpty) ...[
           gap,

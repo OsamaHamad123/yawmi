@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yawmi/features/today/domain/now_suggestion.dart';
 
 void main() {
-  const full = TodayTargets(quranPages: 5, sleepHour: 23, sleepMinute: 0);
+  // The defaults: 5 pages, 23:00 bedtime.
+  const full = TodayTargets();
 
   test('week 1 asks for one page, 01:00 bedtime and no gym days', () {
     final t = full.ramped(1);
@@ -26,7 +27,7 @@ void main() {
   });
 
   test('a target later than 01:00 is kept as is', () {
-    const owl = TodayTargets(sleepHour: 2, sleepMinute: 0);
+    const owl = TodayTargets(sleepHour: 2);
     expect((owl.ramped(1).sleepHour, owl.ramped(1).sleepMinute), (2, 0));
   });
 

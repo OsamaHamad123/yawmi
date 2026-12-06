@@ -137,10 +137,13 @@ class LocalStore {
         }
       },
       onCancel: () async {
-        for (final s in subs) {
+        // Copy first: a listener can come back while we await a cancel,
+        // and onListen would then add to the list being iterated.
+        final cancelling = [...subs];
+        subs.clear();
+        for (final s in cancelling) {
           await s.cancel();
         }
-        subs.clear();
       },
     );
     return out.stream;

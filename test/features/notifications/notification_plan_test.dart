@@ -160,7 +160,7 @@ void main() {
     test('fires 25 min after the picked prayer with the task', () {
       final plan = _plan(
         now: now,
-        dayLog: (d) => withTask(d),
+        dayLog: withTask,
         mainTaskSlot: (d) => Dates.key(d) == Dates.key(sat) ? MainTaskSlot.afterAsr : null,
       );
       final n = _byId(plan, NotificationIds.mainTask(0));
