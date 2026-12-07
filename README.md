@@ -1,12 +1,20 @@
 # دأب · Daab
 
 [![CI](https://github.com/OsamaHamad123/yawmi/actions/workflows/ci.yml/badge.svg)](https://github.com/OsamaHamad123/yawmi/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/OsamaHamad123/yawmi?label=release)](https://github.com/OsamaHamad123/yawmi/releases/latest)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter)](https://flutter.dev)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **دأب** (Daab) means steady, unbroken persistence. It's a personal "life OS" for
 Android, built with Flutter: log your whole day in a few taps, track client
 hours with a timer that lives in the notification, see only **this week's**
 steps of a 12‑month plan, and get a weekly review written by an AI agent.
 Arabic, RTL, offline‑first. I use it every day.
+
+<p align="center">
+  <a href="https://github.com/OsamaHamad123/yawmi/releases/latest/download/daab-demo.apk"><img src="https://img.shields.io/badge/Download%20the%20demo%20APK-Android%207%2B-3B3F9E?style=for-the-badge&logo=android&logoColor=white" alt="Download the demo APK"></a><br>
+  <sub>Fictional demo data, no account needed. <a href="https://github.com/OsamaHamad123/yawmi/releases/latest">Release notes and SHA-256</a>.</sub>
+</p>
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" width="300" alt="Daab demo: log a prayer, stop the work timer, browse Week, Money and Progress">
